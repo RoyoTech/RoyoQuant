@@ -175,6 +175,19 @@ Revisión completa en [docs/literature-and-repos.md](docs/literature-and-repos.m
 
 ---
 
+## Formación — Curso de 6 Meses
+
+> **Construye tu propio laboratorio de inversiones con inteligencia artificial**  
+> *Aprende a construir tu propio equipo de analistas financieros con IA, aunque nunca hayas programado ni invertido en la bolsa.*
+
+Todo el material formativo está versionado dentro de este repositorio:
+
+- **[Programa comercial, malla y mensaje de invitación](docs/curso-6-meses.md)** — Los 6 meses paso a paso, entregables verificables, gancho de credibilidad real (`v0.1.0`) y aviso educativo/regulatorio.
+- **[Roadmap técnico alineado al curso](docs/roadmap-curso.md)** — Qué ya está listo hoy (`v0.1.0`) y qué se incorpora por fase (`v0.2` onboarding cero fricción, `v0.3` FRED/SEC EDGAR/LLM opt-in, `v0.4` Alpaca *paper trading*).
+- **[Landing page del curso](docs/landing/index.html)** — Página autocontenida en HTML/CSS lista para publicar directamente con **GitHub Pages**.
+
+---
+
 ## Hoja de Ruta
 
 - [x] **v0.1.0** — Motor Rust determinista, 9 estrategias, DSR/PBO, dual USD/CLP, fee model XTB Chile, ledger SHA-256, Yahoo Finance + Polymarket read-only, stress-test cripto, simulador Avellaneda-Stoikov, dashboard web de 6 pestañas.

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoyoQuant Academy — Construye tu propio laboratorio de inversiones con IA</title>
+  <meta name="description" content="Programa formativo práctico de 6 meses para construir tu propio laboratorio autónomo de investigación financiera con IA usando RoyoQuant." />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0e1525;
+      --surface-2: #141e33;
+      --border: #1e2c47;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --violet: #8b5cf6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 18% 0%, rgba(59,130,246,0.14), transparent 40%),
+                  radial-gradient(circle at 82% 8%, rgba(16,185,129,0.12), transparent 36%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: transform 0.15s, background 0.15s;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface);
+    }
+    .btn:hover { transform: translateY(-1px); background: var(--surface-2); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #2563eb; }
+    .hero { padding: 72px 0 48px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(2rem, 4.4vw, 3.2rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin: 0 0 18px;
+      max-width: 860px;
+    }
+    .lead { font-size: 1.12rem; color: var(--muted); max-width: 720px; margin: 0 0 28px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .proof-box {
+      margin-top: 44px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 18px;
+    }
+    .proof-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .proof-val { font-size: 1.55rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .proof-sub { font-size: 0.78rem; color: var(--muted); }
+    section { padding: 48px 0; }
+    h2 { font-size: 1.65rem; letter-spacing: -0.02em; margin: 0 0 8px; }
+    .sec-lead { color: var(--muted); margin: 0 0 26px; max-width: 680px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .month-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #93c5fd;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .disclaimer {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 12px;
+      padding: 18px 22px;
+      font-size: 0.88rem;
+      color: #fde68a;
+    }
+    .cta-box {
+      background: linear-gradient(135deg, rgba(59,130,246,0.14), rgba(16,185,129,0.1));
+      border: 1px solid rgba(59,130,246,0.4);
+      border-radius: 16px;
+      padding: 36px 28px;
+      text-align: center;
+    }
+    .infographic { width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-top: 12px; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 42px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand"><span class="dot"></span> RoyoQuant</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn" href="../curso-6-meses.md">Programa</a>
+        <a class="btn btn-primary" href="https://github.com/RoyoTech/RoyoQuant" target="_blank" rel="noreferrer">Ver en GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill">Cohorte piloto · 6 meses · Datos reales y dinero virtual</div>
+      <h1>Aprende a construir tu propio equipo de analistas financieros con inteligencia artificial</h1>
+      <p class="lead">
+        Aunque nunca hayas programado ni invertido en la bolsa. En seis meses construirás y operarás tu propio
+        laboratorio abierto de investigación financiera basado en <strong>RoyoQuant</strong>, con rigor científico
+        y cero promesas de rentabilidad.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/RoyoTech/RoyoQuant/issues/new?title=INTERESADO%20-%20Cohorte%20Piloto%20RoyoQuant" target="_blank" rel="noreferrer">Quiero sumarme a la cohorte piloto</a>
+        <a class="btn" href="../roadmap-curso.md">Ver roadmap técnico</a>
+      </div>
+
+      <div class="proof-box">
+        <div>
+          <div class="proof-lbl">Prueba real 2Y (S&amp;P 500)</div>
+          <div class="proof-val" style="color:#60a5fa;">+28.45%</div>
+          <div class="proof-sub">Superó a las 9 estrategias activas netas de costos</div>
+        </div>
+        <div>
+          <div class="proof-lbl">Auditoría criptográfica</div>
+          <div class="proof-val" style="color:#34d399;">SHA-256</div>
+          <div class="proof-sub">Cada experimento exitoso o fallido queda registrado</div>
+        </div>
+        <div>
+          <div class="proof-lbl">Ejecución real</div>
+          <div class="proof-val" style="color:#c4b5fd;">BLOQUEADA</div>
+          <div class="proof-sub">Solo investigación, simulación y dinero virtual</div>
+        </div>
+        <div>
+          <div class="proof-lbl">Costo de software</div>
+          <div class="proof-val" style="color:#f8fafc;">$0 / mes</div>
+          <div class="proof-sub">Código abierto bajo licencia MIT</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Programa de 6 meses</h2>
+      <p class="sec-lead">Aprender haciendo: al finalizar no solo entiendes las finanzas y la IA, sino que te llevas tu propio sistema funcionando.</p>
+      <div class="grid-3">
+        <article class="card">
+          <div class="month-tag">Mes 1 · Inteligencia Artificial</div>
+          <h3>Agentes y automatización</h3>
+          <p>Domina OpenCode, Pi, GitHub y flujos de trabajo con IA sin experiencia previa en programación.</p>
+        </article>
+        <article class="card">
+          <div class="month-tag">Mes 2 · Aprender a Invertir</div>
+          <h3>Fundamentos reales</h3>
+          <p>Acciones, ETF, índices, rentabilidad, riesgo, drawdown, efecto USD/CLP e interés compuesto.</p>
+        </article>
+        <article class="card">
+          <div class="month-tag">Mes 3 · Investigadores IA</div>
+          <h3>Análisis multidisciplinario</h3>
+          <p>Crea agentes que estudien empresas, noticias económicas, balances y mercados de predicción.</p>
+        </article>
+        <article class="card">
+          <div class="month-tag">Mes 4 · Estrategias</div>
+          <h3>Ciencia contra el sobreajuste</h3>
+          <p>Experimenta con Markowitz, Cover Universal Portfolios, momentum, ML, DSR y CSCV PBO.</p>
+        </article>
+        <article class="card">
+          <div class="month-tag">Mes 5 · Simulación</div>
+          <h3>Paper trading con datos reales</h3>
+          <p>Evalúa carteras paralelas con dinero virtual, RoyoQuant e integración educativa con Alpaca (paper).</p>
+        </article>
+        <article class="card">
+          <div class="month-tag">Mes 6 · Tu Propio Sistema</div>
+          <h3>Automatización y control</h3>
+          <p>Integra, audita riesgos con kill-switch y mantén tu laboratorio personal de forma independiente.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Estado actual del laboratorio (v0.1.0)</h2>
+      <p class="sec-lead">Transparencia total desde el primer día: así funciona y qué demuestra hoy RoyoQuant.</p>
+      <img class="infographic" src="../assets/royoquant-status-infographic.svg" alt="Infografía de estado de RoyoQuant v0.1.0" />
+    </section>
+
+    <section>
+      <div class="disclaimer">
+        <strong>Aviso educativo y regulatorio:</strong> Este programa y el software RoyoQuant tienen carácter
+        exclusivamente educativo y de investigación científica. No constituyen asesoría financiera, recomendación
+        de inversión ni intermediación de valores. No se prometen rentabilidades ni se venden señales de inversión.
+      </div>
+    </section>
+
+    <section>
+      <div class="cta-box">
+        <h2 style="margin-bottom:10px;">Primera cohorte piloto (cupos limitados)</h2>
+        <p class="sec-lead" style="margin:0 auto 22px;">
+          Si quieres aprender a investigar inversiones con inteligencia artificial y construir tu propio sistema,
+          deja tu interés en GitHub o responde <strong>INTERESADO</strong> al mensaje de invitación.
+        </p>
+        <a class="btn btn-primary" href="https://github.com/RoyoTech/RoyoQuant/issues/new?title=INTERESADO%20-%20Cohorte%20Piloto%20RoyoQuant" target="_blank" rel="noreferrer">Registrar interés en GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>RoyoQuant · Autonomous Quantitative Financial Intelligence</span>
+    <span>Investigar, aprender y demostrar. · Licencia MIT</span>
+  </footer>
+</body>
+</html>
