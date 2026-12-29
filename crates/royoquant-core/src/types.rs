@@ -42,8 +42,18 @@ pub struct MarketDataset {
     pub usd_clp: Vec<f64>,
     /// Benchmark index in `symbols` (typically SPY)
     pub benchmark_symbol: String,
+    /// True ONLY when benchmark_symbol is an authentic S&P 500 proxy (e.g. SPY/VOO/^GSPC).
+    #[serde(default)]
+    pub benchmark_is_sp500: bool,
+    /// Explicit machine-readable provenance classification.
+    #[serde(default = "default_provenance")]
+    pub provenance: DataProvenance,
     pub provenance_note: String,
     pub updated_at: DateTime<Utc>,
+}
+
+fn default_provenance() -> DataProvenance {
+    DataProvenance::SyntheticReference
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

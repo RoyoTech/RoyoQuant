@@ -380,10 +380,20 @@ pub fn run_counterfactual_suite(
         .unwrap_or(config.initial_capital_usd);
 
     let mut rows = Vec::with_capacity(backtests.len() + 1);
+    let bench_label = if dataset.benchmark_is_sp500 {
+        format!("S&P 500 TR ({})", dataset.benchmark_symbol)
+    } else {
+        format!("Reference Benchmark ({}) — NOT S&P 500", dataset.benchmark_symbol)
+    };
+    let bench_purpose = if dataset.benchmark_is_sp500 {
+        "Permanent zero-fee market reference".to_string()
+    } else {
+        format!("Fallback zero-fee reference (SPY unavailable; using {})", dataset.benchmark_symbol)
+    };
     rows.push(CounterfactualRow {
         id: "sp500_benchmark".to_string(),
-        label: format!("S&P 500 TR ({})", dataset.benchmark_symbol),
-        purpose: "Permanent zero-fee market reference".to_string(),
+        label: bench_label,
+        purpose: bench_purpose,
         family: "Benchmark".to_string(),
         final_equity_usd: sp_result.metrics.final_equity_usd,
         final_equity_clp: sp_result.metrics.final_equity_clp,
@@ -496,3 +506,105 @@ pub fn run_research_cycle(suite: &CounterfactualSuite) -> Vec<ResearchExperiment
 }
 
 use chrono::Datelike;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::costs::XtbChileFeeModel;
+    use crate::types::DataProvenance;
+    use chrono::NaiveDate;
+
+    fn sample_dataset(symbols: Vec<&str>, benchmark: &str, is_sp500: bool) -> MarketDataset {
+        let mut dates = Vec::new();
+        let mut prices = Vec::new();
+        let mut usd_clp = Vec::new();
+        let mut d = NaiveDate::from_ymd_opt(2025, 1, 2).unwrap();
+        let mut cur = vec![100.0; symbols.len()];
+        for i in 0..220 {
+            dates.push(d);
+            for (j, p) in cur.iter_mut().enumerate() {
+                let r = 0.0005 + ((i * (j + 2)) as f64 * 0.37).sin() * 0.012;
+                *p = (*p * (1.0 + r)).max(1.0);
+            }
+            prices.push(cur.clone());
+            usd_clp.push(950.0 + (i as f64) * 0.1);
+            d = d.succ_opt().unwrap();
+        }
+        MarketDataset {
+            dates,
+            symbols: symbols.into_iter().map(String::from).collect(),
+            prices,
+            usd_clp,
+            benchmark_symbol: benchmark.to_string(),
+            benchmark_is_sp500: is_sp500,
+            provenance: DataProvenance::SyntheticReference,
+            provenance_note: "unit-test synthetic".to_string(),
+            updated_at: Utc::now(),
+        }
+    }
+
+    #[test]
+    fn non_sp500_benchmark_is_never_mislabeled_as_sp500() {
+        let ds = sample_dataset(vec!["QQQ", "TLT", "GLD"], "QQQ", false);
+        let suite = run_counterfactual_suite(&ds, &BacktestConfig::default());
+        let row = suite.rows.iter().find(|r| r.id == "sp500_benchmark").unwrap();
+        assert!(!row.label.starts_with("S&P 500 TR"));
+        assert!(row.label.contains("NOT S&P 500"));
+    }
+
+    #[test]
+    fn all_strategies_respect_strict_causality_and_simplex() {
+        let ds_a = sample_dataset(vec!["SPY", "QQQ", "TLT", "GLD"], "SPY", true);
+        let mut ds_b = ds_a.clone();
+        // Perturb ONLY the last 40 days of ds_b drastically
+        for t in 180..ds_b.prices.len() {
+            for j in 0..ds_b.prices[t].len() {
+                ds_b.prices[t][j] *= if j % 2 == 0 { 3.5 } else { 0.25 };
+            }
+        }
+        let cfg = BacktestConfig {
+            initial_capital_usd: 10_000.0,
+            initial_weights: vec![0.25; 4],
+            fee_model_id: "xtb_chile".to_string(),
+            is_fx_conversion: true,
+            oos_fraction: 0.30,
+        };
+        let fee = XtbChileFeeModel::default();
+        for s in all_strategies() {
+            let ra = run_backtest(&ds_a, s.as_ref(), &fee, &cfg, 1, 0.0, 0.0);
+            let rb = run_backtest(&ds_b, s.as_ref(), &fee, &cfg, 1, 0.0, 0.0);
+            // Every equity point up to day 179 must be IDENTICAL (zero lookahead!)
+            for t in 0..180 {
+                let ea = ra.equity_curve[t].equity_usd;
+                let eb = rb.equity_curve[t].equity_usd;
+                assert!(
+                    (ea - eb).abs() < 1e-9,
+                    "Lookahead leak detected in {} at t={t}: {ea} vs {eb}",
+                    s.id()
+                );
+                let w_sum: f64 = ra.equity_curve[t].weights.iter().sum();
+                assert!((w_sum - 1.0).abs() < 1e-6, "Simplex sum violation in {}", s.id());
+            }
+        }
+    }
+
+    #[test]
+    fn xtb_chile_fee_model_tier_boundary() {
+        let fm = XtbChileFeeModel::default();
+        // Under €100k (~$108k): 0% commission + 0.5% FX + 3 bps slippage
+        let low = fm.estimate_trade_cost_usd(1_000.0, 0.0, true);
+        assert!((low - 5.3).abs() < 1e-6, "expected 5.30, got {low}");
+        // Over €100k cap: adds 0.2% (min €10 = $10.80)
+        let high = fm.estimate_trade_cost_usd(1_000.0, 120_000.0, false);
+        assert!((high - 11.1).abs() < 1e-6, "expected 11.10, got {high}");
+    }
+
+    #[test]
+    fn autonomous_discovery_runs_and_accounts_for_cumulative_trials() {
+        let ds = sample_dataset(vec!["SPY", "QQQ", "TLT", "GLD"], "SPY", true);
+        let report = crate::discovery::run_autonomous_discovery(&ds, &BacktestConfig::default(), 9);
+        assert_eq!(report.total_candidates_tested, 7);
+        assert_eq!(report.cumulative_trials_used, 16);
+        assert_eq!(report.promoted_count + report.refuted_count, 7);
+    }
+}

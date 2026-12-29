@@ -137,6 +137,8 @@ pub fn align_dataset(
     series_list: &[AssetSeries],
     fx_series: Option<&AssetSeries>,
     benchmark_symbol: &str,
+    benchmark_is_sp500: bool,
+    provenance: DataProvenance,
     provenance_note: String,
 ) -> Result<MarketDataset, String> {
     if series_list.is_empty() {
@@ -205,6 +207,8 @@ pub fn align_dataset(
         prices,
         usd_clp,
         benchmark_symbol: benchmark_symbol.to_string(),
+        benchmark_is_sp500,
+        provenance,
         provenance_note,
         updated_at: Utc::now(),
     })
@@ -231,17 +235,23 @@ pub async fn load_live_or_reference_dataset(range: &str, allow_live: bool) -> (M
             .ok();
 
         if fetched.len() >= 4 {
-            let bench = if fetched.iter().any(|s| s.symbol == "SPY") {
-                "SPY"
-            } else {
-                &fetched[0].symbol
-            };
+            let has_spy = fetched.iter().any(|s| s.symbol.eq_ignore_ascii_case("SPY"));
+            let bench = if has_spy { "SPY" } else { &fetched[0].symbol };
             let note = format!(
-                "Yahoo Finance LIVE public daily adjusted close ({} assets, FX={})",
+                "Yahoo Finance LIVE public daily adjusted close ({} assets, FX={}, benchmark={}{})",
                 fetched.len(),
-                if fx.is_some() { "CLP=X live" } else { "940 CLP fallback" }
+                if fx.is_some() { "CLP=X live" } else { "940 CLP fallback" },
+                bench,
+                if has_spy { " [S&P 500]" } else { " [FALLBACK - NOT S&P 500]" }
             );
-            if let Ok(ds) = align_dataset(&fetched, fx.as_ref(), bench, note) {
+            if let Ok(ds) = align_dataset(
+                &fetched,
+                fx.as_ref(),
+                bench,
+                has_spy,
+                DataProvenance::YahooFinanceLive,
+                note,
+            ) {
                 return (ds, fetched);
             }
         }
@@ -252,6 +262,8 @@ pub async fn load_live_or_reference_dataset(range: &str, allow_live: bool) -> (M
         &ref_series,
         None,
         "SPY",
+        false,
+        DataProvenance::SyntheticReference,
         "OFFLINE SYNTHETIC REFERENCE DATA (Yahoo Finance unavailable or disabled; do NOT treat as live market returns)".to_string(),
     )
     .expect("reference dataset must align");

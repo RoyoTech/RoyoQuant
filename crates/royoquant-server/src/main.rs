@@ -11,9 +11,9 @@ use axum::{
 use chrono::Utc;
 use data::{fetch_polymarket_markets, load_live_or_reference_dataset};
 use royoquant_core::{
-    run_counterfactual_suite, run_crypto_breakout_lab, run_market_making_sim, run_research_cycle,
-    BacktestConfig, CryptoLabConfig, LedgerEventType, ManualFill, MmSimConfig,
-    RecommendationStatus, RiskLimits,
+    run_autonomous_discovery, run_counterfactual_suite, run_crypto_breakout_lab,
+    run_market_making_sim, run_research_cycle, BacktestConfig, CryptoLabConfig, LedgerEventType,
+    ManualFill, MmSimConfig, RecommendationStatus, RiskLimits,
 };
 use serde::Deserialize;
 use serde_json::json;
@@ -169,7 +169,13 @@ async fn update_portfolio(
         "weights": g.portfolio.initial_weights,
     });
     g.ledger.append(LedgerEventType::PortfolioCreated, summary, payload);
-    let _ = st.save(&g).await;
+    if let Err(e) = st.save(&g).await {
+        tracing::error!("Persistence failure on update_portfolio: {e}");
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "error": format!("Persistence failed: {e}") })),
+        );
+    }
     (StatusCode::OK, Json(json!({ "ok": true, "portfolio": g.portfolio, "suite": g.suite })))
 }
 
@@ -200,13 +206,63 @@ async fn run_research_endpoint(State(st): State<SharedState>) -> impl IntoRespon
     }
     g.experiments.extend(new_exps.clone());
     g.recommendations = build_recommendations(&g.portfolio, &g.dataset, &g.suite, &g.risk_firewall);
-    let _ = st.save(&g).await;
-    Json(json!({
-        "ok": true,
-        "new_experiments": new_exps.len(),
-        "honest_summary": g.suite.honest_summary,
-        "pbo_across_strategies": g.suite.pbo_across_strategies,
-    }))
+    if let Err(e) = st.save(&g).await {
+        tracing::error!("Persistence failure on run_research_endpoint: {e}");
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "error": format!("Persistence failed: {e}") })),
+        );
+    }
+    (
+        StatusCode::OK,
+        Json(json!({
+            "ok": true,
+            "new_experiments": new_exps.len(),
+            "honest_summary": g.suite.honest_summary,
+            "pbo_across_strategies": g.suite.pbo_across_strategies,
+        })),
+    )
+}
+
+async fn run_discovery_endpoint(State(st): State<SharedState>) -> impl IntoResponse {
+    let mut g = st.inner.write().await;
+    let bt_cfg = BacktestConfig {
+        initial_capital_usd: g.portfolio.initial_capital_usd,
+        initial_weights: g.portfolio.initial_weights.clone(),
+        fee_model_id: g.portfolio.fee_model.clone(),
+        is_fx_conversion: g.portfolio.fee_model == "xtb_chile",
+        oos_fraction: 0.30,
+    };
+    let prior_trials = g.suite.num_trials + g.experiments.len();
+    let report = run_autonomous_discovery(&g.dataset, &bt_cfg, prior_trials);
+    for c in &report.candidates {
+        g.ledger.append(
+            LedgerEventType::ExperimentRecorded,
+            format!(
+                "Discovery [{}]: {} -> {:?} (refuted={})",
+                c.candidate_id, c.candidate_name, c.verdict, c.refuted
+            ),
+            json!({
+                "id": c.id,
+                "candidate_id": c.candidate_id,
+                "oos_sharpe": c.oos_sharpe,
+                "dsr": c.dsr,
+                "pbo": c.pbo,
+                "stress_2x_fee_return": c.stress_2x_fee_return,
+                "refuted": c.refuted,
+                "failed_checks": c.refutation_checks_failed,
+                "verdict": c.verdict,
+            }),
+        );
+    }
+    if let Err(e) = st.save(&g).await {
+        tracing::error!("Persistence failure after discovery cycle: {e}");
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "error": format!("Persistence failed: {e}") })),
+        );
+    }
+    (StatusCode::OK, Json(json!(report)))
 }
 
 async fn refresh_data_endpoint(State(st): State<SharedState>) -> impl IntoResponse {
@@ -235,13 +291,24 @@ async fn refresh_data_endpoint(State(st): State<SharedState>) -> impl IntoRespon
         "provenance": g.dataset.provenance_note,
     });
     g.ledger.append(LedgerEventType::DataRefreshed, summary, payload);
-    let _ = st.save(&g).await;
-    Json(json!({
-        "ok": true,
-        "provenance_note": g.dataset.provenance_note,
-        "symbols": g.dataset.symbols,
-        "num_days": g.dataset.dates.len(),
-    }))
+    if let Err(e) = st.save(&g).await {
+        tracing::error!("Persistence failure on refresh_data_endpoint: {e}");
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "error": format!("Persistence failed: {e}") })),
+        );
+    }
+    (
+        StatusCode::OK,
+        Json(json!({
+            "ok": true,
+            "provenance": g.dataset.provenance,
+            "provenance_note": g.dataset.provenance_note,
+            "benchmark_is_sp500": g.dataset.benchmark_is_sp500,
+            "symbols": g.dataset.symbols,
+            "num_days": g.dataset.dates.len(),
+        })),
+    )
 }
 
 #[derive(Deserialize)]
@@ -285,7 +352,13 @@ async fn decide_recommendation(
             "owner_note": req.owner_note,
         }),
     );
-    let _ = st.save(&g).await;
+    if let Err(e) = st.save(&g).await {
+        tracing::error!("Persistence failure on decide_recommendation: {e}");
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "error": format!("Persistence failed: {e}") })),
+        );
+    }
     (StatusCode::OK, Json(json!({ "ok": true, "recommendation": rec_clone })))
 }
 
@@ -333,7 +406,13 @@ async fn record_manual_fill(
         json!(fill),
     );
     g.manual_fills.push(fill.clone());
-    let _ = st.save(&g).await;
+    if let Err(e) = st.save(&g).await {
+        tracing::error!("Persistence failure on record_manual_fill: {e}");
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "error": format!("Persistence failed: {e}") })),
+        );
+    }
     (StatusCode::OK, Json(json!({ "ok": true, "fill": fill })))
 }
 
@@ -359,8 +438,14 @@ async fn update_risk_limits(
         ),
         json!(limits),
     );
-    let _ = st.save(&g).await;
-    Json(json!({ "ok": true, "limits": limits }))
+    if let Err(e) = st.save(&g).await {
+        tracing::error!("Persistence failure on update_risk_limits: {e}");
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "error": format!("Persistence failed: {e}") })),
+        );
+    }
+    (StatusCode::OK, Json(json!({ "ok": true, "limits": limits })))
 }
 
 async fn get_polymarket() -> impl IntoResponse {
@@ -430,6 +515,7 @@ async fn main() {
         .route("/api/manual-fills", post(record_manual_fill))
         .route("/api/portfolio", post(update_portfolio))
         .route("/api/research/run", post(run_research_endpoint))
+        .route("/api/research/discover", post(run_discovery_endpoint))
         .route("/api/data/refresh", post(refresh_data_endpoint))
         .route("/api/risk-limits", post(update_risk_limits))
         .route("/api/ledger", get(get_ledger))
