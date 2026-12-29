@@ -180,6 +180,10 @@ Revisión completa en [docs/literature-and-repos.md](docs/literature-and-repos.m
 > **Construye tu propio laboratorio de inversiones con inteligencia artificial**  
 > *Aprende a construir tu propio equipo de analistas financieros con IA, aunque nunca hayas programado ni invertido en la bolsa.*
 
+<p align="center">
+  <img src="docs/assets/royoquant-curso-6-meses.svg" alt="Infografía del curso de 6 meses de RoyoQuant" width="100%" />
+</p>
+
 Todo el material formativo está versionado dentro de este repositorio:
 
 - **[Programa comercial, malla y mensaje de invitación](docs/curso-6-meses.md)** — Los 6 meses paso a paso, entregables verificables, gancho de credibilidad real (`v0.1.0`) y aviso educativo/regulatorio.

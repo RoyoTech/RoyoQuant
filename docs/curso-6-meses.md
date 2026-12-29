@@ -5,6 +5,14 @@
 
 ---
 
+## Infografía del programa (6 meses)
+
+<p align="center">
+  <img src="assets/royoquant-curso-6-meses.svg" alt="Infografía del curso de 6 meses de RoyoQuant" width="100%" />
+</p>
+
+---
+
 ## Propuesta de valor
 
 **Titular principal:**  
