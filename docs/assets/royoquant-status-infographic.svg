@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-label="RoyoQuant v0.1 Project Status Infographic">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="55%" stop-color="#0c1425"/>
+      <stop offset="100%" stop-color="#09111f"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="50%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="barGreen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="barBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="barRose" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <style>
+    .font { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .title { fill: #f1f5f9; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { fill: #94a3b8; font-size: 13.5px; font-weight: 500; }
+    .sec-title { fill: #e2e8f0; font-size: 14px; font-weight: 700; letter-spacing: 0.03em; }
+    .kpi-lbl { fill: #94a3b8; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; }
+    .kpi-val { fill: #f8fafc; font-size: 24px; font-weight: 800; }
+    .kpi-sub { fill: #64748b; font-size: 11px; }
+    .body { fill: #cbd5e1; font-size: 12px; }
+    .muted { fill: #94a3b8; font-size: 11px; }
+    .badge-txt { font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; }
+    .bar-lbl { fill: #cbd5e1; font-size: 11.5px; font-weight: 500; }
+    .bar-val { font-size: 11.5px; font-weight: 700; }
+  </style>
+
+  <!-- Background -->
+  <rect width="1200" height="760" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1200" height="4" fill="url(#accent)"/>
+
+  <!-- Subtle grid dots -->
+  <g opacity="0.06" fill="#94a3b8">
+    <circle cx="80" cy="120" r="1.5"/><circle cx="240" cy="120" r="1.5"/><circle cx="400" cy="120" r="1.5"/>
+    <circle cx="800" cy="120" r="1.5"/><circle cx="960" cy="120" r="1.5"/><circle cx="1120" cy="120" r="1.5"/>
+    <circle cx="80" cy="680" r="1.5"/><circle cx="400" cy="680" r="1.5"/><circle cx="800" cy="680" r="1.5"/>
+  </g>
+
+  <!-- Header -->
+  <circle cx="52" cy="54" r="9" fill="#10b981" filter="url(#glow)"/>
+  <text x="72" y="61" class="font title">RoyoQuant</text>
+  <rect x="242" y="39" width="70" height="24" rx="12" fill="rgba(59,130,246,0.18)" stroke="#3b82f6" stroke-opacity="0.5"/>
+  <text x="277" y="55" text-anchor="middle" class="font badge-txt" fill="#93c5fd">v0.1.0</text>
+  <text x="72" y="84" class="font subtitle">Autonomous Quantitative Financial Intelligence  ·  Investigar, aprender y demostrar.</text>
+
+  <!-- Top-right status badges -->
+  <rect x="780" y="36" width="190" height="32" rx="8" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-opacity="0.45"/>
+  <circle cx="798" cy="52" r="4" fill="#10b981"/>
+  <text x="810" y="56" class="font badge-txt" fill="#6ee7b7">LIVE TRADING: LOCKED OFF</text>
+
+  <rect x="982" y="36" width="178" height="32" rx="8" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-opacity="0.45"/>
+  <text x="1071" y="56" text-anchor="middle" class="font badge-txt" fill="#c4b5fd">SNAPSHOT: 2026-12-29</text>
+
+  <!-- Divider -->
+  <line x1="40" y1="104" x2="1160" y2="104" stroke="#1e2c47" stroke-width="1"/>
+
+  <!-- KPI Row (5 cards) -->
+  <!-- Card 1 -->
+  <rect x="40" y="122" width="212" height="86" rx="12" fill="#0e1525" stroke="#1e2c47"/>
+  <text x="58" y="146" class="font kpi-lbl">CORE RUST ENGINE</text>
+  <text x="58" y="177" class="font kpi-val" fill="#34d399">6 / 6 PASS</text>
+  <text x="58" y="196" class="font kpi-sub">9 strategies · DSR · CSCV PBO</text>
+
+  <!-- Card 2 -->
+  <rect x="266" y="122" width="212" height="86" rx="12" fill="#0e1525" stroke="#1e2c47"/>
+  <text x="284" y="146" class="font kpi-lbl">WEB DASHBOARD</text>
+  <text x="284" y="177" class="font kpi-val" fill="#60a5fa">6 TABS</text>
+  <text x="284" y="196" class="font kpi-sub">React 18 + TS · 0 errors / 0 vulns</text>
+
+  <!-- Card 3 -->
+  <rect x="492" y="122" width="212" height="86" rx="12" fill="#0e1525" stroke="#1e2c47"/>
+  <text x="510" y="146" class="font kpi-lbl">LIVE DATA FEEDS</text>
+  <text x="510" y="177" class="font kpi-val" fill="#f8fafc">6 + FX + PM</text>
+  <text x="510" y="196" class="font kpi-sub">Yahoo 500d · CLP=X · Polymarket</text>
+
+  <!-- Card 4 -->
+  <rect x="718" y="122" width="212" height="86" rx="12" fill="#0e1525" stroke="#1e2c47"/>
+  <text x="736" y="146" class="font kpi-lbl">SHA-256 LEDGER</text>
+  <text x="736" y="177" class="font kpi-val" fill="#34d399">INTACT</text>
+  <text x="736" y="196" class="font kpi-sub">14 hash-chained audit entries</text>
+
+  <!-- Card 5 -->
+  <rect x="944" y="122" width="216" height="86" rx="12" fill="#0e1525" stroke="#1e2c47"/>
+  <text x="962" y="146" class="font kpi-lbl">API &amp; INFRA COST</text>
+  <text x="962" y="177" class="font kpi-val" fill="#c4b5fd">$0 / mes</text>
+  <text x="962" y="196" class="font kpi-sub">100% open-source · local run</text>
+
+  <!-- LEFT PANEL: Architecture ACA -->
+  <rect x="40" y="228" width="540" height="270" rx="12" fill="#0e1525" stroke="#1e2c47"/>
+  <text x="62" y="256" class="font sec-title">ARQUITECTURA MODULAR (II · POI · DOI · ACA)</text>
+
+  <!-- Layer boxes -->
+  <rect x="62" y="274" width="238" height="58" rx="8" fill="#141e33" stroke="#3b82f6" stroke-opacity="0.55"/>
+  <text x="76" y="295" class="font badge-txt" fill="#93c5fd">DATOS PÚBLICOS (READ-ONLY)</text>
+  <text x="76" y="314" class="font muted">Yahoo Finance (OHLCV + CLP=X)</text>
+  <text x="76" y="326" class="font muted">Polymarket Gamma API (12 mercados)</text>
+
+  <rect x="318" y="274" width="240" height="58" rx="8" fill="#141e33" stroke="#10b981" stroke-opacity="0.55"/>
+  <text x="332" y="295" class="font badge-txt" fill="#6ee7b7">MOTOR CUANTITATIVO (RUST)</text>
+  <text x="332" y="314" class="font muted">Cover 1991 · Markowitz · Momentum</text>
+  <text x="332" y="326" class="font muted">Risk Parity · EG · Regime-Switching</text>
+
+  <rect x="62" y="346" width="238" height="58" rx="8" fill="#141e33" stroke="#f59e0b" stroke-opacity="0.55"/>
+  <text x="76" y="367" class="font badge-txt" fill="#fcd34d">RIGOR CIENTÍFICO &amp; COSTOS</text>
+  <text x="76" y="386" class="font muted">DSR + CSCV PBO + Walk-Forward</text>
+  <text x="76" y="398" class="font muted">XTB Chile (0% ≤€100k + 0.5% FX)</text>
+
+  <rect x="318" y="346" width="240" height="58" rx="8" fill="#141e33" stroke="#f43f5e" stroke-opacity="0.55"/>
+  <text x="332" y="367" class="font badge-txt" fill="#fda4af">FIREWALL &amp; AUDITORÍA</text>
+  <text x="332" y="386" class="font muted">Límites duros + Kill-Switch</text>
+  <text x="332" y="398" class="font muted">Ledger SHA-256 append-only</text>
+
+  <rect x="62" y="418" width="496" height="60" rx="8" fill="rgba(59,130,246,0.10)" stroke="#3b82f6" stroke-opacity="0.45"/>
+  <text x="76" y="440" class="font badge-txt" fill="#93c5fd">SERVER AXUM + INTERFAZ WEB (127.0.0.1:8787)</text>
+  <text x="76" y="460" class="font body">Overview · Counterfactuals · Research Lab · XTB Manual Desk · Markets &amp; Labs · Risk &amp; Ledger</text>
+
+  <!-- RIGHT PANEL: Live 2Y Counterfactual Benchmark -->
+  <rect x="600" y="228" width="560" height="270" rx="12" fill="#0e1525" stroke="#1e2c47"/>
+  <text x="622" y="256" class="font sec-title">RESULTADOS REALES 2Y — RETORNO TOTAL USD (NETO DE COSTOS)</text>
+  <text x="622" y="274" class="font muted">Yahoo Finance live (500 días) · Universo: SPY, QQQ, TLT, GLD, VT, BTC-USD · PBO: 55.7%</text>
+
+  <!-- Horizontal bars: zero line at x=870, scale 1% = 7.2px -->
+  <line x1="870" y1="292" x2="870" y2="474" stroke="#334155" stroke-width="1"/>
+
+  <!-- S&P 500 +28.45% -->
+  <text x="622" y="307" class="font bar-lbl" fill="#f8fafc">S&amp;P 500 TR (SPY)</text>
+  <rect x="870" y="295" width="204.8" height="15" rx="4" fill="url(#barBlue)"/>
+  <text x="1082" y="307" class="font bar-val" fill="#93c5fd">+28.45%</text>
+
+  <!-- Risk Parity +17.65% -->
+  <text x="622" y="331" class="font bar-lbl">Risk Parity (Inv. Vol)</text>
+  <rect x="870" y="319" width="127.1" height="15" rx="4" fill="url(#barGreen)"/>
+  <text x="1005" y="331" class="font bar-val" fill="#6ee7b7">+17.65%</text>
+
+  <!-- Markowitz +14.75% -->
+  <text x="622" y="355" class="font bar-lbl">Markowitz Min-Var</text>
+  <rect x="870" y="343" width="106.2" height="15" rx="4" fill="url(#barGreen)"/>
+  <text x="984" y="355" class="font bar-val" fill="#6ee7b7">+14.75%</text>
+
+  <!-- Buy & Hold +13.62% -->
+  <text x="622" y="379" class="font bar-lbl">Buy &amp; Hold (Original)</text>
+  <rect x="870" y="367" width="98.1" height="15" rx="4" fill="#475569"/>
+  <text x="976" y="379" class="font bar-val" fill="#cbd5e1">+13.62%</text>
+
+  <!-- Cover Universal +12.47% -->
+  <text x="622" y="403" class="font bar-lbl">Thomas Cover Universal</text>
+  <rect x="870" y="391" width="89.8" height="15" rx="4" fill="url(#barGreen)" opacity="0.85"/>
+  <text x="968" y="403" class="font bar-val" fill="#6ee7b7">+12.47%</text>
+
+  <!-- Momentum +11.21% -->
+  <text x="622" y="427" class="font bar-lbl">Momentum &amp; Trend 126d</text>
+  <rect x="870" y="415" width="80.7" height="15" rx="4" fill="url(#barGreen)" opacity="0.75"/>
+  <text x="959" y="427" class="font bar-val" fill="#6ee7b7">+11.21%</text>
+
+  <!-- Adaptive Ensemble +7.84% -->
+  <text x="622" y="451" class="font bar-lbl">Adaptive Regime Ensemble</text>
+  <rect x="870" y="439" width="56.4" height="15" rx="4" fill="#f59e0b" opacity="0.8"/>
+  <text x="934" y="451" class="font bar-val" fill="#fcd34d">+7.84%</text>
+
+  <!-- Mean Reversion -19.51% -->
+  <text x="622" y="475" class="font bar-lbl">Mean Reversion (20d)</text>
+  <rect x="792" y="463" width="78" height="15" rx="4" fill="url(#barRose)"/>
+  <text x="738" y="475" class="font bar-val" fill="#fda4af">-19.51%</text>
+
+  <!-- Honest Verdict Banner -->
+  <rect x="40" y="514" width="1120" height="58" rx="10" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-opacity="0.4"/>
+  <text x="62" y="538" class="font badge-txt" fill="#6ee7b7">VEREDICTO CIENTÍFICO HONESTO (ANTI-HYPE)</text>
+  <text x="62" y="558" class="font body">En la ventana real de 2 años, el índice pasivo S&amp;P 500 (+28.45%) superó a las 9 estrategias activas netas de costos XTB. Ninguna estrategia fue promovida sobre la indexación pasiva.</text>
+
+  <!-- Bottom Row: 3 State Cards -->
+  <!-- Card A: Labs -->
+  <rect x="40" y="588" width="362" height="118" rx="12" fill="#0e1525" stroke="#1e2c47"/>
+  <text x="60" y="614" class="font sec-title">LABORATORIOS ESPECIALIZADOS</text>
+  <text x="60" y="638" class="font body">• Crypto 15m Breakout (SOL/SUI/HYPE, stress-test):</text>
+  <text x="72" y="657" class="font mono muted" fill="#fda4af">1x: -8.4% | 5x: -54.8% | 10x/25x: LIQUIDADO</text>
+  <text x="60" y="680" class="font body">• Market Making Avellaneda-Stoikov (2008):</text>
+  <text x="72" y="697" class="font muted">Reservation price, spread óptimo y selección adversa.</text>
+
+  <!-- Card B: Completed vs Roadmap -->
+  <rect x="419" y="588" width="362" height="118" rx="12" fill="#0e1525" stroke="#1e2c47"/>
+  <text x="439" y="614" class="font sec-title">HOJA DE RUTA (PRÓXIMAS FASES)</text>
+  <text x="439" y="638" class="font body"><tspan fill="#34d399">✓</tspan> v0.1: Motor Rust + API + UI + Ledger SHA-256</text>
+  <text x="439" y="659" class="font body"><tspan fill="#f59e0b">○</tspan> v0.2: Despliegue continuo en nodo Dallas (7950X)</text>
+  <text x="439" y="680" class="font body"><tspan fill="#94a3b8">○</tspan> v0.3: Datos fundamentales, macro FRED y LLM opt-in</text>
+  <text x="439" y="699" class="font muted">Sin ejecución real hasta evidencia OOS sostenida.</text>
+
+  <!-- Card C: Open-Source Foundations -->
+  <rect x="798" y="588" width="362" height="118" rx="12" fill="#0e1525" stroke="#1e2c47"/>
+  <text x="818" y="614" class="font sec-title">REPOS &amp; LITERATURA AUDITADA</text>
+  <text x="818" y="638" class="font muted">• microsoft/RD-Agent (MIT) · TauricResearch/TradingAgents</text>
+  <text x="818" y="658" class="font muted">• tradermonty/claude-trading-skills · CloddsBot (aislado)</text>
+  <text x="818" y="678" class="font muted">• mnemox-ai/tradememory-protocol (hash chain)</text>
+  <text x="818" y="697" class="font muted">• Cover (1991) · Markowitz (1952) · Bailey &amp; López de Prado</text>
+
+  <!-- Footer -->
+  <line x1="40" y1="724" x2="1160" y2="724" stroke="#1e2c47" stroke-width="1"/>
+  <text x="40" y="746" class="font muted">github.com/RoyoTech/RoyoQuant  ·  Licencia MIT  ·  Solo investigación, simulación y apoyo manual XTB</text>
+  <text x="1160" y="746" text-anchor="end" class="font muted">RoyoQuant v0.1.0</text>
+</svg>

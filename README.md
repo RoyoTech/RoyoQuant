@@ -1,58 +1,147 @@
+<div align="center">
+
 # RoyoQuant
 
-> **Autonomous Quantitative Financial Intelligence**  
-> *Investigar, aprender y demostrar.*
+**Autonomous Quantitative Financial Intelligence**  
+*Investigar, aprender y demostrar.*
 
-RoyoQuant is an open-source autonomous quantitative financial research laboratory engineered in **Rust** with an interactive **React + TypeScript** web interface. It integrates classical portfolio mathematics, online universal portfolio theory, statistical rigor against overfitting, tamper-evident decision auditing, counterfactual parallel portfolio evaluation, and read-only collective-intelligence connectors (such as Polymarket).
+[![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
+[![Rust](https://img.shields.io/badge/Core-Rust_1.97-f97316.svg)](crates/royoquant-core)
+[![Frontend](https://img.shields.io/badge/UI-React_18_+_TypeScript-3b82f6.svg)](web)
+[![Tests](https://img.shields.io/badge/Tests-6%2F6_PASS-10b981.svg)](crates/royoquant-core)
+[![Safety](https://img.shields.io/badge/Live_Trading-LOCKED_OFF-6366f1.svg)](crates/royoquant-core/src/risk.rs)
 
-> **Research & Simulation Notice:** RoyoQuant v0.1 operates strictly in **research, historical backtesting, prospective simulation, and manual-execution support mode (XTB-ready)**. It does not connect to live brokerage order endpoints, hold financial credentials, or execute real trades. Positive returns are a research objective; scientific rigor, data provenance, and honest rejection of weak strategies are mandatory acceptance criteria.
-
----
-
-## Core Capabilities
-
-| Capability | Description |
-| :--- | :--- |
-| **Quantitative Strategy Engine (`royoquant-core`)** | Pluggable deterministic implementations of Buy & Hold, Constant Rebalanced Portfolio (CRP), Markowitz Minimum-Variance & Max-Sharpe (1952), **Thomas Cover Universal Portfolios (1991)** (both across assets and across sub-strategies), Exponentiated Gradient (Helmbold et al. 1998), Time-Series Momentum, Statistical Mean Reversion, Risk Parity (Inverse Volatility), and Regime-Switching Adaptive Meta-Allocation (Guidolin & Timmermann 2007). |
-| **Anti-Overfitting Scientific Engine** | **Deflated Sharpe Ratio (DSR)** correcting for skewness, kurtosis, sample length, and multiple testing trials ($N$); **Probability of Backtest Overfitting (PBO)** via **Combinatorially Symmetric Cross-Validation (CSCV)** (Bailey, Borwein, López de Prado & Zhu); strict walk-forward temporal validation with zero lookahead bias. |
-| **Counterfactual Parallel Portfolios** | Evaluates every alternative under identical capital, dates, dividends, FX, and fee assumptions: S&P 500 Total Return, Passive Replicable, Original Portfolio, Constant Rebalanced, Cover Universal, Individual Strategies, Adaptive Combined, System Recommendations (including **rejected** proposals), and Real Portfolio (manual XTB fills). |
-| **Dual-Currency Attribution (USD & CLP)** | Tracks equity, returns, and drawdowns simultaneously in **USD** and **CLP**, mathematically separating pure asset performance from USD/CLP foreign-exchange effects. |
-| **Broker Fee Modeling (ACA Pluggable)** | Includes `XtbChileFeeModel` (0% commission up to 100,000 EUR monthly turnover, 0.2% min 10 EUR above; 0.5% FX conversion fee), `ZeroFeeBenchmark`, and `CryptoPerpFeeModel` (maker/taker, slippage, funding). |
-| **Tamper-Evident Audit Ledger** | Append-only **SHA-256 hash-chained** event log (inspired by `tradememory-protocol`) recording portfolios, recommendations, human accept/reject decisions, and every experiment run—including failed and discarded hypotheses. |
-| **Independent Risk Firewall** | Hard deterministic limits (max single-position weight, max drawdown circuit breaker, max leverage, stale-data guard, manual kill-switch) isolated from research agents and LLMs. |
-| **Specialized Research Labs** | **Crypto Breakout Hypothesis Lab** (15m breakout, volume ≥ 2.5× 30m avg, BTC trend alignment, SL 1.5%, TP 2.5%, 1x–25x leverage liquidation stress test) and **Avellaneda-Stoikov Market Making Simulator** (reservation price, optimal spread, Stoikov micro-price, adverse selection). |
-| **Public Data Connectors (Read-Only)** | Yahoo Finance public chart API (OHLCV + adjusted close + USD/CLP FX) with local cache & provenance tagging, plus Polymarket public Gamma/CLOB API for implied prediction-market probabilities. |
+</div>
 
 ---
 
-## Architecture Overview
+## Estado Actual del Proyecto — Infografía (v0.1.0)
+
+<p align="center">
+  <img src="docs/assets/royoquant-status-infographic.svg" alt="RoyoQuant v0.1.0 Status Infographic" width="100%" />
+</p>
+
+> **Aviso de Rigor y Seguridad:** RoyoQuant `v0.1.0` opera **exclusivamente** en modo de investigación, backtesting histórico causal, simulación prospectiva y apoyo a ejecución manual (**XTB Chile**). No almacena credenciales bancarias ni de bróker, no firma transacciones y tiene el trading real **bloqueado por código**. La rentabilidad positiva es un objetivo de investigación; la honestidad estadística y el rechazo de estrategias débiles son criterios exigibles de aceptación.
+
+---
+
+## ¿Qué hace RoyoQuant?
+
+RoyoQuant es un **laboratorio abierto de investigación financiera cuantitativa** diseñado en **Rust** con una interfaz web interactiva (**React + TypeScript + Recharts**). Nace para responder una pregunta concreta con evidencia verificable:
+
+> *¿Generan valor real las estrategias cuantitativas, los portafolios universales, los datos alternativos y la IA después de descontar costos, riesgo, impuestos cambiarios y sobreajuste — o conviene mantener un índice pasivo como el S&P 500?*
+
+### Capacidades implementadas en `v0.1.0`
+
+| Capacidad | Implementación | Estado |
+| :--- | :--- | :---: |
+| **Motor cuantitativo determinista** | [`royoquant-core`](crates/royoquant-core): 9 estrategias estrictamente causales (`BuyAndHold`, `ConstantRebalanced`, **Thomas Cover Universal Portfolios**, `ExponentiatedGradient`, `MarkowitzMinVar` con shrinkage, `RiskParity`, `MomentumTrend`, `MeanReversion`, `RegimeSwitchingAdaptive`). | ✅ Activo |
+| **Rigor anti-sobreajuste** | **Deflated Sharpe Ratio (DSR)** (asimetría, curtosis, longitud $T$, $N$ ensayos) + **Probability of Backtest Overfitting (PBO)** vía **CSCV** (Bailey, Borwein, López de Prado & Zhu). | ✅ Activo |
+| **Evaluación contrafactual paralela** | Compara simultáneamente S&P 500 TR, cartera original, CRP, Cover Universal, estrategias individuales y ensamblaje adaptativo bajo capital, fechas, divisas y comisiones idénticas. | ✅ Activo |
+| **Doble moneda (USD y CLP)** | Separa matemáticamente el retorno del activo en USD del efecto cambiario (`CLP=X`): $(1+R_{\text{CLP}}) = (1+R_{\text{USD}})(1+R_{\text{FX}})$. | ✅ Activo |
+| **Costos reales pluggables (ACA)** | `XtbChileFeeModel` (0% hasta €100k/mes, 0,2% mín. €10 sobre el límite, 0,5% recargo FX), `ZeroFeeBenchmark` y `CryptoPerpFeeModel`. | ✅ Activo |
+| **Firewall de riesgo independiente** | Límite de concentración, circuit breaker de drawdown, apalancamiento máximo 1.0x y **Kill-Switch** manual aislado de agentes e LLMs. | ✅ Activo |
+| **Ledger de auditoría inmutable** | Registro *append-only* encadenado con **SHA-256** (inspirado en `tradememory-protocol`) con verificación de integridad `verify_chain()`. Registra experimentos exitosos **y fallidos**. | ✅ Activo |
+| **Datos públicos en vivo (read-only)** | **Yahoo Finance** (OHLCV + cierre ajustado + `CLP=X`) y **Polymarket Gamma API** (probabilidades implícitas, solo lectura). | ✅ Activo |
+| **Laboratorios especializados** | Stress-test de **Crypto 15m Breakout** (`SOL`/`SUI`/`HYPE`, 1x–25x apalancamiento) y simulador **Avellaneda-Stoikov (2008)** de Market Making. | ✅ Activo |
+| **Interfaz web profesional** | 6 módulos: *Overview*, *Counterfactuals*, *Research Lab*, *XTB Manual Desk*, *Markets & Labs*, *Risk & Ledger* con selector instantáneo USD/CLP. | ✅ Activo |
+
+---
+
+## Primeros Resultados Verificados (Ventana Real de 2 Años)
+
+Datos obtenidos en vivo desde **Yahoo Finance** (500 días bursátiles alineados: `SPY`, `QQQ`, `TLT`, `GLD`, `VT`, `BTC-USD`, FX `CLP=X` = `1013.29 CLP/USD`).
+
+| Cartera / Estrategia | Retorno Total (USD) | Sharpe | Max Drawdown | Veredicto Científico |
+| :--- | ---: | ---: | ---: | :--- |
+| **S&P 500 TR (`SPY`, 0% fee)** | **+28.45%** | **0.80** | -18.76% | `BENCHMARK` |
+| Risk Parity (Inverse Vol) | +17.65% | 0.73 | -11.91% | `INFERIOR_TO_BENCHMARK` |
+| Markowitz Min-Var (Shrinkage) | +14.75% | 0.75 | **-10.71%** | `INFERIOR_TO_BENCHMARK` |
+| Buy & Hold (Original) | +13.62% | 0.48 | -15.76% | `INFERIOR_TO_BENCHMARK` |
+| Constant Rebalanced (CRP) | +13.16% | 0.48 | -16.97% | `INFERIOR_TO_BENCHMARK` |
+| Thomas Cover Universal Portfolio | +12.47% | 0.47 | -17.35% | `INFERIOR_TO_BENCHMARK` |
+| Exponentiated Gradient (EG) | +11.76% | 0.45 | -17.74% | `INFERIOR_TO_BENCHMARK` |
+| Momentum & Trend (126d) | +11.21% | 0.55 | -17.84% | `INFERIOR_TO_BENCHMARK` |
+| Adaptive Regime Ensemble | +7.84% | 0.41 | -16.21% | `INFERIOR_TO_BENCHMARK` |
+| Statistical Mean Reversion (20d) | -19.51% | -0.10 | -33.04% | `REJECTED_OVERFIT` |
+
+- **Riesgo de sobreajuste (CSCV PBO):** `55.7%` en 9 ensayos.
+- **Conclusión honesta:** En esta ventana, mantener el **S&P 500 pasivo** superó a las 9 estrategias activas netas de costos XTB. Markowitz Min-Var y Risk Parity destacaron por menor *drawdown* (`-10.71%` y `-11.91%`), pero no superaron el retorno del índice. **El sistema no promueve estrategias sin ventaja estadística demostrada.**
+
+### Stress-test de hipótesis cripto (15m Breakout, simulación)
+Evaluación con comisiones *taker*, *slippage* y choques de cola (no representa rendimiento histórico real):
+- `1x`: `-8.4%` (MDD `-26.7%`)
+- `3x`: `-30.9%` (MDD `-63.8%`)
+- `5x`: `-54.8%` (MDD `-84.1%`)
+- `10x`: **`LIQUIDADO (-100%)`**
+- `25x`: **`LIQUIDADO (-100%)`**
+
+---
+
+## Arquitectura (Fundamentos II · POI · DOI · ACA)
+
+```mermaid
+flowchart LR
+    subgraph Data["Fuentes Públicas (Read-Only)"]
+        YF["Yahoo Finance\n(OHLCV + CLP=X)"]
+        PM["Polymarket\n(Gamma API)"]
+    end
+
+    subgraph Core["royoquant-core (Rust determinista)"]
+        STR["9 Estrategias\n(Cover, Markowitz, etc.)"]
+        STA["Rigor Estadístico\n(DSR + CSCV PBO)"]
+        FEE["Costos Pluggables\n(XTB Chile / Crypto)"]
+        RSK["Risk Firewall\n(Límites duros)"]
+        LED["Audit Ledger\n(SHA-256 chain)"]
+    end
+
+    subgraph Server["royoquant-server (Axum)"]
+        API["REST API\n/api/*"]
+        FS["Persistencia local\ndata/ (gitignored)"]
+    end
+
+    UI["Dashboard Web\nReact 18 + TS + Recharts"]
+
+    YF --> API
+    PM --> API
+    API --> STR --> STA --> FEE --> RSK --> LED --> FS
+    API <--> UI
+```
+
+Consulta [docs/architecture.md](docs/architecture.md) para los contratos de capacidad **ACA** y las garantías anti-leakage (*Profit Mirage*, arXiv:2510.07920).
+
+---
+
+## Estructura del Repositorio
 
 ```text
 RoyoQuant/
 ├── crates/
-│   ├── royoquant-core/     # Pure deterministic Rust math, strategies, DSR/PBO, risk firewall, ledger, labs
-│   └── royoquant-server/   # Axum REST API, public data connectors, autonomous research loop, persistence
-├── web/                    # React 19 + TypeScript + Vite + Recharts quantitative dashboard
+│   ├── royoquant-core/     # Matemáticas, estrategias, DSR/PBO, riesgo, ledger SHA-256, labs
+│   └── royoquant-server/   # API REST Axum, conectores Yahoo/Polymarket, persistencia atómica
+├── web/                    # Dashboard interactivo React 18 + TypeScript + Vite + Recharts
 └── docs/
-    ├── architecture.md          # II / POI / DOI / ACA capability contracts
-    ├── literature-and-repos.md  # Audit of scientific papers & 5 reference GitHub repos
-    └── dallas-deployment.md     # Operational blueprint for dedicated Linux host
+    ├── assets/
+    │   └── royoquant-status-infographic.svg
+    ├── architecture.md          # Contratos II / POI / DOI / ACA
+    ├── literature-and-repos.md  # Auditoría científica y de 5 repositorios GitHub
+    └── dallas-deployment.md     # Guía de despliegue en servidor Linux dedicado
 ```
 
 ---
 
-## Quick Start
+## Inicio Rápido
 
-### Prerequisites
+### Requisitos
 - **Rust** 1.80+ (`cargo`)
 - **Node.js** 20+ (`npm`)
 
-### 1. Run Unit & Scientific Verification Tests
+### 1. Ejecutar pruebas unitarias y estadísticas
 ```bash
 cargo test --workspace
 ```
 
-### 2. Build the Web Dashboard
+### 2. Compilar la interfaz web
 ```bash
 cd web
 npm install
@@ -60,41 +149,41 @@ npm run build
 cd ..
 ```
 
-### 3. Start RoyoQuant Server
+### 3. Iniciar RoyoQuant
 ```bash
 cargo run --release -p royoquant-server
 ```
-Open **`http://127.0.0.1:8787`** in your browser.
+Abre **`http://127.0.0.1:8787`** en tu navegador.
 
----
+### Variables de entorno
 
-## Scientific & Open-Source Foundations
-
-RoyoQuant explicitly builds upon peer-reviewed finance literature and open-source research audits (see [docs/literature-and-repos.md](docs/literature-and-repos.md)):
-
-- **Cover (1991)** — *Universal Portfolios*
-- **Markowitz (1952)** — *Portfolio Selection*
-- **Fama & French (2015)** — *A Five-Factor Asset Pricing Model*
-- **Asness, Moskowitz & Pedersen (2013)** — *Value and Momentum Everywhere*
-- **Guidolin & Timmermann (2007)** — *Asset Allocation Under Multivariate Regime Switching*
-- **Bailey, Borwein, López de Prado & Zhu (2014–2016)** — *Probability of Backtest Overfitting & Deflated Sharpe Ratio*
-- **Microsoft Research (NeurIPS 2025)** — *R&D-Agent-Quant* (`microsoft/RD-Agent`, MIT)
-- **Li et al. (2025)** — *Profit Mirage: Revisiting Information Leakage in LLM-based Financial Agents* (arXiv:2510.07920)
-- **Avellaneda & Stoikov (2008)** / **Stoikov (2018)** — *Optimal Market Making & The Micro-Price*
-
----
-
-## Configuration
-
-| Environment Variable | Default | Purpose |
+| Variable | Por defecto | Propósito |
 | :--- | :--- | :--- |
-| `ROYOQUANT_BIND` | `127.0.0.1:8787` | HTTP server bind address |
-| `ROYOQUANT_DATA_DIR` | `./data` | Directory for state snapshot, market cache, and hash-chained JSONL ledger |
-| `ROYOQUANT_WEB_DIR` | `./web/dist` | Path to compiled frontend static assets |
-| `ROYOQUANT_LIVE_DATA` | `true` | Enable read-only public Yahoo Finance & Polymarket fetching (`false` forces offline mode) |
+| `ROYOQUANT_BIND` | `127.0.0.1:8787` | Dirección de escucha HTTP |
+| `ROYOQUANT_DATA_DIR` | `./data` | Estado persistido, caché y ledger JSONL |
+| `ROYOQUANT_WEB_DIR` | `./web/dist` | Ruta del frontend compilado |
+| `ROYOQUANT_LIVE_DATA` | `true` | Activa consultas públicas en vivo (`false` = modo offline) |
 
 ---
 
-## License
+## Fundamentos Científicos y Repositorios Auditados
 
-Released under the [MIT License](LICENSE).
+Revisión completa en [docs/literature-and-repos.md](docs/literature-and-repos.md):
+
+- **Papers clave:** Cover (1991), Markowitz (1952), Fama & French (2015), Asness et al. (2013), Guidolin & Timmermann (2007), Bailey, Borwein, López de Prado & Zhu (2014–2016), Microsoft Research *R&D-Agent-Quant* (NeurIPS 2025), *Profit Mirage* (arXiv:2510.07920), Avellaneda & Stoikov (2008), Stoikov (2018), Wolfers & Zitzewitz (2004), Kaminski & Lo (2014).
+- **Repositorios auditados:** `microsoft/RD-Agent` (MIT), `TauricResearch/TradingAgents` (Apache-2.0), `tradermonty/claude-trading-skills`, `mnemox-ai/tradememory-protocol`, `alsk1992/CloddsBot` (aislado de ejecución real).
+
+---
+
+## Hoja de Ruta
+
+- [x] **v0.1.0** — Motor Rust determinista, 9 estrategias, DSR/PBO, dual USD/CLP, fee model XTB Chile, ledger SHA-256, Yahoo Finance + Polymarket read-only, stress-test cripto, simulador Avellaneda-Stoikov, dashboard web de 6 pestañas.
+- [ ] **v0.2.0** — Operación continua en servidor Linux dedicado (`dallas-node1`, Ryzen 9 7950X / 128 GB RAM) detrás de Cloudflare Tunnel.
+- [ ] **v0.3.0** — Datos fundamentales/SEC EDGAR, series macroeconómicas (FRED) y evaluación empírica de LLM opt-in (midiendo su aporte marginal real vs costo).
+- [ ] **v0.4.0** — Seguimiento prospectivo en *paper trading* de larga duración y conectores de solo lectura/simulación para Alpaca e Interactive Brokers.
+
+---
+
+## Licencia
+
+Publicado bajo la [Licencia MIT](LICENSE) © 2026 **RoyoTech**.
