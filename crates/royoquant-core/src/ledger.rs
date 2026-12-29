@@ -45,6 +45,43 @@ pub struct AuditLedger {
 
 const GENESIS_HASH: &str = "0000000000000000000000000000000000000000000000000000000000000000";
 
+/// Canonical JSON serialization invariant to float last-ULP rounding across disk round-trips.
+fn canonical_json(v: &Value) -> String {
+    match v {
+        Value::Null => "null".to_string(),
+        Value::Bool(b) => b.to_string(),
+        Value::Number(n) => {
+            if let Some(i) = n.as_i64() {
+                i.to_string()
+            } else if let Some(u) = n.as_u64() {
+                u.to_string()
+            } else if let Some(f) = n.as_f64() {
+                if f.is_finite() {
+                    format!("{f:.8}")
+                } else {
+                    "null".to_string()
+                }
+            } else {
+                n.to_string()
+            }
+        }
+        Value::String(s) => serde_json::to_string(s).unwrap_or_else(|_| "\"\"".to_string()),
+        Value::Array(arr) => {
+            let inner: Vec<String> = arr.iter().map(canonical_json).collect();
+            format!("[{}]", inner.join(","))
+        }
+        Value::Object(map) => {
+            let mut keys: Vec<&String> = map.keys().collect();
+            keys.sort();
+            let inner: Vec<String> = keys
+                .into_iter()
+                .map(|k| format!("{}:{}", serde_json::to_string(k).unwrap_or_default(), canonical_json(&map[k])))
+                .collect();
+            format!("{{{}}}", inner.join(","))
+        }
+    }
+}
+
 fn compute_hash(
     index: u64,
     timestamp: &DateTime<Utc>,
@@ -55,11 +92,11 @@ fn compute_hash(
 ) -> String {
     let mut hasher = Sha256::new();
     let et = serde_json::to_string(event_type).unwrap_or_default();
-    let pl = serde_json::to_string(payload).unwrap_or_default();
+    let pl = canonical_json(payload);
     hasher.update(format!(
         "{}|{}|{}|{}|{}|{}",
         index,
-        timestamp.to_rfc3339(),
+        timestamp.to_rfc3339_opts(chrono::SecondsFormat::Micros, true),
         et,
         summary,
         pl,
@@ -142,6 +179,19 @@ impl AuditLedger {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn ledger_survives_json_roundtrip_with_floats() {
+        let mut ledger = AuditLedger::default();
+        ledger.append(
+            LedgerEventType::ExperimentRecorded,
+            "float test",
+            json!({"dsr": 0.5616504929769949, "oos_sharpe": -0.9425926421223968, "pbo": 0.5571428571428572}),
+        );
+        let raw = serde_json::to_string_pretty(&ledger).unwrap();
+        let reloaded: AuditLedger = serde_json::from_str(&raw).unwrap();
+        assert!(reloaded.verify_chain().valid, "Reloaded ledger must stay valid!");
+    }
 
     #[test]
     fn ledger_detects_tampering() {
