@@ -186,6 +186,7 @@ Revisión completa en [docs/literature-and-repos.md](docs/literature-and-repos.m
 
 Todo el material formativo está versionado dentro de este repositorio:
 
+- **[Filosofía educativa y modelo de negocio](docs/filosofia-educativa-y-modelo.md)** — Pilar fundacional: software gratuito (MIT) + formación comercial para adquirir conocimiento financiero, capacidad de construcción con IA y patrimonio tecnológico propio.
 - **[Programa comercial, malla y mensaje de invitación](docs/curso-6-meses.md)** — Los 6 meses paso a paso, entregables verificables, gancho de credibilidad real (`v0.1.0`) y aviso educativo/regulatorio.
 - **[Roadmap técnico alineado al curso](docs/roadmap-curso.md)** — Qué ya está listo hoy (`v0.1.0`) y qué se incorpora por fase (`v0.2` onboarding cero fricción, `v0.3` FRED/SEC EDGAR/LLM opt-in, `v0.4` Alpaca *paper trading*).
 - **[Landing page del curso](docs/landing/index.html)** — Página autocontenida en HTML/CSS lista para publicar directamente con **GitHub Pages**.
