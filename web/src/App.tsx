@@ -277,8 +277,8 @@ export default function App() {
 
         <main className="content">
           {error && (
-            <div className="banner" style={{ borderColor: 'var(--rose)', background: 'var(--rose-soft)' }}>
-              <XCircle size={18} color="#fb7185" />
+            <div className="banner" style={{ borderLeftColor: '#b23a2f', background: '#f8e3df', color: '#8f2e25' }}>
+              <XCircle size={18} color="#b23a2f" />
               <div>
                 <strong>Error:</strong> {error}
               </div>
@@ -292,7 +292,7 @@ export default function App() {
               {tab === 'overview' && (
                 <>
                   <div className="banner">
-                    <Activity size={18} color="#60a5fa" style={{ flexShrink: 0, marginTop: 2 }} />
+                    <Activity size={18} color="#0b6b55" style={{ flexShrink: 0, marginTop: 2 }} />
                     <div>
                       <strong>Honest Scientific Verdict:</strong> {overview.suite.honest_summary}
                     </div>
@@ -354,17 +354,18 @@ export default function App() {
                       </div>
                       <ResponsiveContainer width="100%" height={300}>
                         <LineChart data={chartData}>
-                          <CartesianGrid stroke="#1e2c47" strokeDasharray="3 3" />
-                          <XAxis dataKey="date" stroke="#64748b" fontSize={11} minTickGap={30} />
-                          <YAxis stroke="#64748b" fontSize={11} domain={['auto', 'auto']} />
+                          <CartesianGrid stroke="rgba(22,35,30,0.07)" strokeDasharray="3 3" />
+                          <XAxis dataKey="date" stroke="#5d6c65" fontSize={11} minTickGap={30} />
+                          <YAxis stroke="#5d6c65" fontSize={11} domain={['auto', 'auto']} />
                           <Tooltip
-                            contentStyle={{ background: '#0e1525', border: '1px solid #1e2c47', borderRadius: 8 }}
+                            contentStyle={{ background: '#16231e', border: 'none', borderRadius: 10, color: '#f7f4ec' }}
+                            labelStyle={{ color: '#e6bb6c' }}
                           />
                           <Legend />
-                          <Line type="monotone" dataKey="sp500" name="S&P 500 TR" stroke="#94a3b8" strokeWidth={2} dot={false} strokeDasharray="4 4" />
-                          <Line type="monotone" dataKey="cover" name="Cover Universal" stroke="#3b82f6" strokeWidth={2.2} dot={false} />
-                          <Line type="monotone" dataKey="regime" name="Adaptive Ensemble" stroke="#10b981" strokeWidth={2.2} dot={false} />
-                          <Line type="monotone" dataKey="original" name="Original Buy&Hold" stroke="#f59e0b" strokeWidth={1.6} dot={false} />
+                          <Line type="monotone" dataKey="sp500" name="S&P 500 TR" stroke="#c99a3f" strokeWidth={2.2} dot={false} strokeDasharray="4 4" />
+                          <Line type="monotone" dataKey="cover" name="Cover Universal" stroke="#0b6b55" strokeWidth={2.2} dot={false} />
+                          <Line type="monotone" dataKey="regime" name="Adaptive Ensemble" stroke="#5661a8" strokeWidth={2.0} dot={false} />
+                          <Line type="monotone" dataKey="original" name="Original Buy&Hold" stroke="#8fb8aa" strokeWidth={1.7} dot={false} />
                         </LineChart>
                       </ResponsiveContainer>
                     </div>
@@ -378,13 +379,14 @@ export default function App() {
                       </div>
                       <ResponsiveContainer width="100%" height={300}>
                         <AreaChart data={chartData}>
-                          <CartesianGrid stroke="#1e2c47" strokeDasharray="3 3" />
-                          <XAxis dataKey="date" stroke="#64748b" fontSize={11} minTickGap={30} />
-                          <YAxis stroke="#64748b" fontSize={11} />
+                          <CartesianGrid stroke="rgba(22,35,30,0.07)" strokeDasharray="3 3" />
+                          <XAxis dataKey="date" stroke="#5d6c65" fontSize={11} minTickGap={30} />
+                          <YAxis stroke="#5d6c65" fontSize={11} />
                           <Tooltip
-                            contentStyle={{ background: '#0e1525', border: '1px solid #1e2c47', borderRadius: 8 }}
+                            contentStyle={{ background: '#16231e', border: 'none', borderRadius: 10, color: '#f7f4ec' }}
+                            labelStyle={{ color: '#e6bb6c' }}
                           />
-                          <Area type="monotone" dataKey="drawdown" name="Drawdown %" stroke="#f43f5e" fill="rgba(244,63,94,0.2)" />
+                          <Area type="monotone" dataKey="drawdown" name="Drawdown %" stroke="#b23a2f" fill="rgba(178,58,47,0.16)" />
                         </AreaChart>
                       </ResponsiveContainer>
                     </div>
@@ -829,12 +831,12 @@ export default function App() {
                       {mmSim && (
                         <ResponsiveContainer width="100%" height={240}>
                           <LineChart data={mmSim.points}>
-                            <CartesianGrid stroke="#1e2c47" strokeDasharray="3 3" />
-                            <XAxis dataKey="step" stroke="#64748b" fontSize={11} />
-                            <YAxis stroke="#64748b" fontSize={11} domain={['auto', 'auto']} />
-                            <Tooltip contentStyle={{ background: '#0e1525', border: '1px solid #1e2c47', borderRadius: 8 }} />
-                            <Line type="monotone" dataKey="mid_price" name="Mid Price" stroke="#94a3b8" dot={false} />
-                            <Line type="monotone" dataKey="reservation_price" name="Reservation Price" stroke="#8b5cf6" dot={false} />
+                            <CartesianGrid stroke="rgba(22,35,30,0.07)" strokeDasharray="3 3" />
+                            <XAxis dataKey="step" stroke="#5d6c65" fontSize={11} />
+                            <YAxis stroke="#5d6c65" fontSize={11} domain={['auto', 'auto']} />
+                            <Tooltip contentStyle={{ background: '#16231e', border: 'none', borderRadius: 10, color: '#f7f4ec' }} labelStyle={{ color: '#e6bb6c' }} />
+                            <Line type="monotone" dataKey="mid_price" name="Mid Price" stroke="#8fb8aa" strokeWidth={2} dot={false} />
+                            <Line type="monotone" dataKey="reservation_price" name="Reservation Price" stroke="#0b6b55" strokeWidth={2} dot={false} />
                           </LineChart>
                         </ResponsiveContainer>
                       )}

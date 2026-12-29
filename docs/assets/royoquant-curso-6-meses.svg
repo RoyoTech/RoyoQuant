@@ -1,173 +1,165 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" role="img" aria-label="Infografía del curso de 6 meses de RoyoQuant">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" role="img" aria-label="Programa formativo de 6 meses — RoyoQuant">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#070b14"/>
-      <stop offset="55%" stop-color="#0c1425"/>
-      <stop offset="100%" stop-color="#09111f"/>
+    <radialGradient id="glowTeal" cx="88%" cy="-8%" r="62%">
+      <stop offset="0%" stop-color="#0b6b55" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#f4f1ea" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowGold" cx="-5%" cy="14%" r="55%">
+      <stop offset="0%" stop-color="#c99a3f" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#f4f1ea" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="execBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#17251f"/>
+      <stop offset="100%" stop-color="#101a16"/>
     </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#3b82f6"/>
-      <stop offset="50%" stop-color="#10b981"/>
-      <stop offset="100%" stop-color="#8b5cf6"/>
-    </linearGradient>
-    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="4" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
+    <filter id="cardShadow" x="-4%" y="-6%" width="108%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#16231e" flood-opacity="0.06"/>
     </filter>
   </defs>
 
   <style>
-    .font { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .title { fill: #f8fafc; font-size: 27px; font-weight: 800; letter-spacing: -0.02em; }
-    .subtitle { fill: #94a3b8; font-size: 13.5px; font-weight: 500; }
-    .sec-title { fill: #e2e8f0; font-size: 13.5px; font-weight: 700; letter-spacing: 0.04em; }
-    .month-num { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; }
-    .card-title { fill: #f1f5f9; font-size: 15.5px; font-weight: 700; }
-    .card-body { fill: #cbd5e1; font-size: 11.8px; }
-    .deliv-lbl { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; }
-    .deliv-txt { fill: #e2e8f0; font-size: 11.2px; font-weight: 600; }
-    .badge-txt { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; }
-    .muted { fill: #94a3b8; font-size: 11.2px; }
+    .serif { font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif; }
+    .sans  { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+    .eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: 0.11em; fill: #0b6b55; }
+    .h1 { font-size: 35px; font-weight: 500; letter-spacing: -0.022em; fill: #16231e; }
+    .lead { font-size: 14px; fill: #33443d; }
+    .sec-no { font-size: 19px; font-style: italic; fill: #b4852f; }
+    .m-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #5d6c65; }
+    .c-title { font-size: 16px; font-weight: 700; fill: #16231e; }
+    .c-body { font-size: 12px; fill: #33443d; }
+    .d-lbl { font-size: 9.8px; font-weight: 700; letter-spacing: 0.08em; fill: #5d6c65; }
+    .d-txt { font-size: 11.4px; font-weight: 600; fill: #084b3c; }
+    .pill-t { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; }
+    .muted { font-size: 11.2px; fill: #5d6c65; }
   </style>
 
-  <!-- Background -->
-  <rect width="1200" height="780" fill="url(#bg)"/>
-  <rect x="0" y="0" width="1200" height="4" fill="url(#accent)"/>
+  <!-- Warm paper background -->
+  <rect width="1200" height="780" fill="#f4f1ea"/>
+  <rect width="1200" height="780" fill="url(#glowTeal)"/>
+  <rect width="1200" height="780" fill="url(#glowGold)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#0b6b55"/>
 
-  <!-- Header -->
-  <circle cx="52" cy="52" r="9" fill="#3b82f6" filter="url(#glow)"/>
-  <text x="72" y="59" class="font title">Construye tu propio laboratorio de inversiones con IA</text>
-  <text x="72" y="83" class="font subtitle">Programa práctico de 6 meses basado en RoyoQuant  ·  De cero a un sistema autónomo de investigación financiera</text>
+  <!-- Masthead -->
+  <line x1="48" y1="42" x2="82" y2="42" stroke="#0b6b55" stroke-width="1.5"/>
+  <text x="92" y="46" class="sans eyebrow">PROGRAMA FORMATIVO · 6 MESES · COHORTE PILOTO</text>
 
-  <!-- Header pills -->
-  <rect x="40" y="102" width="150" height="26" rx="13" fill="rgba(59,130,246,0.14)" stroke="#3b82f6" stroke-opacity="0.45"/>
-  <text x="115" y="119" text-anchor="middle" class="font badge-txt" fill="#93c5fd">SIN SABER PROGRAMAR</text>
+  <rect x="924" y="29" width="228" height="26" rx="13" fill="#fffdf9" fill-opacity="0.7" stroke="#cfc7b7"/>
+  <circle cx="940" cy="42" r="3.5" fill="#c99a3f"/>
+  <text x="951" y="46" class="sans pill-t" fill="#33443d">SIN CÓDIGO PREVIO · DINERO VIRTUAL</text>
 
-  <rect x="200" y="102" width="122" height="26" rx="13" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-opacity="0.45"/>
-  <text x="261" y="119" text-anchor="middle" class="font badge-txt" fill="#6ee7b7">DATOS REALES</text>
+  <text x="48" y="88" class="serif h1">Construye tu propio laboratorio de <tspan font-style="italic" fill="#0b6b55">inversiones con IA</tspan></text>
+  <text x="48" y="114" class="sans lead">De cero a un sistema autónomo de investigación financiera basado en RoyoQuant. Aprender haciendo, con datos reales y cero promesas de rentabilidad.</text>
 
-  <rect x="332" y="102" width="132" height="26" rx="13" fill="rgba(139,92,246,0.14)" stroke="#8b5cf6" stroke-opacity="0.45"/>
-  <text x="398" y="119" text-anchor="middle" class="font badge-txt" fill="#c4b5fd">DINERO VIRTUAL</text>
+  <line x1="48" y1="134" x2="1152" y2="134" stroke="#e3ddd1" stroke-width="1"/>
 
-  <rect x="474" y="102" width="160" height="26" rx="13" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-opacity="0.45"/>
-  <text x="554" y="119" text-anchor="middle" class="font badge-txt" fill="#fcd34d">COHORTE PILOTO · MIT</text>
+  <!-- ROW 1: Months 01, 02, 03 -->
+  <!-- Month 01 -->
+  <rect x="48" y="156" width="348" height="196" rx="16" fill="#fffdf9" stroke="#e3ddd1" filter="url(#cardShadow)"/>
+  <line x1="70" y1="157" x2="374" y2="157" stroke="#0b6b55" stroke-width="2.5"/>
+  <text x="70" y="188" class="serif sec-no">01</text>
+  <text x="102" y="186" class="sans m-label">MES 1 · INTELIGENCIA ARTIFICIAL</text>
+  <text x="70" y="214" class="sans c-title">Agentes y automatización</text>
+  <text x="70" y="239" class="sans c-body">— OpenCode, Pi y GitHub desde cero</text>
+  <text x="70" y="259" class="sans c-body">— Prompting por intención (sin programar)</text>
+  <text x="70" y="279" class="sans c-body">— Flujos reproducibles de investigación</text>
+  <line x1="70" y1="296" x2="374" y2="296" stroke="#cfc7b7" stroke-dasharray="4 3"/>
+  <text x="70" y="315" class="sans d-lbl">ENTREGABLE</text>
+  <text x="70" y="333" class="sans d-txt">Entorno local y repositorio propio en GitHub</text>
 
-  <text x="1160" y="119" text-anchor="end" class="font muted">RoyoTech / RoyoQuant</text>
+  <!-- Month 02 -->
+  <rect x="426" y="156" width="348" height="196" rx="16" fill="#fffdf9" stroke="#e3ddd1" filter="url(#cardShadow)"/>
+  <line x1="448" y1="157" x2="752" y2="157" stroke="#c99a3f" stroke-width="2.5"/>
+  <text x="448" y="188" class="serif sec-no">02</text>
+  <text x="480" y="186" class="sans m-label">MES 2 · APRENDER A INVERTIR</text>
+  <text x="448" y="214" class="sans c-title">Fundamentos financieros</text>
+  <text x="448" y="239" class="sans c-body">— Acciones, ETF, índices y S&amp;P 500</text>
+  <text x="448" y="259" class="sans c-body">— Riesgo, volatilidad y drawdown real</text>
+  <text x="448" y="279" class="sans c-body">— Interés compuesto y efecto USD/CLP</text>
+  <line x1="448" y1="296" x2="752" y2="296" stroke="#cfc7b7" stroke-dasharray="4 3"/>
+  <text x="448" y="315" class="sans d-lbl">ENTREGABLE</text>
+  <text x="448" y="333" class="sans d-txt">Cartera virtual configurada en RoyoQuant</text>
 
-  <line x1="40" y1="142" x2="1160" y2="142" stroke="#1e2c47" stroke-width="1"/>
+  <!-- Month 03 -->
+  <rect x="804" y="156" width="348" height="196" rx="16" fill="#fffdf9" stroke="#e3ddd1" filter="url(#cardShadow)"/>
+  <line x1="826" y1="157" x2="1130" y2="157" stroke="#5661a8" stroke-width="2.5"/>
+  <text x="826" y="188" class="serif sec-no">03</text>
+  <text x="858" y="186" class="sans m-label">MES 3 · INVESTIGADORES IA</text>
+  <text x="826" y="214" class="sans c-title">Equipo de analistas 24/7</text>
+  <text x="826" y="239" class="sans c-body">— Empresas, balances, caja y deuda</text>
+  <text x="826" y="259" class="sans c-body">— Noticias económicas y bancos centrales</text>
+  <text x="826" y="279" class="sans c-body">— Polymarket en solo lectura</text>
+  <line x1="826" y1="296" x2="1130" y2="296" stroke="#cfc7b7" stroke-dasharray="4 3"/>
+  <text x="826" y="315" class="sans d-lbl">ENTREGABLE</text>
+  <text x="826" y="333" class="sans d-txt">Agentes de investigación con trazabilidad</text>
 
-  <!-- Section Title -->
-  <text x="40" y="170" class="font sec-title">RUTA FORMATIVA — 6 MESES PASO A PASO</text>
+  <!-- Subtle editorial arrows Row 1 -->
+  <text x="411" y="259" text-anchor="middle" class="sans" font-size="16" fill="#b4852f">→</text>
+  <text x="789" y="259" text-anchor="middle" class="sans" font-size="16" fill="#b4852f">→</text>
 
-  <!-- Row 1: Months 1, 2, 3 -->
-  <!-- Month 1 -->
-  <rect x="40" y="188" width="352" height="196" rx="12" fill="#0e1525" stroke="#3b82f6" stroke-opacity="0.45"/>
-  <rect x="40" y="188" width="352" height="5" rx="2.5" fill="#3b82f6"/>
-  <text x="60" y="216" class="font month-num" fill="#93c5fd">MES 1 · INTELIGENCIA ARTIFICIAL</text>
-  <text x="60" y="242" class="font card-title">Agentes y automatización</text>
-  <text x="60" y="266" class="font card-body">• Uso práctico de OpenCode, Pi y GitHub</text>
-  <text x="60" y="286" class="font card-body">• Prompting por intención (sin código previo)</text>
-  <text x="60" y="306" class="font card-body">• Flujos de investigación automatizados</text>
-  <rect x="58" y="324" width="316" height="44" rx="8" fill="#141e33"/>
-  <text x="72" y="341" class="font deliv-lbl">ENTREGABLE</text>
-  <text x="72" y="358" class="font deliv-txt">Entorno local + tu repositorio en GitHub</text>
+  <!-- ROW 2: Months 04, 05, 06 -->
+  <!-- Month 04 -->
+  <rect x="48" y="376" width="348" height="196" rx="16" fill="#fffdf9" stroke="#e3ddd1" filter="url(#cardShadow)"/>
+  <line x1="70" y1="377" x2="374" y2="377" stroke="#b96f16" stroke-width="2.5"/>
+  <text x="70" y="408" class="serif sec-no">04</text>
+  <text x="102" y="406" class="sans m-label">MES 4 · ESTRATEGIAS &amp; RIGOR</text>
+  <text x="70" y="434" class="sans c-title">Ciencia contra el sobreajuste</text>
+  <text x="70" y="459" class="sans c-body">— Markowitz y Thomas Cover (1991)</text>
+  <text x="70" y="479" class="sans c-body">— Momentum, reversión y Machine Learning</text>
+  <text x="70" y="499" class="sans c-body">— Pruebas DSR, CSCV PBO y walk-forward</text>
+  <line x1="70" y1="516" x2="374" y2="516" stroke="#cfc7b7" stroke-dasharray="4 3"/>
+  <text x="70" y="535" class="sans d-lbl">ENTREGABLE</text>
+  <text x="70" y="553" class="sans d-txt">Experimento validado en ledger SHA-256</text>
 
-  <!-- Arrow 1->2 -->
-  <path d="M394 286 L422 286 M415 279 L422 286 L415 293" stroke="#60a5fa" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Month 05 -->
+  <rect x="426" y="376" width="348" height="196" rx="16" fill="#fffdf9" stroke="#e3ddd1" filter="url(#cardShadow)"/>
+  <line x1="448" y1="377" x2="752" y2="377" stroke="#2f8f6b" stroke-width="2.5"/>
+  <text x="448" y="408" class="serif sec-no">05</text>
+  <text x="480" y="406" class="sans m-label">MES 5 · SIMULACIÓN REAL</text>
+  <text x="448" y="434" class="sans c-title">Paper trading y contrafactuales</text>
+  <text x="448" y="459" class="sans c-body">— Dinero virtual con datos reales diarios</text>
+  <text x="448" y="479" class="sans c-body">— Alpaca paper trading (roadmap v0.4.0)</text>
+  <text x="448" y="499" class="sans c-body">— Decisiones aceptadas vs rechazadas</text>
+  <line x1="448" y1="516" x2="752" y2="516" stroke="#cfc7b7" stroke-dasharray="4 3"/>
+  <text x="448" y="535" class="sans d-lbl">ENTREGABLE</text>
+  <text x="448" y="553" class="sans d-txt">Bitácora auditable frente al S&amp;P 500 TR</text>
 
-  <!-- Month 2 -->
-  <rect x="424" y="188" width="352" height="196" rx="12" fill="#0e1525" stroke="#10b981" stroke-opacity="0.45"/>
-  <rect x="424" y="188" width="352" height="5" rx="2.5" fill="#10b981"/>
-  <text x="444" y="216" class="font month-num" fill="#6ee7b7">MES 2 · APRENDER A INVERTIR</text>
-  <text x="444" y="242" class="font card-title">Fundamentos financieros</text>
-  <text x="444" y="266" class="font card-body">• Acciones, ETF, índices y S&amp;P 500</text>
-  <text x="444" y="286" class="font card-body">• Riesgo, volatilidad y drawdown real</text>
-  <text x="444" y="306" class="font card-body">• Interés compuesto y efecto USD/CLP</text>
-  <rect x="442" y="324" width="316" height="44" rx="8" fill="#141e33"/>
-  <text x="456" y="341" class="font deliv-lbl">ENTREGABLE</text>
-  <text x="456" y="358" class="font deliv-txt">Cartera virtual configurada en RoyoQuant</text>
+  <!-- Month 06 -->
+  <rect x="804" y="376" width="348" height="196" rx="16" fill="#fffdf9" stroke="#e3ddd1" filter="url(#cardShadow)"/>
+  <line x1="826" y1="377" x2="1130" y2="377" stroke="#b23a2f" stroke-width="2.5"/>
+  <text x="826" y="408" class="serif sec-no">06</text>
+  <text x="858" y="406" class="sans m-label">MES 6 · TU PROPIO SISTEMA</text>
+  <text x="826" y="434" class="sans c-title">Integración y autonomía</text>
+  <text x="826" y="459" class="sans c-body">— Automatización periódica y alertas</text>
+  <text x="826" y="479" class="sans c-body">— Firewall de riesgo y kill-switch humano</text>
+  <text x="826" y="499" class="sans c-body">— Costos reales (XTB / APIs) vs valor neto</text>
+  <line x1="826" y1="516" x2="1130" y2="516" stroke="#cfc7b7" stroke-dasharray="4 3"/>
+  <text x="826" y="535" class="sans d-lbl">ENTREGABLE</text>
+  <text x="826" y="553" class="sans d-txt">Laboratorio personal operativo e independiente</text>
 
-  <!-- Arrow 2->3 -->
-  <path d="M778 286 L806 286 M799 279 L806 286 L799 293" stroke="#34d399" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Subtle editorial arrows Row 2 -->
+  <text x="411" y="479" text-anchor="middle" class="sans" font-size="16" fill="#b4852f">→</text>
+  <text x="789" y="479" text-anchor="middle" class="sans" font-size="16" fill="#b4852f">→</text>
 
-  <!-- Month 3 -->
-  <rect x="808" y="188" width="352" height="196" rx="12" fill="#0e1525" stroke="#8b5cf6" stroke-opacity="0.45"/>
-  <rect x="808" y="188" width="352" height="5" rx="2.5" fill="#8b5cf6"/>
-  <text x="828" y="216" class="font month-num" fill="#c4b5fd">MES 3 · INVESTIGADORES IA</text>
-  <text x="828" y="242" class="font card-title">Equipo de analistas 24/7</text>
-  <text x="828" y="266" class="font card-body">• Estudio de empresas, balances y deuda</text>
-  <text x="828" y="286" class="font card-body">• Noticias económicas y bancos centrales</text>
-  <text x="828" y="306" class="font card-body">• Mercados de predicción (Polymarket RO)</text>
-  <rect x="826" y="324" width="316" height="44" rx="8" fill="#141e33"/>
-  <text x="840" y="341" class="font deliv-lbl">ENTREGABLE</text>
-  <text x="840" y="358" class="font deliv-txt">Agentes de investigación con trazabilidad</text>
+  <!-- SINGLE DARK EXECUTIVE CLIMAX PANEL -->
+  <rect x="48" y="596" width="1104" height="104" rx="22" fill="url(#execBg)"/>
+  <circle cx="1090" cy="575" r="108" fill="none" stroke="#f4f1ea" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="80" y="625" class="sans" font-size="10.5" font-weight="700" letter-spacing="0.11em" fill="#e6bb6c">QUÉ TE LLEVAS AL TERMINAR</text>
+  <text x="80" y="657" class="serif" font-size="22" font-weight="500" fill="#f4f1ea">Criterio financiero y <tspan font-style="italic" fill="#e6bb6c">tu propio sistema funcionando</tspan></text>
+  <text x="80" y="681" class="sans" font-size="12.2" fill="#d6dfd9">Sin promesas de rentabilidad ni venta de señales. En la prueba real v0.1.0, el S&amp;P 500 (+28,45%) superó a las 9 estrategias activas — y el sistema lo demostró con honestidad.</text>
 
-  <!-- Down connector 3->4 -->
-  <path d="M984 386 L984 401 L216 401 L216 414 M209 407 L216 414 L223 407" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 3 crisp outcome markers on right of dark panel -->
+  <text x="826" y="630" class="serif" font-style="italic" font-size="14" fill="#e6bb6c">01</text>
+  <text x="854" y="630" class="sans" font-size="12" font-weight="600" fill="#f4f1ea">Criterio propio frente al ruido</text>
+  <line x1="826" y1="640" x2="1116" y2="640" stroke="#f4f1ea" stroke-opacity="0.13"/>
+  <text x="826" y="659" class="serif" font-style="italic" font-size="14" fill="#e6bb6c">02</text>
+  <text x="854" y="659" class="sans" font-size="12" font-weight="600" fill="#f4f1ea">Instancia abierta de RoyoQuant (MIT)</text>
+  <line x1="826" y1="669" x2="1116" y2="669" stroke="#f4f1ea" stroke-opacity="0.13"/>
+  <text x="826" y="688" class="serif" font-style="italic" font-size="14" fill="#e6bb6c">03</text>
+  <text x="854" y="688" class="sans" font-size="12" font-weight="600" fill="#f4f1ea">Autonomía para evolucionarlo años</text>
 
-  <!-- Row 2: Months 4, 5, 6 -->
-  <!-- Month 4 -->
-  <rect x="40" y="416" width="352" height="196" rx="12" fill="#0e1525" stroke="#f59e0b" stroke-opacity="0.45"/>
-  <rect x="40" y="416" width="352" height="5" rx="2.5" fill="#f59e0b"/>
-  <text x="60" y="444" class="font month-num" fill="#fcd34d">MES 4 · ESTRATEGIAS &amp; RIGOR</text>
-  <text x="60" y="470" class="font card-title">Ciencia contra el sobreajuste</text>
-  <text x="60" y="494" class="font card-body">• Markowitz y Thomas Cover (1991)</text>
-  <text x="60" y="514" class="font card-body">• Momentum, reversión y Machine Learning</text>
-  <text x="60" y="534" class="font card-body">• Validación DSR, CSCV PBO y walk-forward</text>
-  <rect x="58" y="552" width="316" height="44" rx="8" fill="#141e33"/>
-  <text x="72" y="569" class="font deliv-lbl">ENTREGABLE</text>
-  <text x="72" y="586" class="font deliv-txt">Experimento reproducible en ledger SHA-256</text>
-
-  <!-- Arrow 4->5 -->
-  <path d="M394 514 L422 514 M415 507 L422 514 L415 521" stroke="#fbbf24" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-
-  <!-- Month 5 -->
-  <rect x="424" y="416" width="352" height="196" rx="12" fill="#0e1525" stroke="#06b6d4" stroke-opacity="0.45"/>
-  <rect x="424" y="416" width="352" height="5" rx="2.5" fill="#06b6d4"/>
-  <text x="444" y="444" class="font month-num" fill="#67e8f9">MES 5 · SIMULACIÓN REAL</text>
-  <text x="444" y="470" class="font card-title">Paper trading y contrafactuales</text>
-  <text x="444" y="494" class="font card-body">• Dinero virtual con datos reales de mercado</text>
-  <text x="444" y="514" class="font card-body">• Alpaca (paper trading · roadmap v0.4.0)</text>
-  <text x="444" y="534" class="font card-body">• Decisiones aceptadas vs rechazadas</text>
-  <rect x="442" y="552" width="316" height="44" rx="8" fill="#141e33"/>
-  <text x="456" y="569" class="font deliv-lbl">ENTREGABLE</text>
-  <text x="456" y="586" class="font deliv-txt">Bitácora auditable vs S&amp;P 500 TR</text>
-
-  <!-- Arrow 5->6 -->
-  <path d="M778 514 L806 514 M799 507 L806 514 L799 521" stroke="#22d3ee" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-
-  <!-- Month 6 -->
-  <rect x="808" y="416" width="352" height="196" rx="12" fill="#0e1525" stroke="#f43f5e" stroke-opacity="0.45"/>
-  <rect x="808" y="416" width="352" height="5" rx="2.5" fill="#f43f5e"/>
-  <text x="828" y="444" class="font month-num" fill="#fda4af">MES 6 · TU PROPIO SISTEMA</text>
-  <text x="828" y="470" class="font card-title">Integración y autonomía</text>
-  <text x="828" y="494" class="font card-body">• Automatización periódica y monitoreo</text>
-  <text x="828" y="514" class="font card-body">• Firewall de riesgo y kill-switch humano</text>
-  <text x="828" y="534" class="font card-body">• Costos reales (XTB / APIs) vs valor neto</text>
-  <rect x="826" y="552" width="316" height="44" rx="8" fill="#141e33"/>
-  <text x="840" y="569" class="font deliv-lbl">ENTREGABLE</text>
-  <text x="840" y="586" class="font deliv-txt">Tu laboratorio personal operando solo</text>
-
-  <!-- Bottom Outcomes Bar (3 pillars) -->
-  <rect x="40" y="632" width="362" height="68" rx="10" fill="rgba(59,130,246,0.10)" stroke="#3b82f6" stroke-opacity="0.35"/>
-  <text x="60" y="657" class="font badge-txt" fill="#93c5fd">1 · CRITERIO PROPIO</text>
-  <text x="60" y="679" class="font card-body">Sabrás medir si una estrategia supera al S&amp;P 500.</text>
-
-  <rect x="419" y="632" width="362" height="68" rx="10" fill="rgba(16,185,129,0.10)" stroke="#10b981" stroke-opacity="0.35"/>
-  <text x="439" y="657" class="font badge-txt" fill="#6ee7b7">2 · TECNOLOGÍA PROPIA</text>
-  <text x="439" y="679" class="font card-body">Te llevas tu propia instancia de RoyoQuant.</text>
-
-  <rect x="798" y="632" width="362" height="68" rx="10" fill="rgba(139,92,246,0.10)" stroke="#8b5cf6" stroke-opacity="0.35"/>
-  <text x="818" y="657" class="font badge-txt" fill="#c4b5fd">3 · CERO HUMO</text>
-  <text x="818" y="679" class="font card-body">Sin promesas de rentabilidad ni venta de señales.</text>
-
-  <!-- Disclaimer / Footer -->
-  <rect x="40" y="714" width="1120" height="36" rx="8" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-opacity="0.3"/>
-  <text x="600" y="737" text-anchor="middle" class="font muted" fill="#fde68a">Carácter exclusivamente educativo y de investigación · No constituye asesoría financiera ni intermediación · Primera prueba real v0.1.0: S&amp;P 500 (+28.45%) superó a las 9 estrategias activas</text>
-
-  <text x="40" y="768" class="font muted">RoyoQuant · Investigar, aprender y demostrar.</text>
-  <text x="1160" y="768" text-anchor="end" class="font muted">Programa formativo de 6 meses · Licencia MIT</text>
+  <!-- Footer -->
+  <line x1="48" y1="720" x2="1152" y2="720" stroke="#cfc7b7" stroke-width="1"/>
+  <text x="48" y="746" class="serif" font-size="14" font-weight="600" fill="#16231e">RoyoQuant</text>
+  <text x="140" y="746" class="sans muted">·  Carácter exclusivamente educativo y de investigación. No constituye asesoría financiera ni intermediación.</text>
+  <text x="1152" y="746" text-anchor="end" class="sans muted">Investigar, aprender y demostrar.</text>
 </svg>

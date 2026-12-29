@@ -3,266 +3,483 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RoyoQuant Academy — Construye tu propio laboratorio de inversiones con IA</title>
+  <title>RoyoQuant — Construye tu propio laboratorio de inversiones con IA</title>
   <meta name="description" content="Programa formativo práctico de 6 meses para construir tu propio laboratorio autónomo de investigación financiera con IA usando RoyoQuant." />
   <style>
     :root {
-      --bg: #070b14;
-      --surface: #0e1525;
-      --surface-2: #141e33;
-      --border: #1e2c47;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --emerald: #10b981;
-      --blue: #3b82f6;
-      --amber: #f59e0b;
-      --violet: #8b5cf6;
+      --paper: #f4f1ea;
+      --paper-2: #ece7dc;
+      --surface: #fffdf9;
+      --surface-2: #faf8f3;
+      --ink: #16231e;
+      --ink-2: #33443d;
+      --muted: #5d6c65;
+      --faint: #8b9791;
+      --line: #e3ddd1;
+      --line-strong: #cfc7b7;
+      --teal: #0b6b55;
+      --teal-dark: #084b3c;
+      --teal-soft: #dcefe7;
+      --teal-light: #8fd6c3;
+      --amber: #b96f16;
+      --amber-ink: #8a5310;
+      --amber-soft: #f8ead4;
+      --red: #b23a2f;
+      --red-ink: #8f2e25;
+      --red-soft: #f8e3df;
+      --indigo: #5661a8;
+      --indigo-ink: #3f4a91;
+      --indigo-soft: #e7e9f7;
+      --green: #2f8f6b;
+      --green-ink: #1e6950;
+      --green-soft: #dff1e8;
+      --gold: #c99a3f;
+      --gold-light: #e6bb6c;
+      --radius: 16px;
+      --radius-lg: 22px;
+      --shadow: 0 1px 2px rgba(22, 35, 30, 0.04), 0 10px 28px -16px rgba(22, 35, 30, 0.16);
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      --mono: "Cascadia Mono", "Consolas", "SF Mono", Menlo, monospace;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 18% 0%, rgba(59,130,246,0.14), transparent 40%),
-                  radial-gradient(circle at 82% 8%, rgba(16,185,129,0.12), transparent 36%),
-                  var(--bg);
-      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15.5px;
       line-height: 1.55;
+      color: var(--ink);
+      background:
+        radial-gradient(1100px 520px at 88% -8%, rgba(11, 107, 85, 0.10), transparent 62%),
+        radial-gradient(700px 400px at -5% 12%, rgba(201, 154, 63, 0.08), transparent 60%),
+        var(--paper);
+      -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-    header {
-      border-bottom: 1px solid var(--border);
-      background: rgba(7, 11, 20, 0.85);
-      backdrop-filter: blur(8px);
+    :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .wrap { width: min(1240px, calc(100% - 48px)); margin-inline: auto; }
+
+    /* Topbar */
+    .topbar {
       position: sticky;
       top: 0;
       z-index: 10;
+      height: 58px;
+      background: rgba(244, 241, 234, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(22, 35, 30, 0.09);
+      display: flex;
+      align-items: center;
     }
-    .nav {
+    .topbar-in {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 0;
       gap: 16px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; }
-    .dot { width: 10px; height: 10px; border-radius: 999px; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
-    .btn {
-      display: inline-flex;
+    .brand {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: 9px;
+      gap: 10px;
+      font-family: var(--serif);
+      font-size: 16.5px;
       font-weight: 600;
-      font-size: 0.9rem;
+      color: var(--ink);
       text-decoration: none;
-      transition: transform 0.15s, background 0.15s;
-      border: 1px solid var(--border);
-      color: var(--text);
-      background: var(--surface);
     }
-    .btn:hover { transform: translateY(-1px); background: var(--surface-2); }
-    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
-    .btn-primary:hover { background: #2563eb; }
-    .hero { padding: 72px 0 48px; }
-    .pill {
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--ink);
+      display: grid;
+      place-items: center;
+      color: var(--gold-light);
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 15px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
+      gap: 6px;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 12.5px;
       font-weight: 600;
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      margin-bottom: 18px;
+      text-decoration: none;
+      border: 1px solid var(--line-strong);
+      color: var(--ink-2);
+      background: rgba(255, 253, 249, 0.65);
+      transition: background 0.16s, border-color 0.16s;
     }
-    h1 {
-      font-size: clamp(2rem, 4.4vw, 3.2rem);
-      line-height: 1.12;
-      letter-spacing: -0.025em;
-      margin: 0 0 18px;
-      max-width: 860px;
-    }
-    .lead { font-size: 1.12rem; color: var(--muted); max-width: 720px; margin: 0 0 28px; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
-    .proof-box {
-      margin-top: 44px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px 24px;
+    .pill-btn:hover { background: var(--surface); border-color: var(--teal); color: var(--teal-dark); }
+    .pill-btn.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .pill-btn.primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); color: var(--paper); }
+
+    /* Hero */
+    .hero {
+      padding: 58px 0 36px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 18px;
+      grid-template-columns: 1.55fr minmax(280px, 0.68fr);
+      gap: 44px;
+      align-items: end;
     }
-    .proof-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .proof-val { font-size: 1.55rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .proof-sub { font-size: 0.78rem; color: var(--muted); }
-    section { padding: 48px 0; }
-    h2 { font-size: 1.65rem; letter-spacing: -0.02em; margin: 0 0 8px; }
-    .sec-lead { color: var(--muted); margin: 0 0 26px; max-width: 680px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 14px;
+    }
+    .eyebrow::before { content: ""; width: 34px; height: 1.5px; background: var(--teal); }
+    h1 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(2.15rem, 4.2vw, 3.55rem);
+      line-height: 1.05;
+      letter-spacing: -0.022em;
+      margin: 0 0 18px;
+      text-wrap: balance;
+    }
+    h1 em, h2 em { font-style: italic; color: var(--teal); }
+    .lead { font-size: 17px; line-height: 1.6; color: var(--ink-2); max-width: 720px; margin: 0 0 24px; }
+    .meta-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 253, 249, 0.58);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--teal); }
+    .dot.gold { background: var(--gold); }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Guide box */
+    .guide {
+      background: rgba(255, 253, 249, 0.8);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .guide-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .guide a {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      border-top: 1px solid var(--line);
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .guide a:hover { color: var(--teal); }
+    .g-num { font-family: var(--serif); font-style: italic; color: #b4852f; margin-right: 8px; }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin: 22px 0 36px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 22px 18px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .kpi::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 22px; right: 22px;
+      height: 2.5px;
+      background: var(--teal);
+    }
+    .kpi[data-tone="gold"]::before { background: var(--gold); }
+    .kpi[data-tone="indigo"]::before { background: var(--indigo); }
+    .kpi[data-tone="green"]::before { background: var(--green); }
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0;
+    }
+    .kpi-val {
+      font-family: var(--serif);
+      font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+      font-weight: 500;
+      line-height: 1.1;
+      margin: 8px 0 4px;
+      color: var(--ink);
+    }
+    .kpi-foot { font-size: 12px; color: var(--muted); margin: 0; }
+
+    /* Single Dark Executive Panel */
+    .exec-panel {
+      background:
+        radial-gradient(600px 300px at 88% 0%, rgba(11, 107, 85, 0.36), transparent 65%),
+        radial-gradient(480px 260px at 6% 100%, rgba(201, 154, 63, 0.16), transparent 65%),
+        linear-gradient(135deg, #17251f 0%, #101a16 100%);
+      border-radius: var(--radius-lg);
+      padding: 36px 40px 34px;
+      color: var(--paper);
+      box-shadow: 0 18px 44px -22px rgba(22, 35, 30, 0.55);
+      display: grid;
+      grid-template-columns: 0.95fr 1.12fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .exec-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+    }
+    .exec-panel h2 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(1.65rem, 2.6vw, 2.35rem);
+      line-height: 1.1;
+      margin: 0 0 12px;
+      color: var(--paper);
+    }
+    .exec-panel h2 em { color: var(--gold-light); }
+    .exec-panel p { color: rgba(244, 241, 234, 0.78); font-size: 14.5px; margin: 0; }
+    .exec-list { list-style: none; margin: 0; padding: 0; }
+    .exec-list li {
+      display: flex;
+      gap: 14px;
+      padding: 12px 0;
+      border-top: 1px solid rgba(244, 241, 234, 0.13);
+      font-size: 14px;
+    }
+    .exec-list li:first-child { border-top: 0; }
+    .exec-num { font-family: var(--serif); font-style: italic; color: var(--gold-light); font-size: 1.05rem; }
+
+    /* Sections */
+    section { padding: 54px 0 8px; scroll-margin-top: 72px; }
+    .sec-head { margin-bottom: 22px; max-width: 820px; }
+    .sec-kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .sec-no { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: #b4852f; }
+    .sec-rule { width: 26px; height: 1px; background: var(--gold); }
+    .sec-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; color: var(--teal); }
+    h2.sec-title {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(1.75rem, 2.9vw, 2.45rem);
+      line-height: 1.08;
+      letter-spacing: -0.018em;
+      margin: 0 0 8px;
+    }
+    .deck { font-size: 15.5px; color: var(--ink-2); margin: 0; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+    }
+    .card-title { font-size: 15.5px; font-weight: 700; margin: 0 0 6px; }
+    .card-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; }
+    .infographic {
+      width: 100%;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      background: var(--paper);
+      display: block;
+    }
+
+    .callout {
       border-radius: 12px;
-      padding: 20px;
+      border-left: 3px solid var(--amber);
+      background: rgba(248, 234, 212, 0.72);
+      color: var(--amber-ink);
+      padding: 16px 20px;
+      font-size: 13.5px;
+      margin-top: 26px;
     }
-    .month-tag {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: #93c5fd;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-    .card h3 { margin: 0 0 8px; font-size: 1.05rem; }
-    .card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
-    .disclaimer {
-      background: rgba(245, 158, 11, 0.08);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 12px;
-      padding: 18px 22px;
-      font-size: 0.88rem;
-      color: #fde68a;
-    }
-    .cta-box {
-      background: linear-gradient(135deg, rgba(59,130,246,0.14), rgba(16,185,129,0.1));
-      border: 1px solid rgba(59,130,246,0.4);
-      border-radius: 16px;
-      padding: 36px 28px;
-      text-align: center;
-    }
-    .infographic { width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-top: 12px; }
+
     footer {
-      border-top: 1px solid var(--border);
-      padding: 28px 0 42px;
-      color: var(--muted);
-      font-size: 0.82rem;
+      border-top: 1px solid var(--line-strong);
+      margin-top: 56px;
+      padding: 26px 0 42px;
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    footer strong { font-family: var(--serif); font-size: 15px; color: var(--ink); }
+
+    @media (max-width: 1040px) {
+      .hero, .exec-panel { grid-template-columns: 1fr; gap: 28px; }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .wrap { width: calc(100% - 28px); }
+      .kpi-strip, .grid-3 { grid-template-columns: 1fr; }
+      .exec-panel { padding: 26px 22px; }
+    }
+    @media print {
+      .topbar, .guide { display: none; }
+      body { background: #fff; }
+      .card, .kpi, .infographic { box-shadow: none; break-inside: avoid; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="container nav">
-      <div class="brand"><span class="dot"></span> RoyoQuant</div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <a class="btn" href="../curso-6-meses.md">Programa</a>
-        <a class="btn btn-primary" href="https://github.com/RoyoTech/RoyoQuant" target="_blank" rel="noreferrer">Ver en GitHub</a>
-      </div>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="#">
+        <span class="brand-mark">R</span>
+        <span>RoyoQuant</span>
+      </a>
+      <nav class="nav-links">
+        <a class="pill-btn" href="../curso-6-meses.md">Programa</a>
+        <a class="pill-btn" href="../roadmap-curso.md">Roadmap</a>
+        <a class="pill-btn primary" href="https://github.com/RoyoTech/RoyoQuant" target="_blank" rel="noreferrer">Repositorio GitHub</a>
+      </nav>
     </div>
   </header>
 
-  <main class="container">
+  <main class="wrap">
     <section class="hero">
-      <div class="pill">Cohorte piloto · 6 meses · Datos reales y dinero virtual</div>
-      <h1>Aprende a construir tu propio equipo de analistas financieros con inteligencia artificial</h1>
-      <p class="lead">
-        Aunque nunca hayas programado ni invertido en la bolsa. En seis meses construirás y operarás tu propio
-        laboratorio abierto de investigación financiera basado en <strong>RoyoQuant</strong>, con rigor científico
-        y cero promesas de rentabilidad.
-      </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/RoyoTech/RoyoQuant/issues/new?title=INTERESADO%20-%20Cohorte%20Piloto%20RoyoQuant" target="_blank" rel="noreferrer">Quiero sumarme a la cohorte piloto</a>
-        <a class="btn" href="../roadmap-curso.md">Ver roadmap técnico</a>
+      <div>
+        <div class="eyebrow">Cohorte piloto · 6 meses</div>
+        <h1>Aprende a construir tu propio equipo de <em>analistas financieros</em> con IA</h1>
+        <p class="lead">
+          Aunque nunca hayas programado ni invertido en la bolsa. En seis meses construirás y operarás tu propio
+          laboratorio abierto de investigación financiera basado en <strong>RoyoQuant</strong>, con datos reales,
+          dinero virtual y rigor científico.
+        </p>
+        <div class="meta-chips">
+          <span class="meta-chip"><span class="dot"></span> Sin saber programar</span>
+          <span class="meta-chip"><span class="dot gold"></span> Datos reales y dinero virtual</span>
+          <span class="meta-chip"><span class="dot"></span> Licencia MIT · Abierto</span>
+        </div>
+        <div class="cta-row">
+          <a class="pill-btn primary" href="https://github.com/RoyoTech/RoyoQuant/issues/new?title=INTERESADO%20-%20Cohorte%20Piloto%20RoyoQuant" target="_blank" rel="noreferrer">Quiero sumarme a la cohorte piloto</a>
+          <a class="pill-btn" href="../curso-6-meses.md">Leer programa completo</a>
+        </div>
       </div>
 
-      <div class="proof-box">
-        <div>
-          <div class="proof-lbl">Prueba real 2Y (S&amp;P 500)</div>
-          <div class="proof-val" style="color:#60a5fa;">+28.45%</div>
-          <div class="proof-sub">Superó a las 9 estrategias activas netas de costos</div>
-        </div>
-        <div>
-          <div class="proof-lbl">Auditoría criptográfica</div>
-          <div class="proof-val" style="color:#34d399;">SHA-256</div>
-          <div class="proof-sub">Cada experimento exitoso o fallido queda registrado</div>
-        </div>
-        <div>
-          <div class="proof-lbl">Ejecución real</div>
-          <div class="proof-val" style="color:#c4b5fd;">BLOQUEADA</div>
-          <div class="proof-sub">Solo investigación, simulación y dinero virtual</div>
-        </div>
-        <div>
-          <div class="proof-lbl">Costo de software</div>
-          <div class="proof-val" style="color:#f8fafc;">$0 / mes</div>
-          <div class="proof-sub">Código abierto bajo licencia MIT</div>
-        </div>
-      </div>
+      <aside class="guide" aria-label="Guía de lectura">
+        <div class="guide-title">En esta página</div>
+        <a href="#programa"><span><span class="g-num">01</span>Ruta formativa de 6 meses</span><span>↓</span></a>
+        <a href="#estado"><span><span class="g-num">02</span>Estado real del laboratorio</span><span>↓</span></a>
+        <a href="#aviso"><span><span class="g-num">03</span>Encuadre educativo y límites</span><span>↓</span></a>
+      </aside>
     </section>
 
-    <section>
-      <h2>Programa de 6 meses</h2>
-      <p class="sec-lead">Aprender haciendo: al finalizar no solo entiendes las finanzas y la IA, sino que te llevas tu propio sistema funcionando.</p>
-      <img class="infographic" src="../assets/royoquant-curso-6-meses.svg" alt="Infografía del curso de 6 meses de RoyoQuant" style="margin-bottom:22px;" />
-      <div class="grid-3">
-        <article class="card">
-          <div class="month-tag">Mes 1 · Inteligencia Artificial</div>
-          <h3>Agentes y automatización</h3>
-          <p>Domina OpenCode, Pi, GitHub y flujos de trabajo con IA sin experiencia previa en programación.</p>
-        </article>
-        <article class="card">
-          <div class="month-tag">Mes 2 · Aprender a Invertir</div>
-          <h3>Fundamentos reales</h3>
-          <p>Acciones, ETF, índices, rentabilidad, riesgo, drawdown, efecto USD/CLP e interés compuesto.</p>
-        </article>
-        <article class="card">
-          <div class="month-tag">Mes 3 · Investigadores IA</div>
-          <h3>Análisis multidisciplinario</h3>
-          <p>Crea agentes que estudien empresas, noticias económicas, balances y mercados de predicción.</p>
-        </article>
-        <article class="card">
-          <div class="month-tag">Mes 4 · Estrategias</div>
-          <h3>Ciencia contra el sobreajuste</h3>
-          <p>Experimenta con Markowitz, Cover Universal Portfolios, momentum, ML, DSR y CSCV PBO.</p>
-        </article>
-        <article class="card">
-          <div class="month-tag">Mes 5 · Simulación</div>
-          <h3>Paper trading con datos reales</h3>
-          <p>Evalúa carteras paralelas con dinero virtual, RoyoQuant e integración educativa con Alpaca (paper).</p>
-        </article>
-        <article class="card">
-          <div class="month-tag">Mes 6 · Tu Propio Sistema</div>
-          <h3>Automatización y control</h3>
-          <p>Integra, audita riesgos con kill-switch y mantén tu laboratorio personal de forma independiente.</p>
-        </article>
+    <div class="kpi-strip tabular">
+      <article class="kpi" data-tone="gold">
+        <p class="kpi-label">S&amp;P 500 TR (2 años)</p>
+        <p class="kpi-val">+28,45%</p>
+        <p class="kpi-foot">Superó a las 9 estrategias activas netas de costos</p>
+      </article>
+      <article class="kpi" data-tone="teal">
+        <p class="kpi-label">Motor Rust</p>
+        <p class="kpi-val">6 / 6 pass</p>
+        <p class="kpi-foot">9 estrategias · DSR · CSCV PBO</p>
+      </article>
+      <article class="kpi" data-tone="green">
+        <p class="kpi-label">Auditoría criptográfica</p>
+        <p class="kpi-val">SHA-256</p>
+        <p class="kpi-foot">Cada experimento queda encadenado</p>
+      </article>
+      <article class="kpi" data-tone="indigo">
+        <p class="kpi-label">Costo de software</p>
+        <p class="kpi-val">USD 0</p>
+        <p class="kpi-foot">Ejecución local · código abierto MIT</p>
+      </article>
+    </div>
+
+    <div class="exec-panel">
+      <div>
+        <div class="exec-eyebrow">Por qué este programa es distinto</div>
+        <h2>No vendemos señales: construimos <em>criterio verificable</em></h2>
+        <p>
+          La mayoría de los cursos terminan en diapositivas o promesas imposibles. Aquí terminas con una
+          herramienta real, auditable y tuya para investigar inversiones durante años.
+        </p>
       </div>
+      <ul class="exec-list">
+        <li><span class="exec-num">01</span><span>Criterio financiero real para comparar cualquier estrategia contra el S&amp;P 500 neto de costos e impuestos cambiarios.</span></li>
+        <li><span class="exec-num">02</span><span>Tu propia instancia de <strong>RoyoQuant</strong> funcionando con ledger SHA-256, firewall de riesgo y kill-switch humano.</span></li>
+        <li><span class="exec-num">03</span><span>Honestidad científica desde el día uno: el sistema reconoce explícitamente cuándo una estrategia pierde frente a la indexación pasiva.</span></li>
+      </ul>
+    </div>
+
+    <section id="programa">
+      <div class="sec-head">
+        <div class="sec-kicker">
+          <span class="sec-no">01</span>
+          <span class="sec-rule"></span>
+          <span class="sec-eyebrow">Programa formativo</span>
+        </div>
+        <h2 class="sec-title">Seis meses de la idea a tu <em>laboratorio operativo</em></h2>
+        <p class="deck">Cada mes cierra con un entregable verificable construido sobre datos reales y dinero virtual.</p>
+      </div>
+      <img class="infographic" src="../assets/royoquant-curso-6-meses.svg" alt="Infografía del curso de 6 meses de RoyoQuant" />
     </section>
 
-    <section>
-      <h2>Estado actual del laboratorio (v0.1.0)</h2>
-      <p class="sec-lead">Transparencia total desde el primer día: así funciona y qué demuestra hoy RoyoQuant.</p>
+    <section id="estado">
+      <div class="sec-head">
+        <div class="sec-kicker">
+          <span class="sec-no">02</span>
+          <span class="sec-rule"></span>
+          <span class="sec-eyebrow">Evidencia actual · v0.1.0</span>
+        </div>
+        <h2 class="sec-title">Lo que el sistema ya <em>demuestra hoy</em></h2>
+        <p class="deck">Resultados reproducibles en vivo con Yahoo Finance (500 días alineados) y Polymarket Gamma en solo lectura.</p>
+      </div>
       <img class="infographic" src="../assets/royoquant-status-infographic.svg" alt="Infografía de estado de RoyoQuant v0.1.0" />
     </section>
 
-    <section>
-      <div class="disclaimer">
+    <section id="aviso">
+      <div class="callout">
         <strong>Aviso educativo y regulatorio:</strong> Este programa y el software RoyoQuant tienen carácter
         exclusivamente educativo y de investigación científica. No constituyen asesoría financiera, recomendación
         de inversión ni intermediación de valores. No se prometen rentabilidades ni se venden señales de inversión.
       </div>
     </section>
-
-    <section>
-      <div class="cta-box">
-        <h2 style="margin-bottom:10px;">Primera cohorte piloto (cupos limitados)</h2>
-        <p class="sec-lead" style="margin:0 auto 22px;">
-          Si quieres aprender a investigar inversiones con inteligencia artificial y construir tu propio sistema,
-          deja tu interés en GitHub o responde <strong>INTERESADO</strong> al mensaje de invitación.
-        </p>
-        <a class="btn btn-primary" href="https://github.com/RoyoTech/RoyoQuant/issues/new?title=INTERESADO%20-%20Cohorte%20Piloto%20RoyoQuant" target="_blank" rel="noreferrer">Registrar interés en GitHub</a>
-      </div>
-    </section>
   </main>
 
-  <footer class="container">
-    <span>RoyoQuant · Autonomous Quantitative Financial Intelligence</span>
+  <footer class="wrap">
+    <span><strong>RoyoQuant</strong> · Autonomous Quantitative Financial Intelligence</span>
     <span>Investigar, aprender y demostrar. · Licencia MIT</span>
   </footer>
 </body>
