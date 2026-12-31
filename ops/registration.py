@@ -9,6 +9,9 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 HOOK = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "hook").read_text().strip()
+AUTH = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "auth").read_text().strip()
+if not re.fullmatch(r"[a-f0-9]{64}", AUTH):
+    raise ValueError("Invalid authentication configuration")
 if not re.fullmatch(r"[a-f0-9-]{36}", HOOK):
     raise ValueError("Invalid hook configuration")
 
@@ -42,7 +45,7 @@ class Relay(BaseHTTPRequestHandler):
         conn = http.client.HTTPConnection("127.0.0.1", 15678, timeout=5)
         try:
             conn.request("POST", "/webhook/" + HOOK, json.dumps(data),
-                         {"Content-Type": "application/json"})
+                         {"Content-Type": "application/json", "X-RoyoQuant-Intake": AUTH})
             code = conn.getresponse().status
         except (OSError, http.client.HTTPException):
             code = 502

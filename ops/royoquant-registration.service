@@ -4,6 +4,7 @@ Description=RoyoQuant registration relay
 [Service]
 DynamicUser=yes
 LoadCredential=hook:/etc/royoquant/hook
+LoadCredential=auth:/etc/royoquant/auth
 ExecStart=/usr/bin/python3 -IB /opt/royoquant/ops/registration.py
 NoNewPrivileges=yes
 ProtectSystem=strict
