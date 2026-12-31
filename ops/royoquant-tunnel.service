@@ -1,0 +1,20 @@
+[Unit]
+Description=RoyoQuant dedicated Cloudflare connector
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+LoadCredential=tunnel:/etc/royoquant/tunnel
+ExecStart=/usr/bin/cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:18762 run --token-file ${CREDENTIALS_DIRECTORY}/tunnel
+Restart=on-failure
+RestartSec=8
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

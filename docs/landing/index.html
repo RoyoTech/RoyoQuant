@@ -6,6 +6,7 @@
   <title>RoyoQuant — Construye tu propio laboratorio de inversiones con IA</title>
   <meta name="description" content="Programa formativo práctico de 6 meses para construir tu propio laboratorio autónomo de investigación financiera con IA usando RoyoQuant." />
   <style>
+    #interestForm[inert] { display: none !important; }
     :root {
       --paper: #f4f1ea;
       --paper-2: #ece7dc;
@@ -390,7 +391,7 @@
           <span class="meta-chip"><span class="dot"></span> Licencia MIT · Abierto</span>
         </div>
         <div class="cta-row">
-          <a class="pill-btn primary" href="#inscripcion">Quiero sumarme a la cohorte piloto</a>
+          <a class="pill-btn primary" href="#inscripcion">Consultar la cohorte piloto</a>
           <a class="pill-btn" href="../curso-6-meses.md">Leer programa completo</a>
         </div>
       </div>
@@ -399,7 +400,7 @@
         <div class="guide-title">En esta página</div>
         <a href="#programa"><span><span class="g-num">01</span>Ruta formativa de 6 meses</span><span>↓</span></a>
         <a href="#estado"><span><span class="g-num">02</span>Estado real del laboratorio</span><span>↓</span></a>
-        <a href="#inscripcion"><span><span class="g-num">03</span>Manifestar interés (sin GitHub)</span><span>↓</span></a>
+        <a href="#inscripcion"><span><span class="g-num">03</span>Inscripciones</span><span>↓</span></a>
       </aside>
     </section>
 
@@ -476,12 +477,12 @@
           <span class="sec-rule"></span>
           <span class="sec-eyebrow">Lista de interés privada · Sin cuenta de GitHub</span>
         </div>
-        <h2 class="sec-title" style="font-size: clamp(1.5rem, 2.3vw, 2rem);">Manifestar interés en <em>Formación RoyoQuant</em></h2>
+        <h2 class="sec-title" style="font-size: clamp(1.5rem, 2.3vw, 2rem);">Inscripciones a <em>Formación RoyoQuant</em></h2>
         <p class="deck" style="margin-bottom: 18px;">
           <strong>RoyoQuant (software)</strong> es código abierto y gratuito (MIT). <strong>Formación RoyoQuant (curso de 6 meses)</strong>
-          es el programa comercial de acompañamiento práctico. Deja tus datos aquí sin crear Issues públicos ni cuentas técnicas.
+          es el programa comercial de acompañamiento práctico. Las inscripciones aún no están abiertas al público.
         </p>
-        <form id="interestForm" method="post" action="/inscripcion" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items:end;">
+        <form id="interestForm" inert method="post" action="/inscripcion" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items:end;">
           <label style="display:flex; flex-direction:column; gap:5px; font-size:12px; font-weight:600; color:var(--muted);">
             Nombre
             <input name="name" required placeholder="Tu nombre" style="padding:10px 12px; border-radius:9px; border:1px solid var(--line-strong); background:var(--surface-2); color:var(--ink); font-size:14px;" />
@@ -521,6 +522,9 @@
   </footer>
 
   <script>
+    if (location.hostname === '127.0.0.1') {
+      document.getElementById('interestForm').removeAttribute('inert');
+    }
     document.getElementById('interestForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const button = this.querySelector('button');
