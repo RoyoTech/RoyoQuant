@@ -1,0 +1,16 @@
+[Unit]
+Description=RoyoQuant registration relay
+
+[Service]
+DynamicUser=yes
+LoadCredential=hook:/etc/royoquant/hook
+ExecStart=/usr/bin/python3 -IB /opt/royoquant/ops/registration.py
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=64M
+Restart=on-failure

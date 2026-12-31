@@ -1,0 +1,11 @@
+[Unit]
+Description=RoyoQuant local registration socket
+
+[Socket]
+ListenStream=/run/royoquant/registration.sock
+SocketGroup=101
+SocketMode=0660
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target
