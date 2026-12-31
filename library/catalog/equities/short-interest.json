@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "id": "short-interest",
+  "name": "Señal de interés en corto (Short Interest)",
+  "name_original": "Short-interest signal",
+  "category": "equities",
+  "level": "intermedio",
+  "summary": "Observa qué porcentaje de una empresa está vendido en corto: las muy castigadas por vendedores en corto suelen rendir peor, aunque son muy riesgosas de operar.",
+  "problem": "Intenta aprovechar la información que revelan los vendedores en corto profesionales cuando asumen apuestas costosas contra ciertas empresas.",
+  "foundation": {
+    "economic": "Vender en corto es caro y riesgoso (pérdidas potencialmente ilimitadas, comisiones de préstamo). Por eso, quienes lo hacen suelen actuar con alta convicción o investigación profunda, de modo que un interés en corto elevado puede reflejar información negativa aún no del todo descontada.",
+    "mathematical": "SIR_i = Acciones_vendidas_en_corto_i / Acciones_en_circulación_i (o días para cubrir: acciones en corto / volumen promedio diario). En la versión académica se compra el decil más bajo y se vende en corto el decil más alto al publicarse los datos.",
+    "scientific": "Boehmer, Huszár y Jordan (2010) y Asquith, Pathak y Ritter (2005) documentaron que las acciones con alto short interest tienden a tener retornos posteriores débiles, especialmente cuando el préstamo es caro o restringido. Sin embargo, gran parte de la señal proviene de límites al arbitraje y la pata corta sufre violentos estrangulamientos (short squeezes) y tarifas de préstamo extremas."
+  },
+  "rules": [
+    "Calcular la razón de short interest (acciones en corto sobre acciones en circulación o flotante).",
+    "Usar estrictamente la fecha de publicación oficial del reporte (con su rezago real, no la fecha de corte).",
+    "Comprar el decil de menor short interest y vender en corto el decil de mayor short interest.",
+    "Rebalancear quincenal o mensualmente cuando se publican nuevos reportes."
+  ],
+  "applicability_conditions": [
+    "Bases históricas point-in-time de reportes de short interest con fecha exacta de difusión.",
+    "Datos reales de tasas de préstamo (borrow fees) para no sobreestimar la rentabilidad de la pata corta."
+  ],
+  "failure_modes": [
+    "Riesgo de short squeezes violentos (como el episodio de acciones meme en 2021) con pérdidas potencialmente ilimitadas.",
+    "Las comisiones de préstamo en acciones muy vendidas en corto pueden ser extremadamente altas y borrar toda la ventaja.",
+    "Look-ahead bias grave si se usa la fecha de liquidación/corte en vez de la fecha en que el público conoció el dato."
+  ],
+  "costs_and_risks": "Las acciones con mayor short interest son justamente las más caras y difíciles de pedir prestadas, con spreads amplios y volatilidad extrema. Para un inversionista minorista, replicar esta señal en corto expone a riesgo de ruina en un short squeeze y a costos de financiamiento impredecibles.",
+  "data_required": [
+    "Reportes históricos de short interest con fecha real de publicación",
+    "Tasas históricas de préstamo de acciones (borrow fees)",
+    "Precios diarios ajustados"
+  ],
+  "practical_applicability": "Conceptual para personas en Chile: no es operable en contado sin apalancamiento en XTB Chile. Aun así, conocer qué es el short interest sirve como señal educativa de precaución (evitar comprar sin investigar empresas con altísimo interés en corto).",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Requiere ventas en corto sobre acciones caras de prestar y datos históricos point-in-time de short interest."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Requiere reportes point-in-time con rezago oficial, tasas reales de préstamo de acciones y ventas en corto sobre los títulos más propensos a short squeezes.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña el concepto de límites al arbitraje, cómo funcionan las ventas en corto y el préstamo de acciones, y por qué un dato publicado con retraso genera look-ahead bias si se fecha mal.",
+  "learning_activities": [
+    "Pídele a tu agente de IA que explique con un ejemplo sencillo qué es un short squeeze y por qué las pérdidas en una venta en corto no tienen techo.",
+    "Averigua cuántos días de retraso suele haber entre la fecha de corte y la fecha de publicación del short interest en EE. UU."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Boehmer, E., Huszár, Z. R. & Jordan, B. D. (2010). The Good News in Short Interest. Journal of Financial Economics, 96(1).",
+    "Asquith, P., Pathak, P. A. & Ritter, J. R. (2005). Short Interest, Institutional Ownership, and Stock Returns. Journal of Financial Economics, 78(2)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/short-interest.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado con el concepto de límites al arbitraje y advertencias sobre costos de préstamo."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "betting-against-beta",
+    "pairs-trading"
+  ]
+}

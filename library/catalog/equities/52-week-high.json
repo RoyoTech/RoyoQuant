@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "id": "52-week-high",
+  "name": "Momentum del máximo de 52 semanas",
+  "name_original": "52-week-high momentum",
+  "category": "equities",
+  "level": "principiante",
+  "summary": "Busca acciones que cotizan cerca de su precio más alto del último año, bajo la hipótesis de que el mercado absorbe las buenas noticias lentamente.",
+  "problem": "Intenta capturar la inercia de precios en acciones individuales cuando los inversionistas dudan en comprar activos que acaban de tocar un máximo anual.",
+  "foundation": {
+    "economic": "Se explica por el sesgo conductual de anclaje: los participantes del mercado usan el máximo de 52 semanas como techo psicológico y retrasan sus compras o ventas al recibir información nueva. Cuando las noticias positivas persisten, el precio termina superando ese nivel de forma gradual.",
+    "mathematical": "Señal_i(t) = P_adj,i(t) / max(P_adj,i(t−251 ... t)). En la versión académica clásica se compra el 30% superior (cercano a 1) y se vende en corto el 30% inferior, con rebalanceo mensual.",
+    "scientific": "George y Hwang (2004) reportaron que esta señal explicaba gran parte del momentum clásico en acciones de EE. UU. Sin embargo, estudios de replicación amplios (Hou, Xue y Zhang, 2020) muestran que su prima cae sustancialmente cuando se excluyen microcaps y se pondera por capitalización. Como variante del momentum, comparte los episodios de reversión brusca tras caídas de mercado."
+  },
+  "rules": [
+    "Calcular para cada acción la razón entre el precio ajustado actual y su máximo de los últimos 252 días hábiles.",
+    "Ordenar el universo mensualmente según esta razón.",
+    "En la versión académica long-short: comprar el 30% más cercano a su máximo y vender en corto el 30% más lejano.",
+    "En versión solo largo (estudio conceptual): mantener únicamente el tramo superior y rebalancear cada mes."
+  ],
+  "applicability_conditions": [
+    "Mercados accionarios líquidos con series de precios ajustadas por splits y dividendos.",
+    "Periodos de tendencia sostenida sin giros violentos de régimen macroeconómico.",
+    "Suficiente dispersión entre empresas dentro del universo analizado."
+  ],
+  "failure_modes": [
+    "Comparte el riesgo de caídas súbitas del momentum (momentum crashes) cuando las acciones castigadas rebotan con fuerza.",
+    "Usar precios sin ajustar por splits distorsiona por completo el máximo de 52 semanas y fabrica señales falsas.",
+    "Sesgo de supervivencia si el backtest se hace solo con empresas que siguen listadas hoy.",
+    "Alta rotación mensual en acciones individuales que deteriora la ventaja tras comisiones y spreads."
+  ],
+  "costs_and_risks": "La rotación mensual entre decenas o cientos de acciones individuales genera costos acumulados de spread, comisiones e impacto de mercado. En la pata corta se suman costos de préstamo de acciones y riesgo de pérdidas asimétricas ante rebotes violentos. Para un patrimonio en USD/CLP, operar múltiples acciones individuales añade además fricción cambiaria.",
+  "data_required": [
+    "Precios diarios ajustados por splits y dividendos",
+    "Composición histórica point-in-time del índice o universo accionarial",
+    "Costos estimados de transacción y préstamo para la pata corta"
+  ],
+  "practical_applicability": "No es práctica para gestión patrimonial manual de un principiante en Chile en su forma original long-short con acciones individuales. Sirve para estudiar el concepto de anclaje y compararlo con ETFs de momentum diversificados.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "La versión académica requiere ventas en corto y un universo amplio de acciones individuales rebalanceado mensualmente, fuera del alcance operativo manual en contado sin apalancamiento."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "MTUM (iShares MSCI USA Momentum Factor ETF)"
+  ],
+  "classification": "experimental",
+  "classification_rationale": "La señal requiere solo precios diarios (no fundamentales point-in-time), pero su implementación canónica es long-short sobre un universo amplio de acciones individuales con rebalanceo mensual y riesgo de caídas bruscas tipo momentum.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña qué es un sesgo conductual de anclaje, por qué el ajuste por splits es indispensable en series de precios y cómo el tamaño de empresa y la ponderación afectan la replicación académica.",
+  "learning_activities": [
+    "Pídele a tu agente de IA un ejemplo numérico de una acción con split 2-por-1 comparando precios ajustados vs sin ajustar en el cálculo del máximo de 52 semanas.",
+    "Compara conceptualmente en qué se diferencia esta señal del momentum clásico 12-1 y en qué escenarios ambos fallan al mismo tiempo."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "George, T. J. & Hwang, C.-Y. (2004). The 52-Week High and Momentum Investing. Journal of Finance, 59(5).",
+    "Hou, K., Xue, C. & Zhang, L. (2020). Replicating Anomalies. Review of Financial Studies, 33(5).",
+    "Daniel, K. & Moskowitz, T. J. (2016). Momentum Crashes. Journal of Financial Economics, 122(2)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/52-week-high.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado con evidencia de replicación y reclasificado para el contexto patrimonial USD/CLP y XTB Chile."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "cross-sectional-momentum",
+    "industry-momentum",
+    "residual-momentum"
+  ]
+}

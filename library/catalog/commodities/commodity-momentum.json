@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "commodity-momentum",
+  "name": "Momentum en materias primas",
+  "name_original": "Commodity momentum",
+  "category": "commodities",
+  "level": "principiante",
+  "summary": "Ordena materias primas según su desempeño del último año para comprar las que vienen subiendo y vender en corto las que vienen bajando.",
+  "problem": "Aprovechar las tendencias lentas que provocan los choques de oferta y demanda física (sequías, cortes de producción, inventarios bajos) en materias primas.",
+  "foundation": {
+    "economic": "En los mercados físicos, ajustar la oferta lleva meses o años (construir una mina, perforar un pozo o sembrar una nueva cosecha). Esa rigidez hace que los desequilibrios de oferta y demanda generen tendencias persistentes.",
+    "mathematical": "Para cada materia prima i, se calcula el retorno acumulado de los últimos 12 meses sobre la serie de futuros ajustada por renovación de contratos (roll-adjusted): R_i(t) = F^{adj}_{i,t} / F^{adj}_{i,t-252} - 1. Se toma posición larga en el tercio superior y corta en el tercio inferior, ponderadas por igual riesgo.",
+    "scientific": "Erb & Harvey (2006) y Moskowitz, Ooi & Pedersen (2012) documentaron momentum positivo en futuros de materias primas. Sin embargo, el universo líquido es pequeño (~25 contratos), lo que introduce bastante ruido estadístico, y los resultados cambian significativamente al pasar de futuros ajustados a ETFs minoristas afectados por contango."
+  },
+  "rules": [
+    "Reunir un universo de futuros líquidos de materias primas (energía, metales, agricultura) con series correctamente ajustadas por vencimiento.",
+    "Cada mes, calcular el retorno total de los últimos 12 meses de cada contrato.",
+    "Comprar el tercio con mejor desempeño reciente y vender en corto el tercio con peor desempeño.",
+    "Ponderar cada posición para que aporte un riesgo similar y rebalancear mensualmente."
+  ],
+  "applicability_conditions": [
+    "Investigación y estudio de primas de riesgo en mercados de futuros.",
+    "Requiere acceso a futuros líquidos y capacidad de operar largo y corto con gestión de margen."
+  ],
+  "failure_modes": [
+    "Universo muy pequeño (~25 materias primas líquidas): unas pocas rachas en petróleo o gas natural dominan toda la estadística.",
+    "Los ETFs de materias primas sufren costos ocultos de renovación de contratos (contango) y comisiones de gestión que erosionan el resultado.",
+    "Reversiones violentas cuando cambia el clima, las decisiones de la OPEP o el ciclo económico global."
+  ],
+  "costs_and_risks": "Operar futuros requiere renovar contratos periódicamente (roll), asumir spreads en vencimientos menos líquidos y mantener margen colateral. Replicar la pata corta o el apalancamiento con CFDs minoristas introduce costos de financiamiento diario (swap) que suelen destruir cualquier ventaja.",
+  "data_required": [
+    "Series históricas de futuros de materias primas ajustadas por renovación de contratos (roll-adjusted)."
+  ],
+  "practical_applicability": "Baja para una persona común en Chile operando manualmente al contado: XTB Chile contado no ofrece una cesta amplia de futuros de materias primas sin apalancamiento ni ventas en corto. Puede estudiarse como concepto para entender la exposición a commodities (como el cobre o el oro) en una cartera patrimonial.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "La versión largo-corto con futuros ajustados no es ejecutable al contado sin apalancamiento en XTB Chile. Existen CFDs de commodities, pero implican apalancamiento, spreads y costos overnight que los alejan del enfoque patrimonial de RoyoQuant."
+  },
+  "benchmarks": ["DBC (índice amplio de materias primas)", "GSCI / BCOM", "SPY (S&P 500 TR)"],
+  "classification": "experimental",
+  "classification_rationale": "El efecto tiene respaldo académico en futuros institucionales, pero su versión fiel requiere ventas en corto y series de futuros roll-adjusted no disponibles en operación manual al contado en XTB Chile. Se mantiene como estrategia de estudio experimental.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña por qué los mercados físicos se mueven distinto a las acciones, qué es la renovación de contratos (roll) y por qué un universo pequeño genera backtests ruidosos.",
+  "learning_activities": [
+    "Pedirle a un agente de IA que explique la diferencia entre el precio spot del petróleo y el rendimiento de un ETF basado en futuros.",
+    "Analizar por qué tener solo 25 materias primas hace que una estrategia largo-corto sea mucho más ruidosa que en cientos de acciones."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Erb, C. B., & Harvey, C. R. (2006). The Strategic and Tactical Value of Commodity Futures. Financial Analysts Journal, 62(2), 69-97.",
+    "Moskowitz, T. J., Ooi, Y. H., & Pedersen, L. H. (2012). Time Series Momentum. Journal of Financial Economics, 104(2), 228-250."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/commodities/commodity-momentum.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, clasificado como experimental por requisitos de futuros/cortos y ampliado con riesgos de roll yield y universo reducido."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["commodity-term-structure", "commodity-skewness", "time-series-momentum"]
+}

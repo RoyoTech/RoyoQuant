@@ -11,9 +11,10 @@ use axum::{
 use chrono::Utc;
 use data::{fetch_polymarket_markets, load_live_or_reference_dataset};
 use royoquant_core::{
-    run_autonomous_discovery, run_counterfactual_suite, run_crypto_breakout_lab,
-    run_market_making_sim, run_research_cycle, BacktestConfig, CryptoLabConfig, LedgerEventType,
-    ManualFill, MmSimConfig, RecommendationStatus, RiskLimits,
+    build_strategy, costs::fee_model_by_id, load_library, run_autonomous_discovery, run_backtest,
+    run_counterfactual_suite, run_crypto_breakout_lab, run_market_making_sim, run_research_cycle,
+    BacktestConfig, CryptoLabConfig, LedgerEventType, ManualFill, MmSimConfig,
+    RecommendationStatus, ReplaySession, RiskLimits,
 };
 use serde::Deserialize;
 use serde_json::json;
@@ -159,6 +160,7 @@ async fn update_portfolio(
         fee_model_id: g.portfolio.fee_model.clone(),
         is_fx_conversion: g.portfolio.fee_model == "xtb_chile",
         oos_fraction: 0.30,
+        execution_lag: 1,
     };
     g.suite = run_counterfactual_suite(&g.dataset, &bt_cfg);
     g.recommendations = build_recommendations(&g.portfolio, &g.dataset, &g.suite, &g.risk_firewall);
@@ -187,6 +189,7 @@ async fn run_research_endpoint(State(st): State<SharedState>) -> impl IntoRespon
         fee_model_id: g.portfolio.fee_model.clone(),
         is_fx_conversion: g.portfolio.fee_model == "xtb_chile",
         oos_fraction: 0.30,
+        execution_lag: 1,
     };
     g.suite = run_counterfactual_suite(&g.dataset, &bt_cfg);
     let new_exps = run_research_cycle(&g.suite);
@@ -232,6 +235,7 @@ async fn run_discovery_endpoint(State(st): State<SharedState>) -> impl IntoRespo
         fee_model_id: g.portfolio.fee_model.clone(),
         is_fx_conversion: g.portfolio.fee_model == "xtb_chile",
         oos_fraction: 0.30,
+        execution_lag: 1,
     };
     let prior_trials = g.suite.num_trials + g.experiments.len();
     let report = run_autonomous_discovery(&g.dataset, &bt_cfg, prior_trials);
@@ -281,6 +285,7 @@ async fn refresh_data_endpoint(State(st): State<SharedState>) -> impl IntoRespon
         fee_model_id: g.portfolio.fee_model.clone(),
         is_fx_conversion: g.portfolio.fee_model == "xtb_chile",
         oos_fraction: 0.30,
+        execution_lag: 1,
     };
     g.suite = run_counterfactual_suite(&g.dataset, &bt_cfg);
     g.recommendations = build_recommendations(&g.portfolio, &g.dataset, &g.suite, &g.risk_firewall);
@@ -474,6 +479,195 @@ async fn get_mm_sim() -> impl IntoResponse {
     Json(report)
 }
 
+async fn get_library(State(st): State<SharedState>) -> impl IntoResponse {
+    let lib = load_library(&st.repo_root, Some(&st.data_dir));
+    Json(lib)
+}
+
+async fn get_library_card(
+    State(st): State<SharedState>,
+    AxumPath(id): AxumPath<String>,
+) -> impl IntoResponse {
+    let lib = load_library(&st.repo_root, Some(&st.data_dir));
+    if let Some(card) = lib.cards.into_iter().find(|c| c.id == id) {
+        (StatusCode::OK, Json(json!(card)))
+    } else {
+        (StatusCode::NOT_FOUND, Json(json!({ "error": format!("Strategy card '{id}' not found") })))
+    }
+}
+
+async fn evaluate_library_card(
+    State(st): State<SharedState>,
+    AxumPath(id): AxumPath<String>,
+) -> impl IntoResponse {
+    let lib = load_library(&st.repo_root, Some(&st.data_dir));
+    let Some(card) = lib.cards.into_iter().find(|c| c.id == id) else {
+        return (StatusCode::NOT_FOUND, Json(json!({ "error": format!("Strategy card '{id}' not found") })));
+    };
+    let Some(rust_id) = card.implementation.rust_strategy_id.clone() else {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({
+                "error": "This strategy card is conceptual/educational only and has no runnable Rust implementation yet.",
+                "card_id": card.id,
+            })),
+        );
+    };
+    let strategy = match build_strategy(&rust_id, &card.implementation.params) {
+        Ok(s) => s,
+        Err(e) => {
+            return (StatusCode::BAD_REQUEST, Json(json!({ "error": e })));
+        }
+    };
+
+    let mut g = st.inner.write().await;
+    let bt_cfg = BacktestConfig {
+        initial_capital_usd: g.portfolio.initial_capital_usd,
+        initial_weights: vec![],
+        fee_model_id: g.portfolio.fee_model.clone(),
+        is_fx_conversion: g.portfolio.fee_model == "xtb_chile",
+        oos_fraction: 0.30,
+        execution_lag: 1, // Strict next-close execution for library evaluations
+    };
+    let fee_model = fee_model_by_id(&bt_cfg.fee_model_id);
+    let prior_trials = (g.suite.num_trials + g.experiments.len()).max(1);
+    let result = run_backtest(
+        &g.dataset,
+        strategy.as_ref(),
+        fee_model.as_ref(),
+        &bt_cfg,
+        prior_trials,
+        0.0005,
+        g.suite.pbo_across_strategies,
+    );
+
+    let evidence_record = json!({
+        "card_id": card.id,
+        "rust_strategy_id": rust_id,
+        "evaluated_at": Utc::now(),
+        "execution_lag": 1,
+        "fee_model": bt_cfg.fee_model_id,
+        "dataset_symbols": g.dataset.symbols,
+        "dataset_provenance": g.dataset.provenance_note,
+        "benchmark_symbol": g.dataset.benchmark_symbol,
+        "metrics": result.metrics,
+        "is_sharpe": result.is_sharpe,
+        "oos_sharpe": result.oos_sharpe,
+        "oos_return": result.oos_return,
+        "verdict": result.verdict,
+        "verdict_reason": result.verdict_reason,
+    });
+
+    // Save evidence separately from the strategy card (no self-certification)
+    let ev_dir = st.data_dir.join("evidence");
+    if let Err(e) = tokio::fs::create_dir_all(&ev_dir).await {
+        tracing::error!("Failed creating evidence dir: {e}");
+    } else {
+        let fname = format!("{}-{}.json", card.id, Utc::now().format("%Y%m%dT%H%M%SZ"));
+        let _ = tokio::fs::write(
+            ev_dir.join(fname),
+            serde_json::to_string_pretty(&evidence_record).unwrap_or_default(),
+        )
+        .await;
+    }
+
+    g.ledger.append(
+        LedgerEventType::ExperimentRecorded,
+        format!("Library eval [{} / {}]: {:?} (lag=1)", card.id, rust_id, result.verdict),
+        json!({
+            "card_id": card.id,
+            "rust_strategy_id": rust_id,
+            "execution_lag": 1,
+            "total_return": result.metrics.total_return,
+            "oos_sharpe": result.oos_sharpe,
+            "verdict": result.verdict,
+        }),
+    );
+    let _ = st.save(&g).await;
+
+    (StatusCode::OK, Json(json!({ "ok": true, "card_id": card.id, "result": result })))
+}
+
+#[derive(Deserialize)]
+struct CreateReplayReq {
+    start_index: Option<usize>,
+    initial_capital_usd: Option<f64>,
+    fee_bps: Option<f64>,
+}
+
+async fn create_replay_session(
+    State(st): State<SharedState>,
+    Json(req): Json<CreateReplayReq>,
+) -> impl IntoResponse {
+    let g = st.inner.read().await;
+    let total = g.dataset.dates.len();
+    let default_start = (total / 2).max(20).min(total.saturating_sub(1));
+    let session = ReplaySession::new(
+        &g.dataset,
+        req.start_index.unwrap_or(default_start),
+        req.initial_capital_usd.unwrap_or(g.portfolio.initial_capital_usd),
+        req.fee_bps.unwrap_or(53.0), // XTB Chile ~0.5% FX + 3 bps slippage
+    );
+    let snap = session.snapshot(&g.dataset);
+    let id = session.id;
+    drop(g);
+    st.replay_sessions.write().await.insert(id, session);
+    (StatusCode::OK, Json(json!(snap)))
+}
+
+async fn get_replay_session(
+    State(st): State<SharedState>,
+    AxumPath(id): AxumPath<Uuid>,
+) -> impl IntoResponse {
+    let sessions = st.replay_sessions.read().await;
+    let Some(session) = sessions.get(&id) else {
+        return (StatusCode::NOT_FOUND, Json(json!({ "error": "replay session not found" })));
+    };
+    let g = st.inner.read().await;
+    (StatusCode::OK, Json(json!(session.snapshot(&g.dataset))))
+}
+
+#[derive(Deserialize)]
+struct ReplayDecideReq {
+    weights: Vec<f64>,
+    rationale: Option<String>,
+}
+
+async fn decide_replay_session(
+    State(st): State<SharedState>,
+    AxumPath(id): AxumPath<Uuid>,
+    Json(req): Json<ReplayDecideReq>,
+) -> impl IntoResponse {
+    let g = st.inner.read().await;
+    let mut sessions = st.replay_sessions.write().await;
+    let Some(session) = sessions.get_mut(&id) else {
+        return (StatusCode::NOT_FOUND, Json(json!({ "error": "replay session not found" })));
+    };
+    if let Err(e) = session.decide(&g.dataset, &req.weights, req.rationale.unwrap_or_default()) {
+        return (StatusCode::BAD_REQUEST, Json(json!({ "error": e })));
+    }
+    (StatusCode::OK, Json(json!(session.snapshot(&g.dataset))))
+}
+
+#[derive(Deserialize)]
+struct ReplayStepReq {
+    days: Option<usize>,
+}
+
+async fn step_replay_session(
+    State(st): State<SharedState>,
+    AxumPath(id): AxumPath<Uuid>,
+    Json(req): Json<ReplayStepReq>,
+) -> impl IntoResponse {
+    let g = st.inner.read().await;
+    let mut sessions = st.replay_sessions.write().await;
+    let Some(session) = sessions.get_mut(&id) else {
+        return (StatusCode::NOT_FOUND, Json(json!({ "error": "replay session not found" })));
+    };
+    session.step(&g.dataset, req.days.unwrap_or(21).clamp(1, 252));
+    (StatusCode::OK, Json(json!(session.snapshot(&g.dataset))))
+}
+
 #[tokio::main]
 async fn main() {
     tracing_subscriber::fmt()
@@ -522,6 +716,13 @@ async fn main() {
         .route("/api/polymarket", get(get_polymarket))
         .route("/api/labs/crypto-breakout", get(get_crypto_lab))
         .route("/api/labs/market-making", get(get_mm_sim))
+        .route("/api/library", get(get_library))
+        .route("/api/library/:id", get(get_library_card))
+        .route("/api/library/:id/evaluate", post(evaluate_library_card))
+        .route("/api/replay/session", post(create_replay_session))
+        .route("/api/replay/:id", get(get_replay_session))
+        .route("/api/replay/:id/decide", post(decide_replay_session))
+        .route("/api/replay/:id/step", post(step_replay_session))
         .with_state(state)
         .layer(cors)
         .fallback_service(ServeDir::new(&web_dir).fallback(ServeFile::new(spa_index)));

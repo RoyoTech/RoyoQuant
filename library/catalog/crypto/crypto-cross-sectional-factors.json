@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "id": "crypto-cross-sectional-factors",
+  "name": "Factores transversales en criptomonedas (tamaño y momentum)",
+  "name_original": "Crypto factors (size, momentum)",
+  "category": "crypto",
+  "level": "intermedio",
+  "summary": "Ordenar semanalmente las criptomonedas por tamaño y rendimiento reciente para comprar las pequeñas o ganadoras y vender en corto las grandes o perdedoras.",
+  "problem": "Busca explicar y capturar diferencias sistemáticas de comportamiento entre distintas criptomonedas en lugar de apostar únicamente a la dirección general de Bitcoin.",
+  "foundation": {
+    "economic": "Las monedas pequeñas suelen tener menor liquidez, mayor riesgo percibido y menor capacidad de arbitraje; al mismo tiempo, la atención del mercado tiende a concentrarse en ganadores recientes.",
+    "mathematical": "Cada semana se ordena el universo transversal de ~100 criptoactivos por capitalización de mercado M_i y por rendimiento acumulado pasado de 1 a 4 semanas r_{i,t-k:t}. Se construyen portafolios largo/corto: w_i > 0 para el cuantil pequeño/ganador y w_i < 0 para el cuantil grande/perdedor.",
+    "scientific": "Liu, Tsyvinski y Wu (2022) propusieron un modelo de tres factores (mercado, tamaño y momentum) para explicar la sección transversal de criptomonedas. Sin embargo, replicar estos hallazgos fuera de muestra resulta frágil por el sesgo de supervivencia masivo y la iliquidez de los tokens pequeños."
+  },
+  "rules": [
+    "Definir semanalmente el universo elegible de criptomonedas con datos históricos de precio y capitalización.",
+    "Ordenar las monedas por tamaño (capitalización de mercado) y por momentum reciente (retorno de las últimas 1 a 4 semanas).",
+    "Mantener posiciones largas en monedas pequeñas y/o ganadoras recientes, y posiciones cortas en grandes y/o perdedoras (donde existan contratos perpetuos líquidos).",
+    "Rebalancear semanalmente controlando la rotación y excluyendo activos sin liquidez operable."
+  ],
+  "applicability_conditions": [
+    "Investigación académica y educativa sobre factores transversales con bases de datos point-in-time.",
+    "Requiere acceso a mercados con venta en corto (futuros perpetuos) y alta liquidez en decenas de activos."
+  ],
+  "failure_modes": [
+    "Sesgo de supervivencia extremo: miles de monedas que quebraron o perdieron liquidez desaparecen de las listas actuales, inflando artificialmente cualquier prueba histórica naive.",
+    "Iliquidez severa en monedas pequeñas: no es posible ejecutar órdenes reales a los precios teóricos de cierre.",
+    "Alta rotación semanal que multiplica costos, spreads y deslizamiento.",
+    "Riesgo de liquidación en las patas cortas durante subidas abruptas (short squeeze)."
+  ],
+  "costs_and_risks": "Los costos de transacción, spreads en altcoins, tasas de financiación de cortos y rotación semanal pueden consumir cualquier ventaja teórica. Además existen riesgos de contraparte, hackeo de protocolos y sesgo de supervivencia difícil de corregir con datos gratuitos. No se reportan cifras de rendimiento propias.",
+  "data_required": [
+    "Precios diarios y capitalizaciones históricas point-in-time (incluyendo monedas desaparecidas o deslistadas).",
+    "Datos de volumen y profundidad de mercado para filtrar monedas ilíquidas.",
+    "Tasas de financiación de perpetuos para modelar correctamente las patas cortas."
+  ],
+  "practical_applicability": "No es aplicable para gestión patrimonial manual de una persona en Chile: requiere decenas de tokens, venta en corto mediante perpetuos, datos históricos libres de sesgo de supervivencia y exposición a altcoins de altísimo riesgo.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "XTB Chile no ofrece un universo al contado de ~100 criptomonedas ni permite construir este portafolio largo/corto sin apalancamiento."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "BTC-USD (referencia pasiva del mercado cripto)",
+    "Portafolio equiponderado de principales criptoactivos"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Requiere infraestructura y datos que no están disponibles ni son seguros para un inversor minorista (universo point-in-time sin sesgo de supervivencia, decenas de perpetuos para ir corto y liquidez en altcoins). Se estudia para comprender sesgos y factores, no para operar.",
+  "scientific_status": "estudio_unico",
+  "educational_value": "Es uno de los mejores ejemplos para aprender qué es el sesgo de supervivencia, por qué los factores de acciones no se trasladan mecánicamente a mercados ilíquidos y cómo la capacidad de ejecución limita una idea académica.",
+  "learning_activities": [
+    "Pide a un asistente de IA que liste 5 criptomonedas del top 20 de 2018 que desaparecieron o colapsaron, y que te explique cómo omitirlas distorsiona un experimento histórico.",
+    "Simula en hoja de cálculo o con ayuda de IA (dinero virtual) un portafolio de 10 monedas ficticias donde 3 caen a cero y compara el resultado con y sin esas 3 monedas.",
+    "Solicita a la IA que te explique la diferencia entre momentum temporal (seguir la propia tendencia de BTC) y momentum transversal (comparar unas monedas contra otras) con un ejemplo numérico sencillo."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Liu, Y., Tsyvinski, A. & Wu, X. (2022). Common Risk Factors in Cryptocurrency. Journal of Finance, 77(2)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/crypto/crypto-cross-sectional-factors.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado y reclasificado como conceptual para el contexto patrimonial USD/CLP y XTB Chile."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "crypto-trend-following",
+    "funding-rate-basis"
+  ]
+}

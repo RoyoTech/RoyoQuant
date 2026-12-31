@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "id": "risk-parity-inverse-vol",
+  "name": "Paridad de riesgo (volatilidad inversa 63d)",
+  "name_original": "Risk Parity (Inverse Volatility)",
+  "category": "royoquant-core",
+  "level": "principiante",
+  "summary": "Asigna más peso a los activos que menos oscilan y menos peso a los más volátiles, buscando equilibrar cuánto riesgo aporta cada ETF usando los últimos tres meses.",
+  "problem": "Evitar que los activos más volátiles (como acciones tecnológicas) dominen casi todo el riesgo de una cartera multi-activo.",
+  "foundation": {
+    "economic": "Cuando se reparten dólares en partes iguales entre acciones, bonos y oro, las acciones generan la mayoría de las subidas y bajadas del saldo total. Ponderar por el inverso de la volatilidad busca que cada clase de activo tenga un impacto de riesgo más parejo.",
+    "mathematical": "En cada rebalanceo (cada 21 días hábiles tras calentamiento de 30 días), se estima la desviación estándar de los retornos diarios sigma_j en los últimos 63 días (~3 meses). El peso objetivo es w_j = (1 / sigma_j) / sum_k (1 / sigma_k).",
+    "scientific": "Asness, Frazzini & Pedersen (2012) documentaron las ventajas históricas de equilibrar el riesgo frente a carteras dominadas por acciones, aunque el efecto perdió brillo cuando inflación y alzas de tasas hicieron caer simultáneamente a acciones y bonos en 2022. En la ventana real de 2 años publicada en el README de RoyoQuant, destacó por reducir la caída máxima respecto al mercado accionario, pero no superó el retorno total del S&P 500 neto de costos."
+  },
+  "rules": [
+    "Esperar al menos 30 días hábiles de historial.",
+    "Cada 21 días hábiles (~1 mes), calcular la desviación estándar diaria de los últimos 63 días para cada activo del universo (SPY, QQQ, TLT, GLD, VT).",
+    "Calcular el inverso de cada volatilidad (con piso numérico para evitar división por cero).",
+    "Normalizar los valores para que sumen 100% y rebalancear."
+  ],
+  "applicability_conditions": [
+    "Carteras multi-activo patrimoniales sin apalancamiento que buscan una trayectoria más suave que una exposición 100% accionaria.",
+    "Universos que mezclan activos de riesgo muy distinto (acciones, bonos largos y oro)."
+  ],
+  "failure_modes": [
+    "Ignora correlaciones: si dos activos se mueven igual de tranquilos pero juntos, terminan sobreponderando el mismo riesgo.",
+    "Caídas simultáneas en acciones y bonos durante episodios inflacionarios golpean con fuerza a las carteras cargadas en renta fija.",
+    "Sin apalancamiento, suele quedarse atrás en mercados alcistas prolongados de renta variable."
+  ],
+  "costs_and_risks": "Al ser mensual y usar pesos continuos que varían suavemente, la rotación y los costos en XTB Chile son bajos. El principal costo oculto es la fricción cambiaria USD/CLP al ingresar o retirar fondos y el costo de oportunidad frente a renta variable pura en ciclos expansivos.",
+  "data_required": [
+    "Precios diarios ajustados de SPY, QQQ, TLT, GLD y VT."
+  ],
+  "practical_applicability": "Alta para una persona común en Chile: el cálculo de volatilidad inversa es sencillo de entender y revisar una vez al mes usando el panel de RoyoQuant.",
+  "xtb_chile": {
+    "implementable": true,
+    "instruments": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "notes": "Operable manualmente al contado sin apalancamiento en XTB Chile con rebalanceo mensual. Comparte la implementación Rust `risk_parity` con la ficha `risk-parity` de la categoría `multi-asset`, pero aplicada al universo base de `royoquant-core`."
+  },
+  "benchmarks": ["SPY (S&P 500 TR)", "60/40 SPY/IEF", "Markowitz Min-Variance"],
+  "classification": "patrimonial_xtb",
+  "classification_rationale": "Regla transparente, de baja rotación, sin apalancamiento ni ventas en corto, directamente operable al contado en XTB Chile. Es la ficha canónica del motor Rust para `risk_parity` sobre el universo `royoquant-core`.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña cómo medir la volatilidad, la diferencia entre diversificar dinero y diversificar riesgo, y los límites de una regla que no mira correlaciones.",
+  "learning_activities": [
+    "Comparar en RoyoQuant los pesos de Risk Parity sobre [SPY, QQQ, TLT, GLD, VT] frente a Buy & Hold.",
+    "Contrastar esta ficha con `risk-parity` (en `multi-asset`) para entender cómo el universo de activos cambia el resultado usando la misma fórmula."
+  ],
+  "implementation": {
+    "rust_strategy_id": "risk_parity",
+    "params": {},
+    "universe": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "python_reference": null
+  },
+  "references": [
+    "Asness, C. S., Frazzini, A., & Pedersen, L. H. (2012). Leverage Aversion and Risk Parity. Financial Analysts Journal, 68(1), 47-59."
+  ],
+  "provenance": {
+    "source": "royoquant",
+    "source_url": "https://github.com/RoyoTech/RoyoQuant/blob/main/crates/royoquant-core/src/strategies.rs",
+    "source_commit": null,
+    "license": "MIT",
+    "original_author": "RoyoTech",
+    "adapted_by": "RoyoQuant",
+    "changes": "Ficha inicial creada directamente a partir de la implementación Rust `RiskParity` en `royoquant-core`."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["risk-parity", "markowitz-min-variance", "fixed-mix-60-40"]
+}

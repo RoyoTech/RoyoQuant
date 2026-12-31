@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "id": "fixed-mix-60-40",
+  "name": "Cartera clásica 60/40 (SPY / IEF)",
+  "name_original": "Fixed Mix 60/40 (SPY/IEF)",
+  "category": "royoquant-core",
+  "level": "principiante",
+  "summary": "La referencia pasiva clásica: mantiene 60% en acciones de EE. UU. (SPY) para buscar crecimiento y 40% en bonos del Tesoro a mediano plazo (IEF) para amortiguar caídas, rebalanceando una vez al mes.",
+  "problem": "Ofrecer una alternativa patrimonial simple, barata y diversificada para comparar honestamente si cualquier estrategia cuantitativa activa realmente aporta valor.",
+  "foundation": {
+    "economic": "Combina dos motores económicos distintos: la propiedad de empresas productivas (acciones) para crecimiento de largo plazo y la deuda pública de alta calidad (bonos del Tesoro) para generar ingresos y reducir la volatilidad en recesiones deflacionarias.",
+    "mathematical": "En cada fecha de rebalanceo mensual, los pesos objetivo son fijos: w_SPY = 0.60 y w_IEF = 0.40 (w_SPY + w_IEF = 1.0, sin apalancamiento).",
+    "scientific": "La cartera 60/40 es uno de los puntos de referencia más estudiados y difíciles de batir de forma consistente en relación retorno-riesgo neto de costos (p. ej., Sharpe, 1991; Asness, Frazzini & Pedersen, 2012). Su debilidad principal se manifiesta en episodios de inflación alta y alza abrupta de tasas (como 2022), cuando acciones y bonos pueden caer simultáneamente."
+  },
+  "rules": [
+    "Invertir 60% del capital en el ETF de S&P 500 (SPY) y 40% en el ETF de bonos del Tesoro de 7-10 años (IEF).",
+    "Una vez al mes, verificar si los pesos se desviaron y ajustar para volver a 60% / 40%.",
+    "No intentar adivinar el futuro ni alterar los porcentajes por noticias."
+  ],
+  "applicability_conditions": [
+    "Gestión patrimonial de mediano a largo plazo para personas que desean simplicidad total y menor volatilidad que estar 100% en acciones.",
+    "Referencia obligatoria en RoyoQuant para evaluar estrategias multi-activo y tácticas."
+  ],
+  "failure_modes": [
+    "Correlación positiva en inflación: si las tasas suben con fuerza para frenar la inflación (como en 2022), los bonos caen junto con las acciones y dejan de proteger.",
+    "Concentración geográfica en EE. UU. (100% de la exposición en activos estadounidenses y USD).",
+    "Menor crecimiento acumulado que 100% SPY durante mercados alcistas muy largos."
+  ],
+  "costs_and_risks": "Al requerir únicamente dos ETFs muy líquidos y ajustes marginales mensuales, los costos de transacción y spreads son mínimos en XTB Chile. Para un inversionista en Chile, el principal riesgo externo a la fórmula es la fluctuación del tipo de cambio USD/CLP y el costo de conversión inicial de moneda.",
+  "data_required": [
+    "Precios diarios ajustados por dividendos de SPY e IEF.",
+    "Tipo de cambio USD/CLP (CLP=X) para medir el resultado en pesos chilenos."
+  ],
+  "practical_applicability": "Excelente y sumamente práctica para una persona común en Chile: dos solos ETFs, sin fórmulas complicadas y totalmente auditable en minutos al mes (incluso rebalanceando solo con nuevos aportes).",
+  "xtb_chile": {
+    "implementable": true,
+    "instruments": ["SPY", "IEF"],
+    "notes": "Directamente operable al contado sin apalancamiento en XTB Chile con altísima liquidez. Ideal también como cartera de referencia (benchmark) frente a cualquier hipótesis activa."
+  },
+  "benchmarks": ["SPY (S&P 500 TR)", "VT (acciones globales)", "Buy & Hold"],
+  "classification": "patrimonial_xtb",
+  "classification_rationale": "Alternativa pasiva clásica, transparente, sin apalancamiento, de bajísima rotación y totalmente ejecutable con dos ETFs líquidos en XTB Chile. Funciona tanto como opción patrimonial simple como de vara de medir para estrategias tácticas.",
+  "scientific_status": "replicada_amplia",
+  "educational_value": "Enseña qué es una asignación estratégica de activos (asset allocation), cómo el rebalanceo disciplina la gestión del riesgo y por qué la relación entre acciones y bonos depende del régimen de inflación.",
+  "learning_activities": [
+    "Comparar en RoyoQuant la cartera 60/40 frente a SPY puro y frente a las estrategias activas del laboratorio.",
+    "Pedirle a un agente de IA que explique por qué el riesgo en una cartera 60/40 no es 60/40 sino que está mayormente dominado por las acciones."
+  ],
+  "implementation": {
+    "rust_strategy_id": "fixed_mix",
+    "params": {
+      "weights": {
+        "SPY": 0.6,
+        "IEF": 0.4
+      }
+    },
+    "universe": ["SPY", "IEF"],
+    "python_reference": null
+  },
+  "references": [
+    "Sharpe, W. F. (1991). The Arithmetic of Active Management. Financial Analysts Journal, 47(1), 7-9.",
+    "Asness, C. S., Frazzini, A., & Pedersen, L. H. (2012). Leverage Aversion and Risk Parity. Financial Analysts Journal, 68(1), 47-59."
+  ],
+  "provenance": {
+    "source": "royoquant",
+    "source_url": "https://github.com/RoyoTech/RoyoQuant/blob/main/crates/royoquant-core/src/strategies.rs",
+    "source_commit": null,
+    "license": "MIT",
+    "original_author": "RoyoTech",
+    "adapted_by": "RoyoQuant",
+    "changes": "Ficha inicial creada como alternativa pasiva canónica 60/40 (SPY/IEF) mapeada a `fixed_mix` en el motor de RoyoQuant."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["buy-and-hold", "constant-rebalanced-portfolio", "risk-parity-inverse-vol", "trend-filter-asset-allocation"]
+}

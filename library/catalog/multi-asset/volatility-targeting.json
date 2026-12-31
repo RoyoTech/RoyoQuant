@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "id": "volatility-targeting",
+  "name": "Gestión por volatilidad objetivo",
+  "name_original": "Volatility-managed portfolios",
+  "category": "multi-asset",
+  "level": "principiante",
+  "summary": "Ajusta cuánto capital expones al mercado según qué tan agitado esté: baja la exposición cuando la volatilidad se dispara y la vuelve a subir cuando el mercado se calma.",
+  "problem": "Evitar sufrir el tamaño completo de las caídas en periodos de pánico bursátil, manteniendo un nivel de riesgo más estable en el tiempo.",
+  "foundation": {
+    "economic": "La volatilidad tiende a agruparse en rachas (días agitados siguen a días agitados), pero los retornos esperados no suben tan rápido como el riesgo durante episodios de estrés. Reducir exposición cuando el mercado está turbulento busca evitar pérdidas desproporcionadas.",
+    "mathematical": "Se estima la volatilidad anualizada reciente sigma_hat_t (por ejemplo, desviación estándar móvil o EWMA de 20-21 días multiplicada por sqrt(252)). La exposición objetivo es w_t = min(max_exposure, sigma_target / sigma_hat_t), donde max_exposure = 1.0 en versión contado sin apalancamiento (en el script Python original se permite hasta 1.5x).",
+    "scientific": "Moreira & Muir (2017) reportaron mejoras ajustadas por riesgo al gestionar la volatilidad de factores y del mercado. Sin embargo, replicaciones críticas (p. ej., Cederburg et al., 2020) demostraron que muchas mejoras son débiles fuera de muestra, dependen de apalancamiento no acotado, pueden empeorar con costos de transacción reales y no siempre superan a una cartera estática equivalente."
+  },
+  "rules": [
+    "Elegir un activo principal líquido (por ejemplo, SPY) y una volatilidad anual objetivo (12% en el motor Rust de RoyoQuant; 15% en el script Python de referencia).",
+    "Calcular la volatilidad anualizada reciente del activo usando solo retornos pasados (ventana de 21 días en el motor Rust; EWMA de span 20 en la fuente).",
+    "Calcular la exposición objetivo dividiendo la volatilidad objetivo por la volatilidad estimada.",
+    "Aplicar un tope máximo de exposición: 1.0 (100%, sin apalancamiento) para operación patrimonial al contado; el excedente queda en liquidez.",
+    "Rebalancear periódicamente (en la práctica patrimonial conviene evaluar frecuencia semanal o mensual frente a diaria para controlar costos)."
+  ],
+  "applicability_conditions": [
+    "Gestión de riesgo en carteras al contado que buscan mantener un presupuesto de volatilidad relativamente estable.",
+    "Evaluación educativa comparando el efecto de la frecuencia de rebalanceo sobre los costos.",
+    "Funciona mejor cuando las crisis se despliegan en semanas con volatilidad creciente persistente."
+  ],
+  "failure_modes": [
+    "Caídas súbitas partiendo de un mercado muy calmado: cuando la volatilidad reciente es baja, la regla está al 100% (o apalancada en la versión original) y absorbe todo el golpe inicial.",
+    "Efecto rebote: tras un pánico, la volatilidad sigue alta aunque el mercado ya esté recuperándose, dejando a la cartera subexpuesta.",
+    "En el script Python original (volatility_targeting.py) se usa apalancamiento de hasta 1.5x y rebalanceo diario sin modelar el costo de financiamiento del margen ni el rendimiento del efectivo cuando la exposición es menor a 1.0.",
+    "La alta rotación del rebalanceo diario erosiona cualquier mejora con spreads y comisiones."
+  ],
+  "costs_and_risks": "Si se rebalancea diariamente como en la versión teórica, la rotación puede volverse costosa por spreads y recargos operativos. Para una persona en Chile operando contado sin apalancamiento (max_exposure = 1.0), los costos bajan al pasar a revisión semanal o mensual, aunque el control de picos súbitos se vuelve más lento. También existe el riesgo de perder subidas fuertes en calma si el tope de 1.0 impide compensar el tiempo en efectivo.",
+  "data_required": [
+    "Precios diarios ajustados de SPY (o el ETF objetivo)."
+  ],
+  "practical_applicability": "Conceptual y operativamente sencilla de calcular en su versión sin apalancamiento (max_exposure = 1.0). Requiere disciplina para no aumentar exposición por impulso tras una caída y asumir que en crisis rápidas igual habrá pérdidas.",
+  "xtb_chile": {
+    "implementable": true,
+    "instruments": ["SPY"],
+    "notes": "Operable manualmente al contado en XTB Chile únicamente con tope max_exposure = 1.0 (sin apalancamiento ni CFDs). No intentar replicar el max_lev = 1.5 del script original en una cuenta patrimonial sin apalancamiento. Preferir rebalanceo mensual o con banda de tolerancia para evitar operar en exceso."
+  },
+  "benchmarks": ["SPY (S&P 500 TR)", "60/40 SPY/IEF", "Exposición fija constante al mismo riesgo promedio"],
+  "classification": "patrimonial_xtb",
+  "classification_rationale": "En la variante adaptada por RoyoQuant (max_exposure = 1.0, solo contado sobre SPY), es operable manualmente en XTB Chile sin apalancamiento. La versión apalancada (1.5x diaria) de la fuente original sería solo experimental.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña el concepto de agrupamiento de volatilidad (volatility clustering), el presupuesto de riesgo dinámico y la brecha entre la teoría sin fricciones (apalancamiento gratis) y la ejecución real al contado.",
+  "learning_activities": [
+    "Probar en RoyoQuant la versión sin apalancamiento (max_exposure = 1.0) y compararla con SPY en periodos de calma y de pánico.",
+    "Preguntarle a un agente de IA por qué Cederburg et al. (2020) cuestionaron los resultados de Moreira & Muir (2017) fuera de muestra.",
+    "Comparar el número de operaciones y costos entre un rebalanceo diario y uno mensual."
+  ],
+  "implementation": {
+    "rust_strategy_id": "volatility_target",
+    "params": {
+      "asset": "SPY",
+      "target_vol": 0.12,
+      "vol_lookback_days": 21,
+      "max_exposure": 1.0
+    },
+    "universe": ["SPY"],
+    "python_reference": "code/strategies/volatility_targeting.py"
+  },
+  "references": [
+    "Moreira, A., & Muir, T. (2017). Volatility-Managed Portfolios. Journal of Finance, 72(4), 1611-1644.",
+    "Cederburg, S., O'Doherty, M. S., Wang, F., & Yan, X. (2020). On the Performance of Volatility-Managed Portfolios. Journal of Financial Economics, 138(1), 95-117."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/multi-asset/volatility-targeting.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, incorporada la crítica de replicación de Cederburg et al. (2020), limitado el tope a 1.0x sin apalancamiento para el motor Rust y documentadas las omisiones de financiamiento en el script Python."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["risk-parity", "time-series-momentum", "trend-filter-asset-allocation"]
+}

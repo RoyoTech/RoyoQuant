@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "id": "order-book-imbalance",
+  "name": "Desequilibrio del libro de órdenes (OFI)",
+  "name_original": "Order-flow / order-book imbalance",
+  "category": "market-microstructure",
+  "level": "avanzado",
+  "summary": "Medir si hay más volumen esperando en el mejor precio de compra que en el de venta para anticipar movimientos de muy corto plazo en el precio.",
+  "problem": "Busca estimar la presión inmediata de oferta y demanda en la parte superior del libro de órdenes, un insumo central en creación de mercado y ejecución algorítmica.",
+  "foundation": {
+    "economic": "Cuando la cola de órdenes en un lado del libro se agota rápidamente mientras el otro lado crece, es más probable que ese nivel de precio sea consumido y el precio se desplace un tick en dirección contraria.",
+    "mathematical": "Desequilibrio estático en el tope del libro: OBI = (Q_bid − Q_ask) / (Q_bid + Q_ask), acotado entre −1 y +1. El desequilibrio de flujo de órdenes (OFI) mide los cambios netos entre instantáneas consecutivas en las colas de compra y venta.",
+    "scientific": "Cont, Kukanov y Stoikov (2014) demostraron una relación lineal empírica fuerte entre el desequilibrio de flujo de órdenes y los cambios inmediatos de precio en escala intradía de alta frecuencia. Sin embargo, el efecto se disipa en milisegundos o segundos."
+  },
+  "rules": [
+    "Capturar actualizaciones continuas de volumen en el mejor precio de compra (bid) y de venta (ask).",
+    "Calcular el índice de desequilibrio instantáneo o el flujo neto de cambios en ambas colas.",
+    "Utilizar la señal para inclinar cotizaciones de market making o decidir el momento exacto de ejecución, no como inversión de largo plazo."
+  ],
+  "applicability_conditions": [
+    "Estudio conceptual de microestructura de mercados electrónicos modernos.",
+    "Aplicación real restringida a sistemas automatizados de muy baja latencia y algoritmos de ejecución."
+  ],
+  "failure_modes": [
+    "La señal decae en milisegundos: para un humano mirando una pantalla ya es demasiado tarde.",
+    "Órdenes fantasma o cancelaciones rápidas (spoofing/churn) que distorsionan el tamaño visible en el libro.",
+    "Costos de transacción (cruzar el spread) que superan el movimiento promedio de uno o dos ticks."
+  ],
+  "costs_and_risks": "Intentar operar manualmente basándose en desequilibrios del libro suele traducirse en pagar spreads repetidamente y entrar tarde. Es una herramienta de microestructura y ejecución profesional, no una estrategia patrimonial. No se incluyen cifras propias de rendimiento.",
+  "data_required": [
+    "Datos tick-a-tick del libro de órdenes en tiempo real (por ejemplo, feeds WebSocket de nivel 2).",
+    "Marcas de tiempo precisas de alta resolución."
+  ],
+  "practical_applicability": "No es implementable en XTB Chile ni apta para operación manual. Sirve para entender cómo se forman los precios segundo a segundo en los mercados electrónicos.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Requiere acceso a datos tick-level L2 y latencia de milisegundos, fuera del alcance de operación manual al contado en XTB Chile."
+  },
+  "benchmarks": [
+    "Precio medio (mid-price) a horizonte de segundos (solo en investigación microestructural)",
+    "SPY (S&P 500 TR) como referencia de largo plazo"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Requiere datos tick-level del libro de órdenes y latencia de milisegundos; la señal decae demasiado rápido para ser operada manualmente por una persona.",
+  "scientific_status": "replicada_amplia",
+  "educational_value": "Enseña cómo leer conceptualmente un libro de órdenes (bid/ask, profundidad y colas) y por qué la ventaja a escala de segundos pertenece a la infraestructura y no al ojo humano.",
+  "learning_activities": [
+    "Pide a un asistente de IA que invente una secuencia de 5 instantáneas de un libro de órdenes (bid/ask y volumen) y te guíe paso a paso para calcular el desequilibrio OBI y predecir qué lado tiene más presión.",
+    "Reflexiona con IA sobre qué ocurre cuando una gran orden de compra se cancela justo antes de ejecutarse y por qué eso engaña a un operador manual.",
+    "Relaciona esta ficha con la de creación de mercado (Avellaneda-Stoikov) para explicar cómo un creador de mercado usaría el desequilibrio para evitar selección adversa."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Cont, R., Kukanov, A. & Stoikov, S. (2014). The Price Impact of Order Book Events. Journal of Financial Econometrics, 12(1)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/market-microstructure/order-book-imbalance.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado y reclasificado como conceptual para el contexto patrimonial USD/CLP y XTB Chile."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "market-making",
+    "optimal-execution",
+    "prediction-market-mispricing"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "cover-universal-portfolio",
+  "name": "Portafolio Universal de Thomas Cover",
+  "name_original": "Thomas Cover Universal Portfolio",
+  "category": "royoquant-core",
+  "level": "avanzado",
+  "summary": "En vez de adivinar cuál reparto fijo de la cartera será el mejor, promedia todas las combinaciones posibles ponderando cada una por cuánto dinero habría ganado hasta ayer.",
+  "problem": "Aprender una buena asignación de capital sin asumir ninguna distribución probabilística sobre los retornos futuros del mercado (enfoque online sin modelo).",
+  "foundation": {
+    "economic": "Parte de la teoría de la información: si no conocemos de antemano qué combinación fija (CRP) ganará en el futuro, podemos repartir la apuesta entre muchas combinaciones y dejar que la riqueza acumulada histórica desplace suavemente el peso hacia las que mejor han funcionado.",
+    "mathematical": "En el paso t, se evalúa un conjunto determinista de portafolios candidatos w_k en el simplex de probabilidad (esquinas puras, centro equiponderado y muestras Halton deterministas). El peso objetivo es el promedio ponderado por su riqueza logarítmica acumulada: w_t = sum_k (S_k(t-1) * w_k) / sum_k S_k(t-1), calculado de forma numéricamente estable mediante softmax.",
+    "scientific": "Cover (1991) demostró matemáticamente que, bajo condiciones ideales y sin costos de transacción, su portafolio universal alcanza asintóticamente la misma tasa de crecimiento logarítmica que la mejor CRP elegida en retrospectiva. En la práctica con muestras finitas y costos reales, su convergencia es lenta y suele comportarse cerca de una cartera equiponderada suavizada. En la ventana de 2 años publicada en el README de RoyoQuant, no superó al S&P 500 neto de costos."
+  },
+  "rules": [
+    "Generar un conjunto fijo y determinista de portafolios candidatos sobre el simplex (solo posiciones largas que suman 100%).",
+    "En cada paso de rebalanceo (cada 5 días hábiles tras un calentamiento de 10 días), calcular estrictamente con datos pasados la riqueza acumulada que habría obtenido cada candidato.",
+    "Asignar a la cartera real el promedio ponderado de los candidatos según su riqueza histórica relativa.",
+    "Proyectar el resultado sobre el simplex para garantizar pesos no negativos que sumen exactamente 100%."
+  ],
+  "applicability_conditions": [
+    "Investigación teórica sobre aprendizaje en línea (online learning), teoría de la información y portafolios universales.",
+    "Estudio comparativo en simulación dentro de RoyoQuant frente a CRP, Buy & Hold y Exponentiated Gradient."
+  ],
+  "failure_modes": [
+    "Convergencia muy lenta en horizontes cortos (unos pocos años) cuando el número de activos crece.",
+    "La garantía teórica de Cover (1991) ignora comisiones, spreads e impuestos: rebalancear cada 5 días en el mundo real erosiona la ventaja teórica.",
+    "La aproximación por muestreo discreto (120 candidatos deterministas en `royoquant-core`) no cubre exhaustivamente todo el simplex cuando N es grande."
+  ],
+  "costs_and_risks": "Con rebalanceo cada 5 días hábiles (semanal), la rotación y los costos operativos son mayores que en una cartera mensual. Al no usar apalancamiento ni cortos, el riesgo máximo está acotado por la evolución de los ETFs del universo, pero su complejidad operativa no suele justificarse frente a alternativas pasivas para una persona común.",
+  "data_required": [
+    "Precios diarios ajustados de SPY, QQQ, TLT, GLD y VT."
+  ],
+  "practical_applicability": "Aunque se puede calcular con el motor de RoyoQuant, rebalancear semanalmente un promedio de 120 portafolios no es práctico ni recomendable para operación manual patrimonial en Chile. Su gran valor es científico y educativo.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "notes": "Aunque usa ETFs líquidos disponibles en XTB Chile sin apalancamiento, su cadencia semanal de cálculo algorítmico y ajuste continuo lo vuelve poco práctico para gestión manual patrimonial."
+  },
+  "benchmarks": ["SPY (S&P 500 TR)", "CRP equiponderada", "Buy & Hold del mismo universo"],
+  "classification": "experimental",
+  "classification_rationale": "Implementación matemática elegante y estrictamente causal en RoyoQuant, pero con convergencia finita lenta y alta frecuencia de rebalanceo (5 días) que la mantienen en terreno experimental/investigación frente a alternativas pasivas.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Conecta finanzas cuantitativas con teoría de la información y aprendizaje en línea (regret minimization), mostrando la diferencia entre teoremas asintóticos sin costos y realidad finita con comisiones.",
+  "learning_activities": [
+    "Comparar en RoyoQuant Cover Universal frente a CRP equiponderada y Exponentiated Gradient para ver qué tan parecidos resultan en datos reales.",
+    "Pedirle a un agente de IA que explique con una analogía de 'comité de expertos' cómo funciona el promedio ponderado por riqueza de Cover."
+  ],
+  "implementation": {
+    "rust_strategy_id": "cover_universal",
+    "params": {},
+    "universe": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "python_reference": null
+  },
+  "references": [
+    "Cover, T. M. (1991). Universal Portfolios. Mathematical Finance, 1(1), 1-29.",
+    "Cover, T. M., & Ordentlich, E. (1996). Universal Portfolios with Side Information. IEEE Transactions on Information Theory, 42(2), 348-363."
+  ],
+  "provenance": {
+    "source": "royoquant",
+    "source_url": "https://github.com/RoyoTech/RoyoQuant/blob/main/crates/royoquant-core/src/strategies.rs",
+    "source_commit": null,
+    "license": "MIT",
+    "original_author": "RoyoTech",
+    "adapted_by": "RoyoQuant",
+    "changes": "Ficha inicial creada directamente a partir de la implementación Rust `UniversalPortfolioCover` en `royoquant-core`."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["constant-rebalanced-portfolio", "exponentiated-gradient", "regime-adaptive-ensemble"]
+}

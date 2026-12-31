@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
+  BookOpen,
   Briefcase,
   CheckCircle2,
+  Clock,
   FlaskConical,
   Globe2,
   LayoutDashboard,
@@ -11,6 +13,8 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
+import LibraryTab from './components/LibraryTab';
+import ReplayTab from './components/ReplayTab';
 import {
   Area,
   AreaChart,
@@ -35,7 +39,7 @@ import type {
   Recommendation,
 } from './types';
 
-type TabId = 'overview' | 'counterfactuals' | 'research' | 'desk' | 'markets' | 'risk';
+type TabId = 'overview' | 'library' | 'replay' | 'counterfactuals' | 'research' | 'desk' | 'markets' | 'risk';
 
 const pct = (v: number, digits = 2) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(digits)}%`;
 const fmtUsd = (v: number) =>
@@ -187,6 +191,8 @@ export default function App() {
 
   const navItems: { id: TabId; label: string; icon: React.ReactNode }[] = [
     { id: 'overview', label: 'Overview', icon: <LayoutDashboard size={17} /> },
+    { id: 'library', label: 'Biblioteca (54)', icon: <BookOpen size={17} /> },
+    { id: 'replay', label: 'Máquina del Tiempo', icon: <Clock size={17} /> },
     { id: 'counterfactuals', label: 'Counterfactuals', icon: <Scale size={17} /> },
     { id: 'research', label: 'Research Lab', icon: <FlaskConical size={17} /> },
     { id: 'desk', label: 'XTB Manual Desk', icon: <Briefcase size={17} /> },
@@ -925,6 +931,10 @@ export default function App() {
                   </div>
                 </>
               )}
+
+              {tab === 'library' && <LibraryTab currency={currency} />}
+
+              {tab === 'replay' && <ReplayTab currency={currency} />}
             </>
           )}
         </main>

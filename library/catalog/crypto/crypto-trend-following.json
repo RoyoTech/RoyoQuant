@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "id": "crypto-trend-following",
+  "name": "Seguimiento de tendencia en criptomonedas",
+  "name_original": "Crypto trend following",
+  "category": "crypto",
+  "level": "principiante",
+  "summary": "Mantener exposición a Bitcoin o Ethereum solo cuando su precio está por encima de su media móvil de 50 días, ajustando el tamaño según su volatilidad.",
+  "problem": "Los criptoactivos sufren caídas prolongadas y extremas; esta hipótesis busca participar en tendencias alcistas sostenidas y apartarse a efectivo durante mercados bajistas.",
+  "foundation": {
+    "economic": "Los flujos de inversión minorista y la difusión de noticias en redes sociales generan olas de atención que pueden prolongar los movimientos de precio en una misma dirección (momentum de serie temporal).",
+    "mathematical": "Señal binaria diaria s_t = 1 si P_t > SMA_50(P_t), si no 0. Volatilidad anualizada con EWMA usando 365 días (las criptomonedas cotizan todo el año): σ_t = EWMA_std(r_t, span=30) · √365. Peso escalado por volatilidad objetivo: w_t = min(1, s_t · σ_obj / σ_t) / N.",
+    "scientific": "Liu y Tsyvinski (2021) documentaron momentum de serie temporal significativo en criptomonedas respecto a su historia temprana. Sin embargo, la muestra histórica es corta y ha atravesado cambios de régimen regulatorios y de liquidez muy marcados."
+  },
+  "rules": [
+    "Calcular al cierre diario la media móvil simple de 50 días (SMA 50) de cada criptoactivo líquido (por ejemplo, BTC-USD y ETH-USD).",
+    "Mantener posición únicamente cuando el precio esté por encima de su media móvil de 50 días; en caso contrario, permanecer en efectivo.",
+    "Dimensionar cada posición de manera inversamente proporcional a su volatilidad reciente (por ejemplo, apuntando a ~40% de volatilidad anualizada, acotado sin apalancamiento).",
+    "Anualizar siempre con 365 días en lugar de 252, dado que el mercado cripto opera los 7 días de la semana."
+  ],
+  "applicability_conditions": [
+    "Estudio en simulación sobre activos cripto de alta capitalización y liquidez (BTC, ETH).",
+    "Regímenes con tendencias direccionales sostenidas que duren varias semanas o meses.",
+    "Solo como experimento educativo o porción marginal si en el futuro se evalúa con custodia regulada."
+  ],
+  "failure_modes": [
+    "Mercados laterales con cruces frecuentes alrededor de la media móvil (latigazos o whipsaws) que erosionan el capital por costos.",
+    "Historia corta y cambios estructurales de régimen (adopción institucional, ETF, regulación) que invalidan parámetros previos.",
+    "Riesgo de contraparte, hackeo o quiebra de la plataforma de custodia (exchanges no regulados).",
+    "En la versión apalancada o intradía (como el stress-test de breakout 15m de RoyoQuant a 10x/25x), la volatilidad liquida la cuenta antes de que la tendencia se desarrolle."
+  ],
+  "costs_and_risks": "Los costos de transacción y spreads en criptomonedas suelen ser mayores que en ETF líquidos de acciones, y la rotación aumenta en mercados laterales. Además, se enfrentan riesgos extremos de volatilidad, brechas regulatorias, custodia y tipo de cambio USD/CLP. No se incluyen cifras propias de rentabilidad; toda evaluación debe producirse en el evaluador de RoyoQuant.",
+  "data_required": [
+    "Precios diarios de cierre (365 días/año) de criptoactivos principales como BTC-USD y ETH-USD.",
+    "Tipo de cambio USD/CLP si se mide el impacto en patrimonio chileno.",
+    "Supuestos realistas de comisiones, spread y deslizamiento por operación."
+  ],
+  "practical_applicability": "Para una persona en Chile orientada a patrimonio manual, no es apta como estrategia central: XTB Chile ofrece criptomonedas solo mediante CFD (derivados con costos de financiación y riesgo de apalancamiento), no al contado con custodia propia.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "XTB Chile ofrece criptomonedas exclusivamente como CFD, no como tenencia al contado sin apalancamiento. Esta ficha se mantiene como experimental para estudio y simulación en el motor Rust usando datos históricos."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "BTC-USD (comprar y mantener sin filtro)",
+    "Efectivo / instrumento pasivo conservador"
+  ],
+  "classification": "experimental",
+  "classification_rationale": "Es ejecutable y estudiable en simulación dentro del motor Rust (sma_trend_filter con sma_days=50), pero no es apta para patrimonio en XTB Chile debido a volatilidad extrema, riesgos de custodia y a que XTB ofrece cripto solo como CFD.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña cómo funciona un filtro de tendencia sencillo, por qué la volatilidad cripto exige anualizar con 365 días y dimensionar posiciones más pequeñas, y la diferencia crítica entre operar un filtro diario sin apalancamiento frente a estrategias intradía apalancadas.",
+  "learning_activities": [
+    "Ejecuta en RoyoQuant la simulación con `sma_trend_filter` (`sma_days`: 50) sobre `BTC-USD` y `ETH-USD` con dinero virtual y compárala contra mantener S&P 500 TR en el mismo periodo.",
+    "Pide a un asistente de IA que te explique con un ejemplo numérico cómo cambia el tamaño de posición cuando la volatilidad anualizada pasa del 30% al 90%.",
+    "Compara conceptualmente esta regla diaria sin apalancamiento con el stress-test de breakout cripto 15m de RoyoQuant (liquidado a 10x/25x) y explica con IA por qué el apalancamiento cambia por completo el riesgo de ruina.",
+    "Simula con IA un escenario de mercado lateral durante 6 meses con 10 cruces falsos de la SMA 50 y calcula cuántos costos de spread y comisión se acumulan."
+  ],
+  "implementation": {
+    "rust_strategy_id": "sma_trend_filter",
+    "params": {
+      "sma_days": 50
+    },
+    "universe": [
+      "BTC-USD",
+      "ETH-USD"
+    ],
+    "python_reference": "code/strategies/crypto_trend.py"
+  },
+  "references": [
+    "Liu, Y. & Tsyvinski, A. (2021). Risks and Returns of Cryptocurrency. Review of Financial Studies, 34(6)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/crypto/crypto-trend-following.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado y reclasificado para el contexto patrimonial USD/CLP y XTB Chile; enlazado al motor Rust sma_trend_filter."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "crypto-cross-sectional-factors",
+    "funding-rate-basis"
+  ]
+}

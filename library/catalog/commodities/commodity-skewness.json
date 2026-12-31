@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "id": "commodity-skewness",
+  "name": "Asimetría en materias primas",
+  "name_original": "Commodity skewness",
+  "category": "commodities",
+  "level": "avanzado",
+  "summary": "Compra materias primas con retornos recientes inclinados hacia caídas (asimetría negativa) y vende en corto las que han tenido saltos bruscos al alza (tipo «boleto de lotería»).",
+  "problem": "Explotar la preferencia conductual de los inversionistas por activos con potencial de ganancias explosivas poco frecuentes.",
+  "foundation": {
+    "economic": "Las personas tienden a sobrepagar por activos parecidos a un boleto de lotería (asimetría positiva: muchos días normales y pocos saltos enormes al alza). Vender esos activos caros y comprar los que tienen riesgo de caída busca cobrar esa prima conductual.",
+    "mathematical": "Para cada materia prima i, se estima la asimetría muestral de sus retornos diarios en los últimos 252 días hábiles: Skew_i = (1/T) * sum ((r_{i,t} - mu_i) / sigma_i)^3. Se ordena el universo y se toma largo el grupo de menor asimetría (negativa) y corto el de mayor asimetría (positiva).",
+    "scientific": "Fernandez-Perez, Frijns, Fuertes & Miffre (2018) reportaron una prima asociada a la asimetría en futuros de materias primas. Sin embargo, el respaldo proviene de un conjunto limitado de estudios, la estimación estadística del tercer momento (asimetría) es extremadamente ruidosa con datos diarios y un solo evento extremo puede cambiar todo el ranking."
+  },
+  "rules": [
+    "Calcular cada mes la asimetría (skewness) de los retornos diarios de los últimos 12 meses para cada materia prima en futuros.",
+    "Ordenar las materias primas de menor a mayor asimetría.",
+    "Comprar el grupo más negativamente asimétrico y vender en corto el más positivamente asimétrico.",
+    "Rebalancear mensualmente."
+  ],
+  "applicability_conditions": [
+    "Estudio estadístico avanzado sobre momentos superiores de distribución y sesgos conductuales.",
+    "Exclusivamente para investigación teórica en futuros; no apta para operación minorista al contado."
+  ],
+  "failure_modes": [
+    "Alta inestabilidad estadística: al elevar las desviaciones al cubo, un único día con un salto extremo domina todo el indicador de asimetría del año.",
+    "Riesgo de cola severo: ir largo en activos con asimetría negativa expone a pérdidas abruptas cuando ocurre el evento adverso.",
+    "Vender en corto materias primas tipo lotería puede producir pérdidas ilimitadas ante un estrangulamiento de oferta (short squeeze)."
+  ],
+  "costs_and_risks": "Al igual que otras estrategias de futuros de materias primas, implica costos de renovación, spreads y gestión de margen, agravados aquí por la exposición explícita a saltos extremos de precio.",
+  "data_required": [
+    "Retornos diarios de futuros de materias primas ajustados por renovación de contratos (roll-adjusted)."
+  ],
+  "practical_applicability": "Nula para operación patrimonial manual en Chile; su verdadero aporte en RoyoQuant es enseñar qué es la asimetría (skewness) y por qué mirar solo el promedio y la volatilidad engaña.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Requiere futuros y ventas en corto sobre materias primas; no implementable manualmente al contado en XTB Chile."
+  },
+  "benchmarks": ["DBC (índice amplio de materias primas)", "Cartera equiponderada de futuros de commodities"],
+  "classification": "conceptual",
+  "classification_rationale": "Exige futuros roll-adjusted, ventas en corto con riesgo de pérdidas extremas y se apoya en un estadístico (tercer momento) muy inestable con evidencia limitada a pocos estudios.",
+  "scientific_status": "estudio_unico",
+  "educational_value": "Enseña el concepto de asimetría de retornos, la demanda por activos tipo «lotería» y por qué los estadísticos de tercer orden son tan frágiles frente a un solo dato extremo.",
+  "learning_activities": [
+    "Pedirle a un agente de IA que genere dos listas de retornos con la misma media y volatilidad, pero distinta asimetría, para entender el peligro oculto.",
+    "Discutir por qué un único día extremo hace saltar el valor de la skewness mucho más que la media."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Fernandez-Perez, A., Frijns, B., Fuertes, A.-M., & Miffre, J. (2018). The Skewness of Commodity Futures Returns. Journal of Banking & Finance, 86, 143-158."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/commodities/commodity-skewness.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, clasificado como conceptual y estudio_unico, y ampliado con el análisis de fragilidad del tercer momento y riesgo de short squeeze."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["commodity-term-structure", "commodity-momentum", "fx-carry"]
+}

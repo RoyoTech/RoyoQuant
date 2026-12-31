@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "mean-reversion-20d",
+  "name": "Reversión a la media (20 días)",
+  "name_original": "Statistical Mean Reversion (20d)",
+  "category": "royoquant-core",
+  "level": "intermedio",
+  "summary": "Estrategia contraria de corto plazo: compra los activos que más han caído en los últimos 20 días hábiles esperando un rebote, y reduce los que más han subido.",
+  "problem": "Poner a prueba si las caídas recientes en ETFs líquidos tienden a rebotar en el corto plazo o si, por el contrario, seguir comprando rezagados destruye capital.",
+  "foundation": {
+    "economic": "En horizontes muy breves, la sobre-reacción emocional o las ventas forzadas por liquidez pueden empujar precios por debajo de su valor temporal y generar rebotes técnicos.",
+    "mathematical": "Para cada activo j, se calcula el retorno acumulado de los últimos 20 días hábiles R_{j,20} y su puntaje z estandarizado: z_j = R_{j,20} / (sigma_{j,20} * sqrt(20)). Los pesos se obtienen mediante softmax contrario: w_j ∝ exp(-clamp(z_j, -3, 3)).",
+    "scientific": "La literatura académica documenta reversión de corto plazo principalmente en acciones individuales con altísima rotación y costos delicados, pero suele desaparecer o invertirse al pasar a índices/ETFs amplios con tendencias macroeconómicas persistentes. De hecho, en la evaluación real de 2 años publicada en el README de RoyoQuant, esta estrategia fue explícitamente rechazada por sobreajuste y mal desempeño neto frente al mercado."
+  },
+  "rules": [
+    "Esperar 25 días hábiles de calentamiento.",
+    "Cada 10 días hábiles (~2 semanas), calcular el retorno acumulado y volatilidad de los últimos 20 días hábiles para cada activo.",
+    "Construir el puntaje z estandarizado y acotarlo al rango [-3, 3].",
+    "Asignar pesos mediante función softmax con signo negativo (a mayor caída reciente, mayor peso)."
+  ],
+  "applicability_conditions": [
+    "Uso estrictamente pedagógico como contraejemplo de sobreajuste y de rotación contraria en ETFs amplios.",
+    "No apta para gestión patrimonial real."
+  ],
+  "failure_modes": [
+    "«Atrapar cuchillos cayendo»: en mercados bajistas persistentes, la regla aumenta peso en el activo que más se desploma cada dos semanas.",
+    "Alta rotación (rebalanceo cada 10 días hábiles) que amplifica spreads, costos operativos y posibles impuestos.",
+    "Inversión del efecto: en horizontes de semanas a meses suele dominar el momentum, no la reversión."
+  ],
+  "costs_and_risks": "Presenta la mayor frecuencia de rebalanceo entre las estrategias base de `royoquant-core` (cada 10 días hábiles). Esto incrementa los costos de transacción y la exposición a rachas de pérdidas acumuladas cuando la tendencia va en contra de la apuesta contraria.",
+  "data_required": [
+    "Precios diarios ajustados de SPY, QQQ, TLT, GLD y VT."
+  ],
+  "practical_applicability": "No recomendada para operar patrimonio real en Chile. Su gran valor dentro del laboratorio es demostrar que RoyoQuant también conserva y documenta las estrategias que fracasan.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "notes": "Aunque los ETFs existen en XTB Chile al contado, esta estrategia fue rechazada en la evaluación del proyecto y no debe operarse con dinero real. Se mantiene únicamente con fines educativos."
+  },
+  "benchmarks": ["SPY (S&P 500 TR)", "Buy & Hold del mismo universo", "CRP equiponderada"],
+  "classification": "contraejemplo",
+  "classification_rationale": "En la evaluación inicial de 2 años publicada en el README de RoyoQuant, `mean_reversion` fue rechazada por sobreajuste y comportamiento adverso neto de costos. Se conserva como contraejemplo pedagógico para ilustrar por qué comprar siempre al que más cae en ETFs amplios con rotación quincenal suele fallar.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña honestidad científica (registrar también los experimentos fallidos), el riesgo de confundir reversión de muy corto plazo en acciones con ETFs macro, y el costo de 'atrapar cuchillos cayendo'.",
+  "learning_activities": [
+    "Estudiar en RoyoQuant en qué periodos `mean-reversion-20d` compró activos que siguieron cayendo durante meses.",
+    "Pedirle a un agente de IA que explique la diferencia entre el efecto de reversión de corto plazo en acciones individuales (Jegadeesh, 1990) y el momentum en índices/ETFs."
+  ],
+  "implementation": {
+    "rust_strategy_id": "mean_reversion",
+    "params": {},
+    "universe": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "python_reference": null
+  },
+  "references": [
+    "Jegadeesh, N. (1990). Evidence of Predictable Behavior of Security Returns. Journal of Finance, 45(3), 881-898.",
+    "De Bondt, W. F. M., & Thaler, R. (1985). Does the Stock Market Overreact? Journal of Finance, 40(3), 793-805."
+  ],
+  "provenance": {
+    "source": "royoquant",
+    "source_url": "https://github.com/RoyoTech/RoyoQuant/blob/main/crates/royoquant-core/src/strategies.rs",
+    "source_commit": null,
+    "license": "MIT",
+    "original_author": "RoyoTech",
+    "adapted_by": "RoyoQuant",
+    "changes": "Ficha inicial creada directamente a partir de la implementación Rust `MeanReversion` en `royoquant-core`, clasificada como contraejemplo tras su rechazo documentado en README.md."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["momentum-trend-126d", "regime-adaptive-ensemble"]
+}

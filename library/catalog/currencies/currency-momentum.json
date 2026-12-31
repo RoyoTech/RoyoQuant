@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "currency-momentum",
+  "name": "Momentum en divisas",
+  "name_original": "Currency momentum",
+  "category": "currencies",
+  "level": "principiante",
+  "summary": "Ordena las monedas según cuánto han ganado recientemente (tipo de cambio más intereses) para comprar las más fuertes y vender en corto las más débiles.",
+  "problem": "Capturar la inercia en los tipos de cambio derivada de ajustes graduales de política monetaria y flujos macroeconómicos lentos.",
+  "foundation": {
+    "economic": "Los bancos centrales ajustan sus tasas en ciclos prolongados y los inversionistas internacionales mueven capital lentamente ante noticias macroeconómicas. Esa reacción gradual tiende a generar persistencia en las tendencias cambiarias.",
+    "mathematical": "Para cada divisa i, se calcula el retorno excedente acumulado (variación spot más diferencial de intereses / forward) en una ventana de 1 a 12 meses: R^exc_i(t) = prod_{s=t-L}^{t} (1 + r^exc_{i,s}) - 1. Se compra el tercio superior y se vende en corto el tercio inferior.",
+    "scientific": "Menkhoff, Sarno, Schmeling & Schrimpf (2012) documentaron momentum significativo en divisas entre 1976 y 2010, complementario al carry trade. No obstante, replicaciones detalladas subrayan que gran parte del beneficio histórico se concentraba en monedas emergentes menos líquidas con spreads elevados y costos de ejecución reales mucho mayores que los supuestos teóricos."
+  },
+  "rules": [
+    "Reunir un conjunto amplio de divisas con sus tipos de cambio spot y tasas de interés de corto plazo (o retornos forward).",
+    "Al cierre de cada mes, calcular el retorno excedente reciente (1 a 12 meses según la especificación elegida antes de evaluar).",
+    "Comprar el tercio de monedas con mejor desempeño y vender en corto el tercio con peor desempeño.",
+    "Rebalancear mensualmente."
+  ],
+  "applicability_conditions": [
+    "Estudio conceptual y experimental sobre tendencias macroeconómicas en divisas.",
+    "Requiere mercados forward/futuros y control estricto de spreads cambiarios."
+  ],
+  "failure_modes": [
+    "Gran parte del retorno histórico proviene de monedas emergentes con altos costos de transacción y riesgo de controles de capital.",
+    "Las intervenciones inesperadas de bancos centrales pueden revertir violentamente una tendencia cambiaria.",
+    "En periodos sin tendencia macro clara, la rotación mensual acumula costos rápidamente."
+  ],
+  "costs_and_risks": "La rotación mensual en una cartera largo-corto de divisas multiplica spreads cambiarios y costos de financiamiento overnight. En XTB Chile contado no existen posiciones cortas en múltiples monedas sin pasar a CFDs apalancados.",
+  "data_required": [
+    "Tipos de cambio spot diarios o mensuales.",
+    "Tasas de interés de corto plazo o puntos forward para calcular retornos excedentes."
+  ],
+  "practical_applicability": "No aplicable para operación patrimonial manual en Chile; su enseñanza principal es cómo los costos de monedas poco líquidas pueden inflar el atractivo de un paper académico.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Requiere ventas en corto y forwards/futuros de divisas; no operable manualmente al contado en XTB Chile."
+  },
+  "benchmarks": ["Índice DXY (dólar)", "Estrategia pasiva en T-bills USD"],
+  "classification": "conceptual",
+  "classification_rationale": "Requiere forwards/futuros, ventas en corto y series de tasas por país no disponibles en operación manual al contado en XTB Chile; además, buena parte de su efecto histórico se concentra en monedas emergentes costosas de operar.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña a distinguir entre el movimiento del precio spot y el retorno total (spot + interés) en divisas, y alerta sobre el sesgo de liquidez en estudios académicos.",
+  "learning_activities": [
+    "Pedirle a un agente de IA que explique por qué mirar solo el gráfico spot de una moneda engaña si se ignora su tasa de interés.",
+    "Discutir por qué los costos en monedas emergentes suelen ser mucho mayores que los de monedas G10."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Menkhoff, L., Sarno, L., Schmeling, M., & Schrimpf, A. (2012). Currency Momentum Strategies. Journal of Financial Economics, 106(3), 660-684."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/currencies/currency-momentum.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, clasificado como conceptual y ampliado con el sesgo de liquidez en monedas emergentes."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["fx-carry", "dollar-carry", "currency-value", "time-series-momentum"]
+}

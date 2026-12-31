@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "id": "piotroski-f-score",
+  "name": "Piotroski F-score (filtro contable de 9 puntos)",
+  "name_original": "Piotroski F-score",
+  "category": "equities",
+  "level": "principiante",
+  "summary": "Usa una lista de 9 pruebas contables simples (sí/no) para separar acciones baratas financieramente sanas de las llamadas 'trampas de valor'.",
+  "problem": "Aborda el problema clásico de la inversión en valor: muchas empresas parecen baratas respecto a su patrimonio contable porque realmente están en deterioro financiero.",
+  "foundation": {
+    "economic": "Las compañías pequeñas y baratas suelen recibir poca cobertura de analistas. La información elemental sobre si están mejorando su rentabilidad, liquidez y generación de caja tarda en incorporarse plenamente en sus precios.",
+    "mathematical": "F-score = Σ_{j=1}^{9} I_j ∈ {0, ..., 9}, donde cada indicador binario I_j suma 1 punto si cumple: ROA > 0, flujo operativo > 0, ΔROA > 0, flujo operativo > utilidad neta, menor apalancamiento de largo plazo, mayor razón corriente, sin emisión de nuevas acciones, mayor margen bruto y mayor rotación de activos.",
+    "scientific": "Piotroski (2000) demostró su utilidad dentro del quintil de acciones más baratas (alto book-to-market). Sin embargo, replicaciones posteriores (p. ej. Hou, Xue y Zhang, 2020) advierten que la mayor parte de la prima histórica proviene de empresas muy pequeñas e ilíquidas, y que la difusión pública del indicador ha reducido su ventaja en acciones grandes y líquidas."
+  },
+  "rules": [
+    "Filtrar primero el universo seleccionando el 20% de acciones más baratas por relación valor libro a mercado (book-to-market).",
+    "Asignar entre 0 y 9 puntos según las 9 pruebas contables anuales usando datos publicados antes de la fecha de decisión.",
+    "En la versión académica long-short: comprar empresas con F-score 8–9 y vender en corto (o evitar) las de F-score 0–1.",
+    "Rebalancear una vez al año tras el cierre de reportes financieros."
+  ],
+  "applicability_conditions": [
+    "Bases contables históricas point-in-time con fecha real de publicación (filing date).",
+    "Universo suficientemente amplio para no quedar concentrado en muy pocas empresas."
+  ],
+  "failure_modes": [
+    "Funciona históricamente sobre todo en acciones pequeñas e ilíquidas donde los spreads reales son altos.",
+    "En un momento dado, muy pocas empresas cumplen simultáneamente 8 o 9 criterios, generando portafolios muy concentrados.",
+    "Look-ahead bias severo si el backtest usa estados financieros reexpresados o fechas fiscales sin rezago."
+  ],
+  "costs_and_risks": "Aunque la rotación anual es baja, operar acciones baratas de baja capitalización implica spreads más anchos y alto riesgo idiosincrático de quiebra o dilución. Replicar la estrategia en Python usando fuentes gratuitas como Yahoo Finance suele introducir sesgo de supervivencia y de anticipación.",
+  "data_required": [
+    "Estados financieros anuales point-in-time con fecha de presentación",
+    "Precios diarios ajustados, capitalización de mercado y lista histórica de empresas"
+  ],
+  "practical_applicability": "Conceptual como estrategia sistemática en XTB Chile (requiere datos point-in-time y universo amplio). Sin embargo, su lista de 9 puntos es muy valiosa como herramienta educativa de lectura de estados financieros.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "No es operable sistemáticamente sin bases fundamentales point-in-time y un universo amplio (incluyendo small caps). Se estudia como marco de análisis fundamental."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "VTV (Vanguard Value ETF)"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Exige fundamentales anuales point-in-time con fecha de publicación y suele concentrarse en small caps ilíquidas o ventas en corto. Su mayor aporte en RoyoQuant es enseñar análisis contable básico y la noción de trampa de valor.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Es una de las mejores listas de verificación para principiantes en finanzas: traduce rentabilidad, flujo de caja, deuda y dilución accionaria en 9 preguntas binarias fáciles de entender.",
+  "learning_activities": [
+    "Toma una empresa real que conozcas y pídele a tu agente de IA que calcule su F-score actual explicando qué significa cada uno de los 9 puntos.",
+    "Explica por qué 'flujo de caja operativo > utilidad neta' se considera una señal positiva de salud financiera."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Piotroski, J. D. (2000). Value Investing: The Use of Historical Financial Statement Information to Separate Winners from Losers. Journal of Accounting Research, 38.",
+    "Hou, K., Xue, C. & Zhang, L. (2020). Replicating Anomalies. Review of Financial Studies, 33(5)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/piotroski-f-score.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado con evidencia de replicación en small caps y advertencias de datos point-in-time."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "value-book-to-market",
+    "quality-profitability",
+    "accrual-anomaly"
+  ]
+}

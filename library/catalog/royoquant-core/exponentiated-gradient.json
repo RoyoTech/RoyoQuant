@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "id": "exponentiated-gradient",
+  "name": "Gradiente exponenciado (EG)",
+  "name_original": "Exponentiated Gradient (EG)",
+  "category": "royoquant-core",
+  "level": "avanzado",
+  "summary": "Actualiza los pesos de la cartera de forma multiplicativa tras cada día: premia ligeramente a los activos que rindieron mejor que la cartera y ajusta con un parámetro de velocidad de aprendizaje.",
+  "problem": "Aproximar el comportamiento del portafolio universal de Thomas Cover con un costo de cálculo mucho menor que escala linealmente con el número de activos.",
+  "foundation": {
+    "economic": "Pertenece a la familia de algoritmos en línea de actualización multiplicativa: en vez de reevaluar todo el espacio de combinaciones posibles, sigue el gradiente de crecimiento logarítmico dando pequeños pasos que favorecen a los activos con mejor desempeño reciente.",
+    "mathematical": "Partiendo de w_0 = (1/N, ..., 1/N), cada día histórico se actualiza w_{j,t+1} = w_{j,t} * exp(eta * x_{j,t} / (w_t · x_t)), normalizando luego para que sumen 1, donde x_{j,t} = 1 + r_{j,t} y eta = 0.08 en el motor Rust.",
+    "scientific": "Helmbold, Schapire, Singer & Warmuth (1998) demostraron cotas teóricas de arrepentimiento (regret) competitivas frente a la mejor cartera de rebalanceo constante sin necesidad de muestrear el simplex. Al igual que otros portafolios universales, su desempeño real depende fuertemente de los costos de transacción y de la elección de la tasa de aprendizaje eta. En la ventana de 2 años publicada en el README de RoyoQuant, no superó al S&P 500 neto de costos."
+  },
+  "rules": [
+    "Comenzar con pesos iguales (1/N) para todos los activos del universo.",
+    "Recorrer estrictamente los retornos pasados aplicando la actualización multiplicativa con tasa de aprendizaje eta = 0.08.",
+    "Normalizar los pesos resultantes y proyectar sobre el simplex (solo largos, suma igual a 100%).",
+    "Rebalancear cada 5 días hábiles tras un calentamiento inicial de 5 días."
+  ],
+  "applicability_conditions": [
+    "Investigación académica y educativa sobre algoritmos en línea (online portfolio selection).",
+    "Comparación computacional frente a Thomas Cover Universal Portfolio en universos de mayor tamaño."
+  ],
+  "failure_modes": [
+    "Sensibilidad al parámetro de aprendizaje eta: si es muy pequeño casi no se mueve de 1/N; si es muy grande reacciona en exceso al ruido reciente.",
+    "Rebalanceo frecuente (5 días) que puede acumular costos reales no contemplados en la demostración teórica.",
+    "En tendencias prolongadas donde un activo domina, adapta los pesos lentamente."
+  ],
+  "costs_and_risks": "Al igual que Cover Universal, su frecuencia semanal genera mayor rotación que una estrategia pasiva o mensual. Aunque nunca usa apalancamiento ni ventas en corto, las comisiones y spreads reducen su rendimiento neto.",
+  "data_required": [
+    "Precios diarios ajustados de SPY, QQQ, TLT, GLD y VT."
+  ],
+  "practical_applicability": "Poco práctica para operación manual patrimonial por su cadencia semanal y actualización matemática continua; valiosa para aprender cómo los algoritmos de machine learning clásicos se aplican a portafolios.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "notes": "Aunque usa ETFs líquidos disponibles en XTB Chile sin apalancamiento, su naturaleza algorítmica y rebalanceo semanal la hacen inadecuada para gestión patrimonial manual."
+  },
+  "benchmarks": ["SPY (S&P 500 TR)", "CRP equiponderada", "Portafolio Universal de Cover"],
+  "classification": "experimental",
+  "classification_rationale": "Algoritmo online de gran valor teórico en RoyoQuant, pero con frecuencia semanal y sensibilidad al hiperparámetro eta que lo mantienen en categoría experimental.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña el concepto de actualización multiplicativa y tasa de aprendizaje (learning rate), puente directo entre finanzas cuantitativas y optimización en inteligencia artificial.",
+  "learning_activities": [
+    "Comparar en RoyoQuant Exponentiated Gradient frente a Cover Universal y explicar por qué su costo computacional es O(N).",
+    "Pedirle a un agente de IA que explique intuitivamente qué ocurriría si eta fuera muy grande (p. ej. 1.0) vs muy pequeño (p. ej. 0.001)."
+  ],
+  "implementation": {
+    "rust_strategy_id": "exponentiated_gradient",
+    "params": {},
+    "universe": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "python_reference": null
+  },
+  "references": [
+    "Helmbold, D. P., Schapire, R. E., Singer, Y., & Warmuth, M. K. (1998). On-Line Portfolio Selection Using Multiplicative Updates. Mathematical Finance, 8(4), 325-347."
+  ],
+  "provenance": {
+    "source": "royoquant",
+    "source_url": "https://github.com/RoyoTech/RoyoQuant/blob/main/crates/royoquant-core/src/strategies.rs",
+    "source_commit": null,
+    "license": "MIT",
+    "original_author": "RoyoTech",
+    "adapted_by": "RoyoQuant",
+    "changes": "Ficha inicial creada directamente a partir de la implementación Rust `ExponentiatedGradient` en `royoquant-core`."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["cover-universal-portfolio", "constant-rebalanced-portfolio"]
+}

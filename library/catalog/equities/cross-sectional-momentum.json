@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "id": "cross-sectional-momentum",
+  "name": "Momentum transversal (12-1)",
+  "name_original": "Cross-sectional momentum",
+  "category": "equities",
+  "level": "principiante",
+  "summary": "Compara activos entre sí y selecciona los que mejor rindieron en los últimos 12 meses (saltando el más reciente), asumiendo que la ventaja continúa brevemente.",
+  "problem": "Busca aprovechar la tendencia relativa entre activos de un mismo mercado cuando la información se refleja de forma gradual en los precios.",
+  "foundation": {
+    "economic": "Se atribuye a la subreacción inicial de los inversionistas ante noticias lentas y al posterior comportamiento de manada. El mes más reciente se omite habitualmente para evitar el ruido de la reversión de corto plazo (efecto rebote semanal o mensual).",
+    "mathematical": "Señal_i(t) = (P_adj,i(t−21) / P_adj,i(t−252)) − 1 (aproximación diaria de 12 meses menos el último mes). La versión clásica académica compra el quintil/decil superior y vende en corto el inferior, rebalanceando mensualmente.",
+    "scientific": "Es una de las anomalías más replicadas de la literatura financiera desde Jegadeesh y Titman (1993), con evidencia en múltiples países y clases de activos (Asness, Moskowitz y Pedersen, 2013). No obstante, las versiones puras de acciones individuales enfrentan alta rotación, costos de transacción y episodios severos de caída súbita (momentum crashes) como en 2009 (Daniel y Moskowitz, 2016)."
+  },
+  "rules": [
+    "Definir un universo líquido de acciones (o, como adaptación práctica, ETFs de sectores o países).",
+    "Calcular el retorno acumulado desde hace 12 meses hasta hace 1 mes (regla clásica '12-1').",
+    "En la versión académica long-short: comprar el 20% superior y vender en corto el 20% inferior en pesos iguales, rebalanceando cada mes.",
+    "En la versión solo largo: mantener únicamente el tramo superior con rebalanceo mensual."
+  ],
+  "applicability_conditions": [
+    "Universo líquido con suficiente dispersión de retornos.",
+    "Evitar acciones ilíquidas o muy pequeñas donde los spreads destruyen la ventaja teórica.",
+    "Disciplina para soportar periodos de bajo desempeño relativo y reversiones abruptas."
+  ],
+  "failure_modes": [
+    "Momentum crashes: tras grandes caídas, cuando el mercado rebota violentamente, la pata corta (perdedores recientes) puede dispararse y generar pérdidas extremas.",
+    "Alta rotación mensual que reduce significativamente el resultado neto tras costos e impuestos.",
+    "Sesgo de supervivencia si el universo histórico excluye empresas quebradas o adquiridas."
+  ],
+  "costs_and_risks": "La versión académica long-short en acciones individuales combina rotación elevada, costos de préstamo de acciones, spreads más amplios en compañías pequeñas y riesgo de cola negativo en rebotes de mercado. Operar de forma frecuente en USD/CLP añade costos cambiarios e impositivos relevantes.",
+  "data_required": [
+    "Precios diarios o mensuales ajustados por splits y dividendos",
+    "Lista histórica point-in-time de integrantes del índice para evitar sesgo de supervivencia"
+  ],
+  "practical_applicability": "La versión canónica de acciones individuales long-short no es viable manualmente en XTB Chile. Para un enfoque patrimonial existen dos caminos más realistas: estudiar la variante con ETFs sectoriales (industry-momentum) o evaluar ETFs de factor momentum de bajo costo.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "La estrategia canónica long-short requiere ventas en corto y rebalanceo mensual de decenas de acciones individuales. Para operar solo largo en contado, ver industry-momentum o ETFs factoriales."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "MTUM (iShares MSCI USA Momentum Factor ETF)"
+  ],
+  "classification": "experimental",
+  "classification_rationale": "Aunque es uno de los fenómenos mejor documentados en finanzas académicas, su forma canónica de acciones individuales long-short exige ventas en corto, universo sin sesgo de supervivencia y gestión de momentum crashes, por lo que no es apta para patrimonio manual.",
+  "scientific_status": "replicada_amplia",
+  "educational_value": "Es la piedra angular para entender la diferencia entre momentum transversal (comparar activos entre sí) y momentum temporal (comparar un activo consigo mismo), además de explicar por qué se salta el último mes y qué son los momentum crashes.",
+  "learning_activities": [
+    "Pídele a tu agente de IA que compare momentum transversal (relative) con momentum de series temporales (absolute) usando un ejemplo de tres activos.",
+    "Explica con tus palabras por qué en marzo de 2009 una estrategia long-short de momentum sufrió una caída violenta."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": "code/strategies/momentum_cross_sectional.py"
+  },
+  "references": [
+    "Jegadeesh, N. & Titman, S. (1993). Returns to Buying Winners and Selling Losers: Implications for Stock Market Efficiency. Journal of Finance, 48(1).",
+    "Asness, C. S., Moskowitz, T. J. & Pedersen, L. H. (2013). Value and Momentum Everywhere. Journal of Finance, 68(3).",
+    "Daniel, K. & Moskowitz, T. J. (2016). Momentum Crashes. Journal of Financial Economics, 122(2)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/cross-sectional-momentum.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado con evidencia internacional y reclasificado distinguiendo la versión académica long-short de su uso con ETFs."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "industry-momentum",
+    "52-week-high",
+    "residual-momentum",
+    "short-term-reversal"
+  ]
+}

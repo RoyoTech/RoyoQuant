@@ -15,6 +15,10 @@ pub struct BacktestConfig {
     pub fee_model_id: String,
     pub is_fx_conversion: bool,
     pub oos_fraction: f64,
+    /// Trading days between information cutoff and execution close.
+    /// `0` = signal at close `t` executes at close `t` (legacy/theoretical).
+    /// `1` = signal at close `t` executes at close `t+1` (realistic manual execution).
+    pub execution_lag: usize,
 }
 
 impl Default for BacktestConfig {
@@ -25,6 +29,7 @@ impl Default for BacktestConfig {
             fee_model_id: "xtb_chile".to_string(),
             is_fx_conversion: true,
             oos_fraction: 0.30,
+            execution_lag: 0,
         }
     }
 }
@@ -131,22 +136,47 @@ pub fn run_backtest(
             monthly_turnover = 0.0;
         }
 
-        // 1. Causal rebalance using strictly past returns `[0..idx]`
+        // 1. Causal rebalance using strictly past returns `[0..info_end]`.
+        // When `execution_lag == 1`, info ends at close `idx - 1` and trades execute at close `idx`.
+        let lag = config.execution_lag;
+        let info_end = idx.saturating_sub(lag);
         let rebal = strategy.rebalance_every();
-        if rebal > 0 && idx >= strategy.warmup() && (idx - strategy.warmup()) % rebal == 0 {
+        if rebal > 0 && idx >= lag + strategy.warmup() && (idx - (lag + strategy.warmup())) % rebal == 0 {
+            let as_of = dataset.dates.get(info_end).copied();
             let ctx = StrategyContext {
-                history_returns: &all_rets[..idx],
+                history_returns: &all_rets[..info_end],
                 num_assets: n,
                 initial_weights: &init_w,
                 current_weights: &weights,
+                symbols: &dataset.symbols,
+                as_of,
+                execution_lag: lag,
             };
-            let target = project_simplex(&strategy.target_weights(&ctx));
-            let one_way_turnover: f64 = weights
+            let raw_target = strategy.target_weights(&ctx);
+            let target = if strategy.allows_cash() {
+                let mut clean: Vec<f64> = raw_target
+                    .into_iter()
+                    .map(|x| if x.is_finite() { x.max(0.0) } else { 0.0 })
+                    .collect();
+                let s: f64 = clean.iter().sum();
+                if s > 1.0 && s > 1e-12 {
+                    for x in &mut clean {
+                        *x /= s;
+                    }
+                }
+                clean
+            } else {
+                project_simplex(&raw_target)
+            };
+            let prev_sum: f64 = weights.iter().sum();
+            let next_sum: f64 = target.iter().sum();
+            let mut abs_diff: f64 = weights
                 .iter()
                 .zip(target.iter())
                 .map(|(wc, wt)| (wt - wc).abs())
-                .sum::<f64>()
-                * 0.5;
+                .sum();
+            abs_diff += (next_sum - prev_sum).abs();
+            let one_way_turnover = abs_diff * 0.5;
             if one_way_turnover > 0.005 {
                 let trade_notional = one_way_turnover * 2.0 * equity;
                 let fee = fee_model.estimate_trade_cost_usd(
@@ -162,7 +192,7 @@ pub fn run_backtest(
             }
         }
 
-        // 2. Apply day's realized return
+        // 2. Apply day's realized return (uninvested cash earns 0%)
         let gross_r: f64 = weights
             .iter()
             .zip(day_ret.iter())
@@ -171,12 +201,14 @@ pub fn run_backtest(
         let prev_equity = equity.max(1e-9);
         equity = (equity * (1.0 + gross_r)).max(0.0);
 
-        // Drift weights with asset performance
+        // Drift weights with asset performance (cash drifts at 0% return automatically)
         let denom = (1.0 + gross_r).max(1e-6);
         for j in 0..n {
             weights[j] = (weights[j] * (1.0 + day_ret[j]) / denom).max(0.0);
         }
-        weights = project_simplex(&weights);
+        if !strategy.allows_cash() {
+            weights = project_simplex(&weights);
+        }
 
         let realized_r = equity / prev_equity - 1.0;
         strat_rets.push(realized_r);
@@ -568,6 +600,7 @@ mod tests {
             fee_model_id: "xtb_chile".to_string(),
             is_fx_conversion: true,
             oos_fraction: 0.30,
+            execution_lag: 0,
         };
         let fee = XtbChileFeeModel::default();
         for s in all_strategies() {
@@ -606,5 +639,47 @@ mod tests {
         assert_eq!(report.total_candidates_tested, 7);
         assert_eq!(report.cumulative_trials_used, 16);
         assert_eq!(report.promoted_count + report.refuted_count, 7);
+    }
+
+    #[test]
+    fn new_aca_strategies_are_causal_and_support_execution_lag_1() {
+        let ds_a = sample_dataset(vec!["SPY", "EFA", "IEF", "VNQ", "DBC"], "SPY", true);
+        let mut ds_b = ds_a.clone();
+        for t in 180..ds_b.prices.len() {
+            for j in 0..ds_b.prices[t].len() {
+                ds_b.prices[t][j] *= if j % 2 == 0 { 2.8 } else { 0.35 };
+            }
+        }
+        let cfg = BacktestConfig {
+            initial_capital_usd: 10_000.0,
+            initial_weights: vec![0.2; 5],
+            fee_model_id: "xtb_chile".to_string(),
+            is_fx_conversion: true,
+            oos_fraction: 0.30,
+            execution_lag: 1,
+        };
+        let fee = XtbChileFeeModel::default();
+        let specs = [
+            ("fixed_mix", serde_json::json!({"weights": {"SPY": 0.6, "IEF": 0.4}})),
+            ("sma_trend_filter", serde_json::json!({"sma_days": 60})),
+            ("dual_momentum", serde_json::json!({"lookback_days": 63, "risk_assets": ["SPY", "EFA"], "safe_asset": "IEF"})),
+            ("volatility_target", serde_json::json!({"asset": "SPY", "target_vol": 0.12, "vol_lookback_days": 21})),
+            ("tsmom_vol_scaled", serde_json::json!({"lookback_days": 63, "vol_lookback_days": 21, "target_vol_per_asset": 0.10, "max_gross": 1.0})),
+            ("seasonal_halloween", serde_json::json!({"risk_asset": "SPY", "safe_asset": "IEF"})),
+            ("turn_of_month", serde_json::json!({"asset": "SPY", "days_before": 1, "days_after": 3})),
+        ];
+        for (id, params) in specs {
+            let strat = crate::strategies::build_strategy(id, &params).unwrap();
+            let ra = run_backtest(&ds_a, strat.as_ref(), &fee, &cfg, 1, 0.0, 0.0);
+            let rb = run_backtest(&ds_b, strat.as_ref(), &fee, &cfg, 1, 0.0, 0.0);
+            for t in 0..180 {
+                assert!(
+                    (ra.equity_curve[t].equity_usd - rb.equity_curve[t].equity_usd).abs() < 1e-9,
+                    "Lookahead leak in {id} at t={t}"
+                );
+                let w_sum: f64 = ra.equity_curve[t].weights.iter().sum();
+                assert!(w_sum <= 1.0 + 1e-6 && w_sum >= -1e-6, "Weight bound violation in {id}: {w_sum}");
+            }
+        }
     }
 }

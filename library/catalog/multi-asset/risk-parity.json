@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "risk-parity",
+  "name": "Paridad de riesgo (volatilidad inversa)",
+  "name_original": "Risk parity",
+  "category": "multi-asset",
+  "level": "principiante",
+  "summary": "Reparte el dinero según el riesgo y no en partes iguales de dólares: asigna más capital a activos tranquilos (bonos) y menos a activos volátiles (acciones o materias primas) para equilibrar cuánto mueve cada uno la cartera.",
+  "problem": "En una cartera clásica 60/40 casi todo el riesgo proviene de las acciones; la paridad de riesgo busca diversificar realmente el riesgo entre clases de activos.",
+  "foundation": {
+    "economic": "Los inversionistas que no pueden o no quieren usar apalancamiento suelen sobrepagar por activos de alta volatilidad para buscar mayor retorno, dejando a los activos más estables con una mejor relación histórica entre retorno y riesgo. Equilibrar la contribución de riesgo aprovecha mejor la diversificación.",
+    "mathematical": "Versión ingenua (volatilidad inversa, implementada en RoyoQuant y en el script Python de referencia): w_{i,t} = (1 / sigma_{i,t}) / sum_j (1 / sigma_{j,t}). La versión institucional completa resuelve w_i * (Sigma w)_i = w_j * (Sigma w)_j usando toda la matriz de covarianzas Sigma y suele añadir apalancamiento para alcanzar una volatilidad objetivo.",
+    "scientific": "Asness, Frazzini & Pedersen (2012) documentaron que una cartera de paridad de riesgo apalancada tuvo históricamente mejor desempeño ajustado por riesgo que las acciones puras en el siglo XX. Sin embargo, el éxito histórico coincidió con una caída secular de tasas de interés (1981-2020); en escenarios de inflación y alzas de tasas como 2022, cuando acciones y bonos caen simultáneamente, la paridad de riesgo sufre caídas severas."
+  },
+  "rules": [
+    "Elegir activos de distintas clases (en el mapeo de esta ficha: SPY, IEF, GLD y DBC).",
+    "Estimar la volatilidad reciente de cada activo usando retornos diarios (en el motor Rust se usa ventana de 63 días; en el script Python de referencia se usa ventana de 126 días).",
+    "Calcular el inverso de la volatilidad (1 / sigma_i) para cada activo y normalizar para que los pesos sumen 100%.",
+    "Rebalancear mensualmente (sin apalancamiento en la versión patrimonial de RoyoQuant)."
+  ],
+  "applicability_conditions": [
+    "Gestión patrimonial conservadora o moderada que prioriza diversificación real y menores caídas frente a maximizar el retorno bruto.",
+    "Universos con activos de volatilidad muy distinta (bonos del Tesoro vs acciones vs oro/materias primas).",
+    "Operación manual mensual de baja complejidad."
+  ],
+  "failure_modes": [
+    "Riesgo de correlación positiva en crisis inflacionarias: si acciones y bonos caen juntos (como en 2022), los bonos dejan de amortiguar y la gran ponderación en renta fija amplifica la pérdida.",
+    "Dependencia secular de tasas a la baja: gran parte de su atractivo histórico provino de décadas de caída en tasas de interés.",
+    "Sin apalancamiento, el retorno esperado suele quedar por debajo de una cartera 100% acciones durante mercados alcistas fuertes.",
+    "La versión de volatilidad inversa ignora las correlaciones entre activos (a diferencia de la paridad de riesgo exacta con matriz de covarianzas)."
+  ],
+  "costs_and_risks": "Al rebalancear mensualmente cuatro ETFs con pesos suaves que cambian lentamente, la rotación y los costos de transacción son bajos. En XTB Chile los costos principales son spreads y el eventual recargo FX USD/CLP. Si se replicara la versión institucional con apalancamiento, los costos de financiamiento y el riesgo de margin call transformarían por completo el perfil de riesgo.",
+  "data_required": [
+    "Precios diarios ajustados de SPY, IEF, GLD y DBC."
+  ],
+  "practical_applicability": "Muy práctica para personas comunes en Chile: solo requiere calcular cuatro volatilidades y ajustar pesos una vez al mes. Además, el motor de RoyoQuant ya incluye esta implementación lista para comparar contra SPY y 60/40.",
+  "xtb_chile": {
+    "implementable": true,
+    "instruments": ["SPY", "IEF", "GLD", "DBC"],
+    "notes": "Operable manualmente al contado (ETFs sin apalancamiento) en XTB Chile. No utilizar apalancamiento para igualar la volatilidad de las acciones en una cuenta patrimonial básica."
+  },
+  "benchmarks": ["SPY (S&P 500 TR)", "60/40 SPY/IEF", "Cartera equiponderada del mismo universo"],
+  "classification": "patrimonial_xtb",
+  "classification_rationale": "Regla transparente, de baja rotación, sin apalancamiento y operable manualmente en XTB Chile. Comparte exactamente la misma implementación Rust (`risk_parity`) que la ficha `risk-parity-inverse-vol` de `royoquant-core`; se conserva esta ficha separada para mantener trazabilidad con la fuente `awesome-claude-trading` evitando duplicar lógica en el motor.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña que repartir el dinero 50/50 no reparte el riesgo 50/50, explica la diferencia entre volatilidad inversa y covarianza completa, e ilustra cómo las correlaciones cambian en regímenes de inflación.",
+  "learning_activities": [
+    "Comparar el riesgo real que aporta cada ETF en un portafolio 60/40 frente a uno de volatilidad inversa.",
+    "Analizar qué diferencia introduce la ventana de 63 días (motor Rust) frente a 126 días (script Python de referencia).",
+    "Preguntarle a un agente de IA por qué 2022 fue un año tan difícil para las carteras de paridad de riesgo."
+  ],
+  "implementation": {
+    "rust_strategy_id": "risk_parity",
+    "params": {},
+    "universe": ["SPY", "IEF", "GLD", "DBC"],
+    "python_reference": "code/strategies/risk_parity.py"
+  },
+  "references": [
+    "Asness, C. S., Frazzini, A., & Pedersen, L. H. (2012). Leverage Aversion and Risk Parity. Financial Analysts Journal, 68(1), 47-59.",
+    "Maillard, S., Roncalli, T., & Teïletche, J. (2010). The Properties of Equally Weighted Risk Contribution Portfolios. Journal of Portfolio Management, 36(4), 60-70."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/multi-asset/risk-parity.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, vinculada la equivalencia con `risk-parity-inverse-vol` de `royoquant-core`, documentada la diferencia de ventana (63d vs 126d) y el riesgo de correlación positiva en inflación."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["risk-parity-inverse-vol", "markowitz-min-variance", "fixed-mix-60-40", "volatility-targeting"]
+}

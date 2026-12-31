@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "pairs-trading",
+  "name": "Trading de pares (Pairs Trading)",
+  "name_original": "Pairs trading",
+  "category": "equities",
+  "level": "intermedio",
+  "summary": "Identifica dos activos económicamente similares que se mueven juntos y apuesta a que la brecha entre ambos volverá a la normalidad cuando se separa demasiado.",
+  "problem": "Busca obtener retornos poco correlacionados con la dirección del mercado general aprovechando desalineaciones temporales de precio entre dos 'gemelos'.",
+  "foundation": {
+    "economic": "Flujos temporales de compra o venta (rebalanceos, liquidaciones) pueden desviar momentáneamente el precio de un activo respecto a un sustituto cercano. Quien compra el rezagado y vende en corto el caro provee liquidez y espera cobrar la convergencia.",
+    "mathematical": "Se estima la razón de cobertura β regresando log(P_A) sobre log(P_B) en una ventana móvil. El spread es s_t = log(P_A,t) − β·log(P_B,t), estandarizado como z_t = (s_t − μ_s) / σ_s. Se entra cuando |z_t| > 2 y se cierra cuando |z_t| < 0.5.",
+    "scientific": "Gatev, Goetzmann y Rouwenhorst (2006) documentaron ganancias consistentes en acciones de EE. UU. desde los años sesenta hasta inicios de los 2000. Sin embargo, Do y Faff (2010, 2012) y McLean y Pontiff (2016) muestran una clara declinación posterior a su publicación y tras incorporar costos realistas, atribuida a la competencia institucional y mayor eficiencia del mercado."
+  },
+  "rules": [
+    "Elegir pares con lógica económica sólida primero (mismo negocio, dos clases de acciones o ETFs casi equivalentes) y estadística después.",
+    "Estimar la razón de cobertura β mediante regresión móvil de log(A) sobre log(B) usando solo datos pasados.",
+    "Calcular el spread y su z-score móvil.",
+    "Abrir posición opuesta (comprar el barato y vender en corto el caro) si |z| > 2; cerrar si |z| < 0.5 y aplicar una regla de salida (stop) si la relación se rompe."
+  ],
+  "applicability_conditions": [
+    "Vínculo económico duradero entre los dos instrumentos.",
+    "Disponibilidad real de préstamo de acciones y costos competitivos para la pata corta.",
+    "Evaluación con pruebas de cointegración fuera de muestra y control estricto de búsqueda múltiple de pares."
+  ],
+  "failure_modes": [
+    "Ruptura estructural permanente: fusiones, cambios de modelo de negocio o problemas legales pueden hacer que los precios nunca vuelvan a converger.",
+    "Minería de datos (data mining): probar miles de combinaciones de pares garantiza encontrar parejas que coincidieron por pura casualidad en el pasado.",
+    "Decaimiento fuerte de la ventaja desde la década de 1990 y mayor competencia de fondos de arbitraje estadístico."
+  ],
+  "costs_and_risks": "Al operar dos patas simultáneas (una larga y una corta), cada ciclo duplica comisiones y spreads, además de sumar costos de préstamo y riesgo de margen si el spread sigue ampliándose. Nota sobre la fuente original: aunque awesome-claude-trading la etiqueta como 'principiante', requiere ventas en corto, regresión móvil y gestión de riesgo ante rupturas estructurales, por lo que en RoyoQuant se clasifica como nivel intermedio.",
+  "data_required": [
+    "Precios diarios ajustados de ambos activos",
+    "Disponibilidad y costo histórico de préstamo de acciones para la pata corta"
+  ],
+  "practical_applicability": "No operable en su forma clásica long-short en XTB Chile de contado sin apalancamiento. Sirve excelentemente en simulación para aprender correlación, cointegración, z-scores y el peligro del data mining al elegir pares.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Requiere ventas en corto simultáneas en una de las dos patas del par, además de monitoreo activo y reglas de stop ante rupturas de relación."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "SHV / BIL (letras del Tesoro EE. UU. como referencia neutral al mercado)"
+  ],
+  "classification": "experimental",
+  "classification_rationale": "Estudiable en simulación con datos gratuitos, pero exige ventas en corto, monitoreo frecuente, doble costo operativo y muestra debilitamiento post-publicación en la literatura. No es apta para patrimonio manual en contado.",
+  "scientific_status": "debilitada_post_publicacion",
+  "educational_value": "Enseña el concepto de valor relativo, regresión móvil, z-score, diferencia entre correlación y cointegración, y por qué probar miles de pares es un ejemplo clásico de sobreajuste (data mining).",
+  "learning_activities": [
+    "Pídele a tu agente de IA que explique la diferencia entre 'dos series correlacionadas' y 'dos series cointegradas' con una analogía cotidiana.",
+    "Enumera tres eventos corporativos reales que podrían romper permanentemente la relación entre dos empresas rivales del mismo sector."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": "code/strategies/pairs_trading.py"
+  },
+  "references": [
+    "Gatev, E., Goetzmann, W. N. & Rouwenhorst, K. G. (2006). Pairs Trading: Performance of a Relative-Value Arbitrage Rule. Review of Financial Studies, 19(3).",
+    "Do, B. & Faff, R. (2010). Does Simple Pairs Trading Still Work? Financial Analysts Journal, 66(4).",
+    "Do, B. & Faff, R. (2012). Are Pairs Trading Profits Robust to Trading Costs? Journal of Financial Research, 35(2)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/pairs-trading.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ajustado el nivel de dificultad de principiante a intermedio y ampliado con evidencia de decaimiento (Do y Faff, 2010/2012)."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "pca-statistical-arbitrage",
+    "short-term-reversal"
+  ]
+}

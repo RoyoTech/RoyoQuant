@@ -3,11 +3,12 @@ use chrono::Utc;
 use royoquant_core::{
     costs::fee_model_by_id, run_counterfactual_suite, run_research_cycle, AssetSeries, AuditLedger,
     BacktestConfig, CounterfactualSuite, LedgerEventType, ManualFill, MarketDataset,
-    PortfolioConfig, Recommendation, RecommendationStatus, ResearchExperimentRecord, RiskFirewall,
-    TradeLeg,
+    PortfolioConfig, Recommendation, RecommendationStatus, ReplaySession, ResearchExperimentRecord,
+    RiskFirewall, TradeLeg,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use tokio::sync::RwLock;
 use tracing::{info, warn};
@@ -29,8 +30,10 @@ pub struct PersistedState {
 
 pub struct AppState {
     pub data_dir: PathBuf,
+    pub repo_root: PathBuf,
     pub allow_live_data: bool,
     pub inner: RwLock<PersistedState>,
+    pub replay_sessions: RwLock<HashMap<Uuid, ReplaySession>>,
 }
 
 impl AppState {
@@ -72,6 +75,9 @@ impl AppState {
     }
 
     pub async fn load_or_init(data_dir: PathBuf, allow_live_data: bool) -> Self {
+        let repo_root = std::env::var("ROYOQUANT_REPO_ROOT")
+            .map(PathBuf::from)
+            .unwrap_or_else(|_| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
         let state_path = data_dir.join("royoquant_state.json");
         if Path::new(&state_path).exists() {
             if let Ok(raw) = tokio::fs::read_to_string(&state_path).await {
@@ -79,8 +85,10 @@ impl AppState {
                     info!("Loaded persisted RoyoQuant state from {}", state_path.display());
                     return Self {
                         data_dir,
+                        repo_root,
                         allow_live_data,
                         inner: RwLock::new(parsed),
+                        replay_sessions: RwLock::new(HashMap::new()),
                     };
                 } else {
                     warn!("Persisted state corrupted or outdated schema; reinitializing.");
@@ -109,6 +117,7 @@ impl AppState {
             fee_model_id: portfolio.fee_model.clone(),
             is_fx_conversion: true,
             oos_fraction: 0.30,
+            execution_lag: 1,
         };
         let suite = run_counterfactual_suite(&dataset, &bt_cfg);
         let experiments = run_research_cycle(&suite);
@@ -176,8 +185,10 @@ impl AppState {
 
         let app_state = Self {
             data_dir,
+            repo_root,
             allow_live_data,
             inner: RwLock::new(persisted),
+            replay_sessions: RwLock::new(HashMap::new()),
         };
         let guard = app_state.inner.read().await;
         if let Err(e) = app_state.save(&guard).await {

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "id": "low-volatility",
+  "name": "Anomalía de baja volatilidad",
+  "name_original": "Low-volatility anomaly",
+  "category": "equities",
+  "level": "principiante",
+  "summary": "Sostiene que las acciones más tranquilas históricamente han ofrecido retornos comparables a las más volátiles pero con menor riesgo y caídas más suaves.",
+  "problem": "Cuestiona el supuesto básico de que asumir más volatilidad en acciones siempre se recompensa con mayor retorno proporcional.",
+  "foundation": {
+    "economic": "Las restricciones de apalancamiento de muchos fondos, los incentivos de gestores comparados contra un índice y la preferencia humana por activos tipo lotería empujan al alza el precio de las acciones muy volátiles, reduciendo su retorno esperado futuro.",
+    "mathematical": "Para cada activo i se estima su volatilidad realizada σ_i(t) con los últimos 252 retornos diarios (o EWMA). En versión solo largo se selecciona el 30% con menor σ_i, ponderado equitativamente o por volatilidad inversa w_i ∝ 1/σ_i, rebalanceando mensualmente.",
+    "scientific": "Ampliamente replicada en múltiples décadas y países (Baker, Bradley y Wurgler, 2011; Blitz y van Vliet, 2007). Nota de rigor bibliográfico: la fuente original cita también a Ang, Hodrick, Xing y Zhang (2006), cuyo trabajo analizó específicamente la volatilidad *idiosincrática* (no la volatilidad total). Aunque el efecto ajustado por riesgo es robusto, la cartera suele quedar concentrada en sectores defensivos sensibles a tasas de interés."
+  },
+  "rules": [
+    "Cada mes, calcular la volatilidad de los últimos 12 meses de cada activo del universo usando retornos diarios.",
+    "Seleccionar el 30% menos volátil.",
+    "Ponderar en partes iguales o de forma inversamente proporcional a su volatilidad.",
+    "Evaluar el resultado tanto en retorno total como en volatilidad y caídas máximas (drawdowns) frente al mercado."
+  ],
+  "applicability_conditions": [
+    "Inversionistas patrimoniales que priorizan caídas más moderadas y menor estrés psicológico.",
+    "Horizonte de largo plazo que tolere quedarse rezagado durante mercados alcistas eufóricos."
+  ],
+  "failure_modes": [
+    "Deriva sectorial: el portafolio tiende a concentrarse en servicios públicos (utilities), consumo básico y salud, actuando como una apuesta implícita a bajas tasas de interés.",
+    "Se queda atrás con claridad durante rallies alcistas liderados por tecnología o acciones de alto crecimiento.",
+    "Alza rápida de tasas de interés (como en 2022) que castiga simultáneamente bonos y sectores defensivos de alto dividendo."
+  ],
+  "costs_and_risks": "Si se implementa con un ETF de baja volatilidad (p. ej. USMV o SPLV), los costos son bajos y la gestión es trivial. Si se replica manualmente eligiendo decenas de acciones individuales, la rotación mensual y los spreads reducen la eficiencia. El principal riesgo patrimonial es el costo de oportunidad frente a SPY en ciclos de crecimiento prolongado.",
+  "data_required": [
+    "Precios diarios ajustados de un universo amplio de acciones o de ETFs factoriales de baja volatilidad"
+  ],
+  "practical_applicability": "Implementable de forma muy sencilla en XTB Chile mediante ETFs de baja volatilidad solo largo (como USMV o SPLV) en lugar de mantener decenas de acciones individuales. Pendiente de evaluar en RoyoQuant frente a SPY y una cartera 60/40.",
+  "xtb_chile": {
+    "implementable": true,
+    "instruments": [
+      "USMV",
+      "SPLV"
+    ],
+    "notes": "En vez de rebalancear mensualmente docenas de acciones individuales, una persona en Chile puede estudiar o adquirir ETFs de baja volatilidad al contado sin apalancamiento."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "60/40 SPY/IEF"
+  ],
+  "classification": "hipotesis_pendiente",
+  "classification_rationale": "Respaldada por amplia literatura internacional y accesible en XTB Chile vía ETFs solo largo sin apalancamiento. Se clasifica como hipótesis pendiente porque su utilidad patrimonial en USD/CLP frente a SPY o una cartera 60/40 debe evaluarse en RoyoQuant.",
+  "scientific_status": "replicada_amplia",
+  "educational_value": "Enseña el concepto de retorno ajustado por riesgo, por qué la teoría básica (CAPM) no siempre coincide con la evidencia empírica y qué significa tener una apuesta oculta a sectores y tasas de interés.",
+  "learning_activities": [
+    "Pídele a tu agente de IA que explique la diferencia entre volatilidad total y volatilidad idiosincrática (Ang et al., 2006).",
+    "Revisa la composición sectorial actual de un ETF de baja volatilidad y compárala con la del S&P 500."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": "code/strategies/low_volatility.py"
+  },
+  "references": [
+    "Baker, M., Bradley, B. & Wurgler, J. (2011). Benchmarks as Limits to Arbitrage: Understanding the Low-Volatility Anomaly. Financial Analysts Journal, 67(1).",
+    "Blitz, D. & van Vliet, P. (2007). The Volatility Effect: Lower Risk without Lower Return. Journal of Portfolio Management, 34(1).",
+    "Ang, A., Hodrick, R., Xing, Y. & Zhang, X. (2006). The Cross-Section of Volatility and Expected Returns. Journal of Finance, 61(1)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/low-volatility.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, precisada la diferencia entre volatilidad total e idiosincrática y adaptado a ETFs disponibles para estudio en Chile."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "betting-against-beta",
+    "quality-profitability",
+    "value-book-to-market"
+  ]
+}

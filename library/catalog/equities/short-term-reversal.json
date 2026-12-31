@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "id": "short-term-reversal",
+  "name": "Reversión de corto plazo (contraejemplo de costos)",
+  "name_original": "Short-term reversal",
+  "category": "equities",
+  "level": "intermedio",
+  "summary": "Compra los activos que más cayeron en la última semana (y vende los que más subieron) apostando a un rebote rápido, pero los costos suelen destruir la ventaja.",
+  "problem": "Intenta capturar el rebote temporal que ocurre tras presiones fuertes de compra o venta no informadas en horizontes muy cortos.",
+  "foundation": {
+    "economic": "Cuando un gran participante compra o vende de golpe por necesidad de liquidez, empuja el precio temporalmente lejos de su equilibrio. Quien absorbe ese flujo cobra implícitamente un premio por proveer liquidez si el precio revierte.",
+    "mathematical": "Cada semana se ordenan los activos por su retorno reciente r_i(t−5 → t). En la versión académica se compra el 20% perdedor y se vende en corto el 20% ganador en pesos iguales durante la semana siguiente. En RoyoQuant se mapea a la regla `mean_reversion` sobre ETFs líquidos (SPY, QQQ, TLT, GLD) para ilustrar por qué el efecto fracasa en ese contexto tras costos.",
+    "scientific": "Lehmann (1990) documentó reversiones semanales y Jegadeesh (1990) reversiones mensuales en acciones de EE. UU. Sin embargo, estudios posteriores (p. ej. Avramov, Chordia y Goyal, 2006; Khandani y Lo, 2011; McLean y Pontiff, 2016) muestran que gran parte del efecto bruto se concentra en acciones ilíquidas con altos spreads y se evapora casi por completo al descontar costos de transacción realistas."
+  },
+  "rules": [
+    "Calcular el retorno reciente de cada activo del universo (en la fuente original, últimos 5 días hábiles).",
+    "Ordenar de peor a mejor desempeño.",
+    "En la versión académica: comprar el 20% peor y vender en corto el 20% mejor durante una semana.",
+    "Si es posible, omitir empresas con reportes de ganancias o noticias estructurales (las caídas por malas noticias reales revierten mucho menos)."
+  ],
+  "applicability_conditions": [
+    "Uso pedagógico para comprobar directamente el impacto de la rotación y los spreads en un backtest.",
+    "Para ejecución real, solo viable para creadores de mercado o instituciones con comisiones cercanas a cero."
+  ],
+  "failure_modes": [
+    "La ventaja bruta es muy pequeña y la rotación semanal es altísima (~52 rebalanceos al año), por lo que costos realistas pueden hacerla desaparecer por completo.",
+    "Sufre severamente en ventas masivas de alta volatilidad, cuando los perdedores siguen cayendo en cascada ('atrapar cuchillos cayendo').",
+    "En ETFs muy líquidos (donde se evalúa en RoyoQuant), los movimientos semanales reflejan información macro y rara vez revierten lo suficiente para cubrir costos."
+  ],
+  "costs_and_risks": "Es el contraejemplo clásico de cómo los costos destruyen una señal aparente: una rotación semanal multiplica spreads, deslizamiento y fricción tributaria. En RoyoQuant este reverso de corto plazo sobre ETFs sirve precisamente para que el alumno compruebe con sus propios ojos la diferencia entre 'sin costos' y 'neto de costos XTB'.",
+  "data_required": [
+    "Precios diarios ajustados de acciones o ETFs líquidos",
+    "Supuestos realistas de spreads bid-ask y comisiones"
+  ],
+  "practical_applicability": "No apta para gestionar patrimonio en Chile. Su propósito en RoyoQuant es estrictamente educativo: demostrar cómo una estrategia que puede parecer atractiva sin fricciones colapsa al aplicar costos realistas.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [
+      "SPY",
+      "QQQ",
+      "TLT",
+      "GLD"
+    ],
+    "notes": "Aunque los ETFs indicados son operables al contado en XTB Chile, la alta frecuencia semanal y los costos acumulados hacen que esta estrategia no sea recomendable para patrimonio manual."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "60/40 SPY/IEF"
+  ],
+  "classification": "contraejemplo",
+  "classification_rationale": "En RoyoQuant el reverso de corto plazo en ETFs fue rechazado; se mantiene como contraejemplo pedagógico central para enseñar sensibilidad a costos de transacción, rotación excesiva y la diferencia entre ruido e información.",
+  "scientific_status": "debilitada_post_publicacion",
+  "educational_value": "Enseña por qué el costo por operación (spread + deslizamiento) decide la supervivencia de una estrategia de alta rotación y por qué nunca se debe creer en un backtest sin estrés de costos.",
+  "learning_activities": [
+    "Ejecuta la estrategia `mean_reversion` en RoyoQuant comparando el efecto de variar los costos desde 0 puntos base hasta escenarios realistas.",
+    "Explica la diferencia económica entre una caída provocada por una venta forzada temporal y una caída por malas noticias fundamentales."
+  ],
+  "implementation": {
+    "rust_strategy_id": "mean_reversion",
+    "params": {},
+    "universe": [
+      "SPY",
+      "QQQ",
+      "TLT",
+      "GLD"
+    ],
+    "python_reference": "code/strategies/short_term_reversal.py"
+  },
+  "references": [
+    "Lehmann, B. (1990). Fads, Martingales, and Market Efficiency. Quarterly Journal of Economics, 105(1).",
+    "Jegadeesh, N. (1990). Evidence of Predictable Behavior of Security Returns. Journal of Finance, 45(3).",
+    "Avramov, D., Chordia, T. & Goyal, A. (2006). Liquidity and Autocorrelations in Individual Stock Returns. Journal of Finance, 61(5)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/short-term-reversal.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, enlazado al motor Rust (`mean_reversion`) y reclasificado como contraejemplo de costos."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "cross-sectional-momentum",
+    "pairs-trading",
+    "overnight-vs-intraday"
+  ]
+}

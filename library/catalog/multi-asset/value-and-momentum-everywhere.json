@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "id": "value-and-momentum-everywhere",
+  "name": "Valor y momentum en todas partes",
+  "name_original": "Value + momentum everywhere",
+  "category": "multi-asset",
+  "level": "intermedio",
+  "summary": "Combina dos primas clásicas en varias clases de activos: comprar lo que está barato (valor) y lo que viene subiendo (momentum), porque suelen ir en direcciones opuestas y se equilibran entre sí.",
+  "problem": "Reducir los periodos malos de una estrategia de factor único aprovechando la correlación negativa histórica entre valor y momentum.",
+  "foundation": {
+    "economic": "El valor premia a quien compra activos castigados y baratos esperando reversión a su valor fundamental; el momentum premia a quien sigue tendencias establecidas. Como suelen fallar en momentos distintos, combinarlos 50/50 busca una trayectoria más estable.",
+    "mathematical": "En cada clase de activo se construye una señal de valor V_{i,t} (p. ej., relación libro/precio en acciones, reversión a 5 años en materias primas y divisas, rendimiento real en bonos) y una señal de momentum M_{i,t} (retorno acumulado 12-1 meses). Se forman carteras largo-corto para cada factor y se combinan en proporción 50/50 escaladas por riesgo.",
+    "scientific": "Asness, Moskowitz & Pedersen (2013) mostraron que valor y momentum presentan primas consistentes y correlación negativa a lo largo de acciones, países, bonos, divisas y materias primas. Sin embargo, replicaciones posteriores advierten sobre el deterioro prolongado del factor valor en la década de 2010 y sobre los numerosos grados de libertad al definir qué es 'barato' en cada clase de activo."
+  },
+  "rules": [
+    "Definir una métrica de valor específica y verificable para cada clase de activo (antes de mirar resultados).",
+    "Definir la métrica de momentum estándar (retorno de los últimos 12 meses excluyendo el mes más reciente).",
+    "Construir carteras largo-corto neutrales por clase de activo ordenando por cada señal.",
+    "Combinar 50% valor y 50% momentum dentro de cada clase de activo y escalar por volatilidad para equilibrar el aporte de riesgo.",
+    "Rebalancear mensualmente."
+  ],
+  "applicability_conditions": [
+    "Estudio conceptual y de investigación institucional sobre diversificación entre factores.",
+    "Requiere acceso a datos históricos sin sesgo de supervivencia, métricas fundamentales point-in-time y capacidad de venta en corto."
+  ],
+  "failure_modes": [
+    "Demasiados grados de libertad: elegir distintas definiciones de valor para cada activo abre la puerta a sobreajuste accidental.",
+    "Las posiciones cortas en acciones, bonos y materias primas son costosas o inviables para una persona en contado.",
+    "El factor valor puede pasar más de una década por debajo del mercado (la llamada 'trampa de valor')."
+  ],
+  "costs_and_risks": "La rotación combinada, los costos de préstamo para ventas en corto, los spreads en múltiples mercados internacionales y la necesidad de datos fundamentales pagados hacen que esta estrategia sea muy cara de replicar fielmente a escala minorista.",
+  "data_required": [
+    "Precios diarios ajustados de acciones, índices de países, bonos soberanos, divisas y futuros de materias primas.",
+    "Datos fundamentales point-in-time (libro/precio, inflación, tasas reales) para construir las señales de valor sin sesgo de mirada al futuro."
+  ],
+  "practical_applicability": "No es replicable tal cual por una persona común en Chile operando manualmente al contado. Sin embargo, su idea central —no depender de un solo estilo de inversión— sí es muy valiosa para entender carteras diversificadas.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Requiere ventas en corto, futuros/forwards multi-activo y datos fundamentales point-in-time no disponibles en operación manual al contado en XTB Chile. Podría inspirar un estudio simplificado solo largo con ETFs factoriales en el futuro, pero no la estrategia original."
+  },
+  "benchmarks": ["SPY (S&P 500 TR)", "60/40 SPY/IEF", "Factor valor solo", "Factor momentum solo"],
+  "classification": "conceptual",
+  "classification_rationale": "Exige datos fundamentales point-in-time entre múltiples mercados y carteras largo-corto con futuros y divisas fuera del alcance de una persona operando al contado en XTB Chile. Se conserva como referencia conceptual clave sobre correlación negativa entre factores.",
+  "scientific_status": "replicada_amplia",
+  "educational_value": "Enseña qué es un factor de riesgo, por qué combinar dos ideas imperfectas pero opuestas (valor y momentum) puede mejorar el conjunto y el peligro de tener demasiados parámetros ajustables.",
+  "learning_activities": [
+    "Pedirle a un agente de IA que explique con un ejemplo cotidiano la diferencia entre comprar barato (valor) y comprar lo que sube (momentum).",
+    "Listar cuántas decisiones de diseño (universo, métrica de valor, ventana de momentum, ponderación) esconde esta estrategia y por qué eso aumenta el riesgo de sobreajuste."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Asness, C. S., Moskowitz, T. J., & Pedersen, L. H. (2013). Value and Momentum Everywhere. Journal of Finance, 68(3), 929-985."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/multi-asset/value-and-momentum-everywhere.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, clasificado como conceptual por requisitos de datos point-in-time y ventas en corto, y ampliado con precauciones de sobreajuste y decaimiento del factor valor."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["time-series-momentum", "dual-momentum", "currency-value", "currency-momentum"]
+}

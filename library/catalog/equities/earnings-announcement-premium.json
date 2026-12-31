@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "id": "earnings-announcement-premium",
+  "name": "Prima por anuncio de resultados",
+  "name_original": "Earnings-announcement premium",
+  "category": "equities",
+  "level": "intermedio",
+  "summary": "Plantea que las acciones obtienen retornos promedio superiores durante los días cercanos a la publicación programada de sus resultados trimestrales.",
+  "problem": "Explora si la concentración de incertidumbre y atención del mercado alrededor de los reportes trimestrales genera una compensación sistemática por mantener el activo en esa ventana.",
+  "foundation": {
+    "economic": "Los anuncios de resultados concentran riesgo informativo que no se diversifica fácilmente si ocurre de forma agregada; además, atraen atención masiva de inversionistas minoristas e institucionales, lo que puede generar presión compradora previa al reporte.",
+    "mathematical": "Para cada empresa i con fecha esperada de anuncio t_0, se define una ventana [t_0 − k, t_0 + m] (típicamente algunos días antes y después). El portafolio asigna capital equitativamente entre todas las acciones que están dentro de su ventana en cada día t.",
+    "scientific": "Barber, De George, Lehavy y Trueman (2013) documentaron la prima en mercados internacionales, y estudios previos en EE. UU. (Frazzini y Lamont, 2007) la vincularon con la atención de los inversionistas. Sin embargo, el efecto neto tras costos depende fuertemente de la frecuencia de rotación y de utilizar fechas *esperadas* (no las reales conocidas ex post)."
+  },
+  "rules": [
+    "Construir un calendario histórico de fechas esperadas de publicación de resultados (disponibles antes del evento).",
+    "Comprar cada acción algunos días hábiles antes de su fecha esperada y vender pocos días después.",
+    "Distribuir el capital disponible entre las acciones que se encuentren simultáneamente en ventana.",
+    "Si se prueba en simulación, verificar el horario exacto del anuncio (antes de la apertura o tras el cierre)."
+  ],
+  "applicability_conditions": [
+    "Disponibilidad de un calendario point-in-time de fechas estimadas de reporte.",
+    "Costos de transacción muy bajos para soportar múltiples viajes de ida y vuelta por año."
+  ],
+  "failure_modes": [
+    "Look-ahead bias grave si se utilizan fechas reales de publicación (que pueden adelantarse o retrasarse) en vez de fechas esperadas.",
+    "Alta rotación acumulada: cuatro eventos por año multiplicados por decenas de acciones destruyen el margen con spreads y comisiones.",
+    "Riesgo de saltos de precio bruscos (gaps) en la apertura tras sorpresas negativas de resultados."
+  ],
+  "costs_and_risks": "Al operar múltiples entradas y salidas cada trimestre, los costos de spread, deslizamiento en aperturas volátiles e impuestos a ganancias de capital realizadas erosionan severamente la prima bruta. Un error sutil en el calendario de reportes invalida todo el estudio.",
+  "data_required": [
+    "Fechas esperadas (point-in-time) y horarios de publicación de resultados",
+    "Precios diarios ajustados (apertura y cierre)"
+  ],
+  "practical_applicability": "Conceptual para personas en Chile: no es razonable operar manualmente calendarios de reportes de decenas de acciones desde XTB Chile por costos operativos, tiempo requerido y riesgo de gaps.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Requiere un calendario histórico point-in-time de fechas esperadas de resultados y alta frecuencia de rotación manual en múltiples acciones."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Exige datos históricos de fechas *esperadas* de reporte (muy difíciles de obtener sin look-ahead en fuentes gratuitas) y genera alta rotación con exposición directa a saltos de apertura.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Es un caso clásico para entender la diferencia entre fecha real y fecha esperada (look-ahead bias de calendario) y cómo los eventos de alta incertidumbre afectan los precios.",
+  "learning_activities": [
+    "Explica con un ejemplo qué ocurre si una empresa retrasa su reporte de resultados y tu backtest usa la fecha final real para decidir cuándo comprar.",
+    "Compara la idea de esta ficha con post-earnings-drift (entrar antes del anuncio vs entrar después de la sorpresa)."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Barber, B. M., De George, E. T., Lehavy, R. & Trueman, B. (2013). The Earnings Announcement Premium Around the Globe. Journal of Financial Economics, 108(1).",
+    "Frazzini, A. & Lamont, O. A. (2007). The Earnings Announcement Premium and Trading Volume. NBER Working Paper."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/earnings-announcement-premium.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado con advertencias sobre fechas esperadas vs reales y rotación en XTB Chile."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "post-earnings-drift",
+    "overnight-vs-intraday"
+  ]
+}

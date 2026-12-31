@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "id": "buy-and-hold",
+  "name": "Comprar y mantener (Buy & Hold)",
+  "name_original": "Buy & Hold (Original Portfolio)",
+  "category": "royoquant-core",
+  "level": "principiante",
+  "summary": "Compra la asignación inicial de activos y la mantiene sin rebalancear ni reaccionar a las noticias del mercado.",
+  "problem": "Servir como línea base honesta contra la cual toda estrategia activa debe demostrar valor neto de costos, riesgo e impuestos.",
+  "foundation": {
+    "economic": "Los mercados de capitales remuneran la paciencia y la asunción de riesgo productivo a largo plazo. Evitar operaciones innecesarias minimiza comisiones, spreads, errores de timing y pagos anticipados de impuestos.",
+    "mathematical": "Los pesos objetivo en todo instante t coinciden con los pesos actuales derivados de la evolución natural de los precios desde t = 0: w_t = w_current (sin rebalanceo periódico; rebalance_every = 0).",
+    "scientific": "La evidencia acumulada durante décadas (p. ej., Sharpe, 1991; Fama & French, 2010) muestra que la mayoría de las estrategias activas no superan a una alternativa pasiva equivalente después de descontar costos. En la evaluación inicial publicada en el README de RoyoQuant (ventana real de 2 años), ninguna de las estrategias activas del motor superó al índice pasivo S&P 500 neto de costos XTB."
+  },
+  "rules": [
+    "Definir los pesos iniciales de la cartera de acuerdo con el perfil de riesgo del usuario.",
+    "Comprar los ETFs al inicio del periodo y mantenerlos sin realizar rebalanceos discrecionales.",
+    "Dejar que los pesos fluctúen libremente según la evolución de cada activo."
+  ],
+  "applicability_conditions": [
+    "Horizontes de inversión largos (5 a 20+ años) con aportes disciplinados.",
+    "Referencia obligatoria en todo laboratorio cuantitativo para medir si la complejidad agregada realmente vale la pena."
+  ],
+  "failure_modes": [
+    "Deriva de concentración: con los años, el activo que más sube puede dominar casi toda la cartera y elevar el riesgo sin que el inversionista lo note.",
+    "Caídas profundas sin filtro: quien no tiene tolerancia psicológica para ver caer su patrimonio puede terminar vendiendo en el peor momento."
+  ],
+  "costs_and_risks": "Presenta los costos de transacción y rotación más bajos posibles (cero rebalanceos después de la compra inicial). Su riesgo principal es absorber por completo las caídas de mercado y la deriva gradual de concentración, además de la exposición USD/CLP para un inversionista en Chile.",
+  "data_required": [
+    "Precios diarios ajustados de SPY, QQQ, TLT, GLD y VT (y tipo de cambio CLP=X para lectura en pesos chilenos)."
+  ],
+  "practical_applicability": "La estrategia más fácil de ejecutar y auditar para una persona común en Chile: no requiere programar, ni revisar gráficos, ni hacer seguimiento mensual.",
+  "xtb_chile": {
+    "implementable": true,
+    "instruments": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "notes": "Directamente operable al contado sin apalancamiento en XTB Chile. Mínima fricción operativa; solo se incurre en costo FX al convertir CLP a USD al inicio o en nuevos aportes."
+  },
+  "benchmarks": ["SPY (S&P 500 TR)", "VT (acciones globales)", "60/40 SPY/IEF"],
+  "classification": "patrimonial_xtb",
+  "classification_rationale": "Alternativa pasiva de referencia, totalmente operable al contado en XTB Chile con rotación mínima y sin supuestos complejos.",
+  "scientific_status": "replicada_amplia",
+  "educational_value": "Enseña el concepto de referencia (benchmark), el poder destructivo de los costos de rotación y por qué 'hacer nada' suele ser sorprendentemente difícil de superar.",
+  "learning_activities": [
+    "Usar Buy & Hold como vara de medir en RoyoQuant antes de entusiasmarse con cualquier estrategia activa.",
+    "Observar cómo cambian los pesos reales de la cartera después de un año en que un ETF sube mucho más que otro."
+  ],
+  "implementation": {
+    "rust_strategy_id": "buy_and_hold",
+    "params": {},
+    "universe": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "python_reference": null
+  },
+  "references": [
+    "Sharpe, W. F. (1991). The Arithmetic of Active Management. Financial Analysts Journal, 47(1), 7-9.",
+    "Fama, E. F., & French, K. R. (2010). Luck versus Skill in the Cross-Section of Mutual Fund Returns. Journal of Finance, 65(5), 1915-1947."
+  ],
+  "provenance": {
+    "source": "royoquant",
+    "source_url": "https://github.com/RoyoTech/RoyoQuant/blob/main/crates/royoquant-core/src/strategies.rs",
+    "source_commit": null,
+    "license": "MIT",
+    "original_author": "RoyoTech",
+    "adapted_by": "RoyoQuant",
+    "changes": "Ficha inicial creada directamente a partir de la implementación Rust `BuyAndHold` en `royoquant-core`."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["fixed-mix-60-40", "constant-rebalanced-portfolio"]
+}

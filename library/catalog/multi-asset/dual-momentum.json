@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "id": "dual-momentum",
+  "name": "Momentum dual (relativo y absoluto)",
+  "name_original": "Dual momentum",
+  "category": "multi-asset",
+  "level": "principiante",
+  "summary": "Cada mes elige el ganador entre acciones de EE. UU. e internacionales, pero solo lo compra si ese ganador ha superado a los bonos seguros; de lo contrario, se refugia en renta fija.",
+  "problem": "Participar en el mercado accionario líder cuando hay tendencia alcista y proteger el capital en bonos durante mercados bajistas prolongados usando una regla simple.",
+  "foundation": {
+    "economic": "Combina dos efectos documentados: el momentum relativo (los mercados que lideran suelen seguir liderando por un tiempo debido a flujos de capital e inercia informativa) y el momentum absoluto (cuando la renta variable cae por debajo del activo seguro, suele haber estrés macroeconómico prolongado).",
+    "mathematical": "En el fin de mes t, se calcula el retorno acumulado a k días (k = 252, ~12 meses): R_i(t) = P_{i,t} / P_{i,t-k} - 1. Se elige w = argmax_{i in {SPY, EFA}} R_i(t). Si R_w(t) > R_ref(t), se asigna 100% a w; si no, 100% al activo refugio (en la fuente original se compara contra BIL y se refugia en AGG; en la implementación Rust de RoyoQuant se usa IEF como referencia y refugio).",
+    "scientific": "Antonacci (2014) popularizó esta combinación apoyándose en la literatura de momentum de Jegadeesh & Titman (1993) y Moskowitz, Ooi & Pedersen (2012). Sin embargo, revisiones independientes advierten que al tener solo dos activos de riesgo y un activo refugio, el tamaño muestral de cambios de régimen es muy pequeño: unos pocos giros históricos explican casi toda la diferencia frente a comprar y mantener."
+  },
+  "rules": [
+    "Al cierre de cada mes, calcular el retorno total de los últimos 12 meses (252 días hábiles) de acciones de EE. UU. (SPY) y acciones internacionales desarrolladas (EFA).",
+    "Elegir el activo con mayor retorno a 12 meses (momentum relativo).",
+    "Verificar si el ganador supera al activo de referencia seguro en los últimos 12 meses (momentum absoluto): BIL en la formulación original o IEF en la variante del motor Rust.",
+    "Si lo supera, asignar 100% a ese ganador; si no lo supera, asignar 100% al activo refugio (AGG en la fuente original; IEF en el motor Rust).",
+    "Mantener la posición hasta el próximo cierre mensual."
+  ],
+  "applicability_conditions": [
+    "Inversores de largo plazo dispuestos a tolerar periodos donde la cartera rota completamente entre acciones y bonos.",
+    "Operación manual mensual con muy pocas transacciones al año.",
+    "Útil como marco de disciplina para evitar decisiones emocionales en caídas prolongadas."
+  ],
+  "failure_modes": [
+    "Concentración extrema: al asignar 100% a un solo ETF, cualquier error de timing o caída súbita golpea todo el patrimonio.",
+    "Pocos cambios independientes: con apenas unos cuantos giros por década, la estadística es frágil y muy sensible a la fecha de inicio.",
+    "Mercados en V o rotaciones rápidas entre EE. UU. y el resto del mundo generan pérdidas dobles (vender abajo y entrar arriba).",
+    "En la implementación de referencia en Python (dual_momentum.py), la comprobación de valores faltantes (NaN) no verifica la columna de BIL, por lo que si faltan datos de BIL la condición falla silenciosamente y refugia en AGG."
+  ],
+  "costs_and_risks": "Tiene rotación muy baja en tendencias largas, pero cuando cambia de régimen mueve el 100% del capital de golpe, lo que magnifica cualquier spread o recargo FX si se rebalancea con conversión de moneda. Además, si se ejecuta en un contexto tributario real, vender el 100% de una posición ganadora para cambiar de ETF puede cristalizar ganancias de capital e impuestos antes de lo deseado.",
+  "data_required": [
+    "Precios diarios ajustados por dividendos de SPY, EFA e IEF (o AGG y BIL para reproducir exactamente el script de referencia)."
+  ],
+  "practical_applicability": "Fácil de entender y ejecutar manualmente en Chile por requerir una sola decisión mensual y máximo un cambio entre dos ETFs. Debe evaluarse con humildad estadística y compararse siempre contra mantener SPY o 60/40.",
+  "xtb_chile": {
+    "implementable": true,
+    "instruments": ["SPY", "EFA", "IEF"],
+    "notes": "Ejecutable manualmente al contado sin apalancamiento mediante ETFs líquidos en XTB Chile. Al operar 100% en un único activo cada vez, las órdenes son simples, pero hay que vigilar la concentración total y el efecto tributario al rotar posiciones completas."
+  },
+  "benchmarks": ["SPY (S&P 500 TR)", "60/40 SPY/IEF", "EFA (acciones desarrolladas ex-EE. UU.)"],
+  "classification": "patrimonial_xtb",
+  "classification_rationale": "Es operable manualmente al contado, sin apalancamiento ni ventas en corto, con baja rotación y reglas claras. Se clasifica como patrimonial_xtb como hipótesis táctica estudable, aunque su concentración 100% exige cautela.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña la diferencia entre momentum relativo (elegir el mejor) y absoluto (evitar caer si todos bajan), y muestra por qué pocos trades por década impiden sacar conclusiones estadísticas firmes.",
+  "learning_activities": [
+    "Comparar el comportamiento del motor Rust (usando IEF como refugio y umbral) frente al script Python original (BIL y AGG) y discutir cómo una pequeña diferencia de diseño altera los cambios de posición.",
+    "Revisar con un agente de IA el bug sutil de manejo de NaN en code/strategies/dual_momentum.py y proponer cómo corregirlo.",
+    "Evaluar qué habría pasado al empezar la simulación en fechas distintas para medir la fragilidad frente al punto de inicio."
+  ],
+  "implementation": {
+    "rust_strategy_id": "dual_momentum",
+    "params": {
+      "lookback_days": 252,
+      "risk_assets": ["SPY", "EFA"],
+      "safe_asset": "IEF"
+    },
+    "universe": ["SPY", "EFA", "IEF"],
+    "python_reference": "code/strategies/dual_momentum.py"
+  },
+  "references": [
+    "Antonacci, G. (2014). Dual Momentum Investing: An Innovative Strategy for Higher Returns with Lower Risk. McGraw-Hill.",
+    "Jegadeesh, N., & Titman, S. (1993). Returns to Buying Winners and Selling Losers. Journal of Finance, 48(1), 65-91.",
+    "Moskowitz, T. J., Ooi, Y. H., & Pedersen, L. H. (2012). Time Series Momentum. Journal of Financial Economics, 104(2), 228-250."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/multi-asset/dual-momentum.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, documentada la diferencia de activo refugio entre la fuente original (BIL/AGG) y el motor Rust (IEF), señalado el detalle de NaN en el script Python y adaptado al contexto XTB Chile."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["trend-filter-asset-allocation", "time-series-momentum", "momentum-trend-126d", "fixed-mix-60-40"]
+}

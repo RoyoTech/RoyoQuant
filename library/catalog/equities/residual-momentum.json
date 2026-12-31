@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "residual-momentum",
+  "name": "Momentum residual",
+  "name_original": "Residual momentum",
+  "category": "equities",
+  "level": "avanzado",
+  "summary": "Limpia el momentum clásico restando la parte del retorno explicada por factores comunes (mercado, tamaño, valor) para quedarse solo con la inercia propia de cada empresa.",
+  "problem": "El momentum tradicional suele quedar muy expuesto a los factores que estuvieron de moda en el último año, lo que aumenta el riesgo de caídas abruptas cuando esos factores se revierten.",
+  "foundation": {
+    "economic": "Los inversionistas tienden a subreaccionar principalmente a las noticias específicas de cada empresa; en cambio, los grandes movimientos de mercado o de factores (como valor o tamaño) añaden ruido y riesgo de crash al momentum clásico.",
+    "mathematical": "Para cada acción i se estima r_i,t = α_i + β_1·MKT_t + β_2·SMB_t + β_3·HML_t + ε_i,t en los últimos 36 meses. La señal es la suma de residuos de los meses t−12 a t−2 dividida por su desviación estándar: S_i = (Σ ε_i) / σ(ε_i). Se compra el decil superior y se vende en corto el inferior mensualmente.",
+    "scientific": "Blitz, Huij y Martens (2011) mostraron que el momentum residual presentaba un comportamiento ajustado por riesgo más estable y menos crashes extremos que el momentum total en acciones de EE. UU., con replicaciones posteriores en otros mercados. Sin embargo, añade complejidad estadística y costos operativos elevados en rebalanceos mensuales long-short."
+  },
+  "rules": [
+    "Para cada acción del universo, correr una regresión de 36 meses de retornos contra los factores de Fama-French (mercado, tamaño, valor).",
+    "Tomar los residuos de los últimos 12 meses excluyendo el mes más reciente.",
+    "Dividir la suma de esos residuos entre su volatilidad para estandarizar la señal.",
+    "Comprar el decil superior y vender en corto el inferior con rebalanceo mensual."
+  ],
+  "applicability_conditions": [
+    "Series mensuales limpias de un universo amplio sin sesgo de supervivencia y factores históricos de Ken French.",
+    "Fijar parámetros antes de probar para evitar sobreajuste en las regresiones."
+  ],
+  "failure_modes": [
+    "Mayor cantidad de piezas móviles (ventana de regresión, elección de factores, estandarización) facilita el sobreajuste.",
+    "Las estimaciones de sensibilidad a factores son inestables en periodos de crisis.",
+    "Alta rotación mensual en acciones individuales con costos de transacción y préstamo de acciones."
+  ],
+  "costs_and_risks": "Combinar regresiones mensuales sobre cientos de acciones con ventas en corto implica altos costos de préstamo, spreads y complejidad de ejecución. No es una estrategia practicable manualmente para un patrimonio individual.",
+  "data_required": [
+    "Retornos mensuales históricos de un universo amplio de acciones (sin sesgo de supervivencia)",
+    "Series de factores de Fama-French (disponibles gratuitamente en la biblioteca de Ken French)"
+  ],
+  "practical_applicability": "Conceptual para personas en Chile: no es implementable manualmente en XTB Chile. Sirve para entender cómo se descompone un retorno en 'exposición a factores' y 'componente específico (residuo)'.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Exige regresiones factoriales continuas sobre un universo amplio de acciones individuales y ventas en corto mensuales."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "MTUM (iShares MSCI USA Momentum Factor ETF)"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Requiere un universo amplio de acciones sin sesgo de supervivencia, series de factores externos, regresiones móviles y ventas en corto mensuales. Es un excelente tema de estudio avanzado.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña regresión lineal múltiple aplicada a finanzas, la diferencia entre retorno total y retorno residual (idiosincrático) y por qué los quants intentan reducir la exposición no deseada a factores comunes.",
+  "learning_activities": [
+    "Pídele a tu agente de IA que explique con un ejemplo simple cómo dos acciones que subieron lo mismo pueden tener 'momentum residual' muy distinto.",
+    "Explora la biblioteca pública de datos de Kenneth French para conocer qué son los factores MKT, SMB y HML."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Blitz, D., Huij, J. & Martens, M. (2011). Residual Momentum. Journal of Empirical Finance, 18(3).",
+    "Jegadeesh, N. & Titman, S. (1993). Returns to Buying Winners and Selling Losers: Implications for Stock Market Efficiency. Journal of Finance, 48(1)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/residual-momentum.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado y clasificado como conceptual para estudio avanzado de factores."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "cross-sectional-momentum",
+    "52-week-high",
+    "industry-momentum",
+    "pca-statistical-arbitrage"
+  ]
+}

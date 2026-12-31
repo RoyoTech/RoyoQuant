@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "id": "markowitz-min-variance",
+  "name": "Mínima varianza de Markowitz (con shrinkage)",
+  "name_original": "Markowitz Min-Variance (Shrinkage)",
+  "category": "royoquant-core",
+  "level": "intermedio",
+  "summary": "Combina los activos buscando la mezcla que históricamente ha oscilado menos, suavizando las correlaciones para evitar apuestas extremas por errores de estimación.",
+  "problem": "Reducir la volatilidad y las caídas máximas de la cartera usando la covarianza entre activos, sin depender de predecir retornos futuros (que son mucho más difíciles de estimar).",
+  "foundation": {
+    "economic": "En la teoría moderna de portafolios (Markowitz, 1952), combinar activos que no se mueven igual permite reducir el riesgo total. Como los retornos medios históricos son extremadamente ruidosos, muchos investigadores prefieren optimizar solo el riesgo (varianza mínima).",
+    "mathematical": "Minimiza w^T Sigma_shrunk w sujeto a w_i >= 0 y sum w_i = 1, donde Sigma_shrunk se estima sobre los últimos 126 días hábiles aplicando una contracción (shrinkage) de 30% hacia la diagonal (multiplicando las covarianzas fuera de la diagonal por 0.70). Se resuelve mediante descenso por gradiente proyectado sobre el simplex.",
+    "scientific": "La literatura (p. ej., Clarke, de Silva & Thorley, 2006; Ledoit & Wolf, 2004) muestra que los portafolios de mínima varianza suelen lograr efectivamente menor volatilidad realizada fuera de muestra, especialmente con regularización (shrinkage). Sin embargo, suelen concentrarse en activos defensivos y quedar por detrás en retorno absoluto durante mercados alcistas fuertes. En la ventana de 2 años publicada en el README de RoyoQuant, destacó por su menor caída máxima relativa entre las estrategias evaluadas, aunque no superó el retorno total del S&P 500 neto de costos."
+  },
+  "rules": [
+    "Esperar un calentamiento mínimo de 60 días hábiles para estimar la covarianza.",
+    "Cada 21 días hábiles (~1 mes), tomar los últimos 126 días de retornos diarios y calcular la matriz de covarianzas.",
+    "Aplicar contracción diagonal del 30% para estabilizar la estimación de correlaciones.",
+    "Resolver la minimización de varianza con descenso por gradiente proyectado (solo largos, suma 100%)."
+  ],
+  "applicability_conditions": [
+    "Carteras multi-activo que priorizan estabilidad y control de caídas sobre maximizar el retorno bruto.",
+    "Universos con activos de volatilidad y correlación diferenciadas (acciones, bonos, oro)."
+  ],
+  "failure_modes": [
+    "Concentración excesiva en el activo menos volátil (p. ej. bonos) cuando las correlaciones suben.",
+    "Cambio repentino de régimen: las covarianzas estimadas en 126 días tranquilos pueden quedar obsoletas durante un pánico.",
+    "Subrendimiento relativo sostenido frente a carteras 100% acciones en años alcistas."
+  ],
+  "costs_and_risks": "Al rebalancear mensualmente con regularización de covarianza, la rotación es relativamente baja y predecible. Los costos principales son spreads y recargo FX USD/CLP si se mueve capital desde Chile. El mayor riesgo financiero no es la volatilidad diaria sino el costo de oportunidad en mercados alcistas o las pérdidas si los activos considerados defensivos (como bonos) caen simultáneamente por inflación.",
+  "data_required": [
+    "Precios diarios ajustados de SPY, QQQ, TLT, GLD y VT."
+  ],
+  "practical_applicability": "Operable manualmente una vez al mes usando los pesos que calcula RoyoQuant; no exige que el usuario haga álgebra matricial a mano, pero sí requiere entender que prioriza estabilidad y no 'ganarle al S&P 500'.",
+  "xtb_chile": {
+    "implementable": true,
+    "instruments": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "notes": "Operable manualmente al contado en XTB Chile sin apalancamiento con revisión mensual. Los pesos suelen ser estables gracias al shrinkage del 30%."
+  },
+  "benchmarks": ["SPY (S&P 500 TR)", "60/40 SPY/IEF", "Risk Parity (volatilidad inversa)"],
+  "classification": "patrimonial_xtb",
+  "classification_rationale": "Estrategia clásica, sin apalancamiento, de baja frecuencia (mensual), con regularización explícita contra sobreestimación de correlaciones y operable al contado en XTB Chile.",
+  "scientific_status": "replicada_amplia",
+  "educational_value": "Enseña el núcleo de la teoría moderna de portafolios (Markowitz), por qué estimar covarianzas es más confiable que predecir retornos y para qué sirve la regularización (shrinkage) contra el sobreajuste.",
+  "learning_activities": [
+    "Comparar en RoyoQuant Markowitz Min-Variance frente a Risk Parity para observar cuándo la correlación entre activos hace que sus pesos difieran.",
+    "Pedirle a un agente de IA que explique por qué encoger las covarianzas fuera de la diagonal evita que el optimizador tome apuestas extremas."
+  ],
+  "implementation": {
+    "rust_strategy_id": "markowitz_min_var",
+    "params": {},
+    "universe": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "python_reference": null
+  },
+  "references": [
+    "Markowitz, H. (1952). Portfolio Selection. Journal of Finance, 7(1), 77-91.",
+    "Ledoit, O., & Wolf, M. (2004). A Well-Conditioned Estimator for Large-Dimensional Covariance Matrices. Journal of Multivariate Analysis, 88(2), 365-411.",
+    "Clarke, R., de Silva, H., & Thorley, S. (2006). Minimum-Variance Portfolios in the U.S. Equity Market. Journal of Portfolio Management, 33(1), 10-24."
+  ],
+  "provenance": {
+    "source": "royoquant",
+    "source_url": "https://github.com/RoyoTech/RoyoQuant/blob/main/crates/royoquant-core/src/strategies.rs",
+    "source_commit": null,
+    "license": "MIT",
+    "original_author": "RoyoTech",
+    "adapted_by": "RoyoQuant",
+    "changes": "Ficha inicial creada directamente a partir de la implementación Rust `MarkowitzMinVar` en `royoquant-core`."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["risk-parity-inverse-vol", "fixed-mix-60-40", "buy-and-hold"]
+}

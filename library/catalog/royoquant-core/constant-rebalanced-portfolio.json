@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "id": "constant-rebalanced-portfolio",
+  "name": "Cartera de rebalanceo constante (CRP equiponderada)",
+  "name_original": "Constant Rebalanced Portfolio (CRP)",
+  "category": "royoquant-core",
+  "level": "principiante",
+  "summary": "Vuelve a repartir el dinero en partes iguales entre todos los activos cada mes, vendiendo un poco de los que subieron para comprar los que bajaron.",
+  "problem": "Evitar que la cartera se concentre en un solo ganador y aprovechar la llamada «prima de rebalanceo» cuando los activos oscilan sin una tendencia dominante.",
+  "foundation": {
+    "economic": "El rebalanceo periódico impone disciplina contracíclica automática: vende caro y compra barato respecto a los pesos objetivo, manteniendo controlada la diversificación entre activos.",
+    "mathematical": "En cada paso de rebalanceo (cada 21 días hábiles en el motor Rust), el vector de pesos objetivo es constante e igualitario: w_i = 1 / N para todo i en {1, ..., N}.",
+    "scientific": "Cover (1991) y Fernholz (2002) analizaron formalmente el crecimiento de las carteras de rebalanceo constante (CRP). En mercados volátiles que oscilan y se recuperan, el rebalanceo puede aportar valor; en mercados con tendencias muy fuertes y persistentes, rebalancear frecuentemente suele frenar a los ganadores y quedar detrás de Buy & Hold. En la ventana de 2 años publicada en el README de RoyoQuant, no superó al S&P 500 neto de costos."
+  },
+  "rules": [
+    "Definir un universo fijo de N ETFs líquidos (en la configuración base de RoyoQuant: SPY, QQQ, TLT, GLD y VT).",
+    "Al inicio, asignar el mismo porcentaje (1/N) a cada activo.",
+    "Cada 21 días hábiles (~1 mes), recalcular cuánto pesa cada activo y realizar compras/ventas para volver exactamente a 1/N."
+  ],
+  "applicability_conditions": [
+    "Carteras diversificadas de largo plazo donde los activos tienen volatilidad y retorno esperado comparables.",
+    "Usuarios que buscan una regla simple, automática y sin predicciones para mantener su perfil de riesgo."
+  ],
+  "failure_modes": [
+    "Si un activo tiene una tendencia alcista muy larga (como tecnología en EE. UU.), recortarlo cada mes reduce la ganancia acumulada.",
+    "Si un activo entra en declive estructural, la regla sigue destinando dinero a comprarlo cada mes ('atrapar un cuchillo cayendo').",
+    "Rebalancear demasiado seguido acumula spreads y posibles eventos tributarios."
+  ],
+  "costs_and_risks": "Tiene rotación baja-moderada porque cada mes solo ajusta pequeñas desviaciones. Sin embargo, para cuentas pequeñas o con impuestos sobre ganancias de capital, rebalancear cada mes puede no justificarse frente a hacerlo cada trimestre, semestre o con aportes nuevos.",
+  "data_required": [
+    "Precios diarios ajustados de SPY, QQQ, TLT, GLD y VT."
+  ],
+  "practical_applicability": "Muy fácil de implementar manualmente en Chile: solo requiere revisar los porcentajes una vez al mes (o con cada aporte) y comprar el ETF que quedó más rezagado.",
+  "xtb_chile": {
+    "implementable": true,
+    "instruments": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "notes": "Operable manualmente al contado en XTB Chile sin apalancamiento. En la práctica patrimonial se puede ahorrar rotación y costos usando nuevos aportes mensuales para acercarse al peso objetivo en vez de vender."
+  },
+  "benchmarks": ["SPY (S&P 500 TR)", "Buy & Hold del mismo universo", "60/40 SPY/IEF"],
+  "classification": "patrimonial_xtb",
+  "classification_rationale": "Estrategia simple, transparente, de baja rotación, sin apalancamiento ni parámetros ajustables, completamente ejecutable al contado en XTB Chile.",
+  "scientific_status": "replicada_amplia",
+  "educational_value": "Enseña el principio de 'cosecha de volatilidad' (rebalancing bonus), la diferencia entre rebalancear con ventas vs con aportes nuevos y sirve de base para entender los Portafolios Universales de Thomas Cover.",
+  "learning_activities": [
+    "Comparar en RoyoQuant la cartera CRP frente a Buy & Hold sobre el mismo universo para aislar el efecto puro del rebalanceo.",
+    "Pedirle a un agente de IA un ejemplo numérico simple donde dos activos terminan en el mismo precio inicial pero rebalancear igual genera ganancia."
+  ],
+  "implementation": {
+    "rust_strategy_id": "crp_equal",
+    "params": {},
+    "universe": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "python_reference": null
+  },
+  "references": [
+    "Cover, T. M. (1991). Universal Portfolios. Mathematical Finance, 1(1), 1-29.",
+    "Fernholz, E. R. (2002). Stochastic Portfolio Theory. Springer."
+  ],
+  "provenance": {
+    "source": "royoquant",
+    "source_url": "https://github.com/RoyoTech/RoyoQuant/blob/main/crates/royoquant-core/src/strategies.rs",
+    "source_commit": null,
+    "license": "MIT",
+    "original_author": "RoyoTech",
+    "adapted_by": "RoyoQuant",
+    "changes": "Ficha inicial creada directamente a partir de la implementación Rust `ConstantRebalanced` en `royoquant-core`."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["buy-and-hold", "cover-universal-portfolio", "fixed-mix-60-40"]
+}

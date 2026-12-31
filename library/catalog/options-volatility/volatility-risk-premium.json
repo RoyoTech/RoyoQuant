@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "id": "volatility-risk-premium",
+  "name": "Prima de riesgo de volatilidad (venta de puts cubiertas)",
+  "name_original": "Volatility risk premium (put writing)",
+  "category": "options-volatility",
+  "level": "intermedio",
+  "summary": "Las opciones suelen cotizar descontando más movimiento futuro del que realmente ocurre; vender puts garantizadas con efectivo intenta cobrar esa diferencia actuando como una aseguradora.",
+  "problem": "Explica por qué los seguros financieros (opciones put sobre índices) suelen ser más caros que la volatilidad que finalmente se realiza.",
+  "foundation": {
+    "economic": "Los inversores están dispuestos a pagar un sobreprecio para proteger su patrimonio frente a caídas abruptas del mercado, igual que las personas pagan una prima positiva por un seguro de hogar o de automóvil.",
+    "mathematical": "La prima de varianza se define conceptualmente como VRP = E[σ²_implícita] − E[σ²_realizada]. Al vender una put a un mes a strike K garantizada con efectivo igual a K, la ganancia máxima es la prima cobrada y la pérdida aparece si el índice cae por debajo de K menos la prima.",
+    "scientific": "Carr y Wu (2009) y una extensa literatura empírica han replicado que la volatilidad implícita supera en promedio a la realizada en múltiples mercados. Sin embargo, esa diferencia es compensación por asumir riesgo de caídas extremas (como febrero de 2018 o marzo de 2020), no dinero gratis."
+  },
+  "rules": [
+    "Cada mes, vender opciones put a un mes sobre un índice amplio (en el dinero o ligeramente fuera del dinero).",
+    "Mantener efectivo completo equivalente al precio de ejercicio (colateralización al 100%, sin apalancamiento oculto).",
+    "Dejar expirar o rotar la posición antes del vencimiento manteniendo un tamaño prudente."
+  ],
+  "applicability_conditions": [
+    "Estudio conceptual sobre valoración de seguros financieros, volatilidad implícita vs realizada y asimetría de pérdidas.",
+    "En la práctica real requiere cuenta en un bróker con opciones listadas y capital suficiente para colateralizar cada contrato."
+  ],
+  "failure_modes": [
+    "Perfil de 'ganancias pequeñas y frecuentes, pérdidas raras y muy grandes' durante crisis (febrero de 2018, marzo de 2020).",
+    "Vender opciones descubiertas con apalancamiento es una de las causas más rápidas de ruina de cuentas minoristas.",
+    "Costo de oportunidad en mercados alcistas fuertes si la prima cobrada queda muy por debajo de la subida del índice."
+  ],
+  "costs_and_risks": "Incluye riesgo extremo de cola bajista, comisiones por contrato y spreads de opciones que pueden ser amplios en momentos de estrés. Nunca debe confundirse con una estrategia libre de riesgo. No se incluyen cifras propias de rendimiento.",
+  "data_required": [
+    "Precios históricos de opciones y volatilidad implícita (por ejemplo, datos CBOE o API de bróker con opciones).",
+    "Precios diarios del índice subyacente para calcular volatilidad realizada."
+  ],
+  "practical_applicability": "No es operable en XTB Chile al contado porque XTB no ofrece opciones listadas sobre índices. Es excelente para comprender el concepto de seguro en finanzas y comparar la intuición de 'ser la aseguradora' con la exposición directa a un ETF.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "XTB Chile no ofrece negociación de opciones put listadas garantizadas con efectivo (cash-secured puts)."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "Portafolio pasivo 60/40 o efectivo + ETF de índice"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Requiere acceso a opciones listadas sobre índices y manejo de garantías/vencimientos que no están disponibles en XTB Chile al contado. Se estudia para comprender la prima de seguro y el riesgo de cola.",
+  "scientific_status": "replicada_amplia",
+  "educational_value": "Ayuda a cualquier principiante a entender qué es una opción put como seguro, la diferencia entre volatilidad implícita y realizada, y por qué la asimetría de pérdidas importa tanto como el promedio.",
+  "learning_activities": [
+    "Pide a un asistente de IA que te explique qué es una opción put garantizada con efectivo usando la analogía de vender un seguro contra incendio de una casa, con un ejemplo numérico en dinero virtual.",
+    "Simula con IA una secuencia de 11 meses tranquilos cobrando una prima pequeña y 1 mes de caída brusca de mercado para ver cómo cambia el resultado acumulado.",
+    "Discute con IA por qué mantener 100% de efectivo como respaldo reduce el riesgo de ruina comparado con vender opciones apalancadas, aunque el riesgo de caída del índice siga existiendo."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Carr, P. & Wu, L. (2009). Variance Risk Premiums. Review of Financial Studies, 22(3)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/options-volatility/volatility-risk-premium.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado y reclasificado como conceptual para el contexto patrimonial USD/CLP y XTB Chile."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "vix-futures-basis",
+    "dispersion-trading"
+  ]
+}

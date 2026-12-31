@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "id": "asset-growth",
+  "name": "Efecto crecimiento de activos (Asset Growth)",
+  "name_original": "Asset-growth effect",
+  "category": "equities",
+  "level": "intermedio",
+  "summary": "Plantea que las empresas que expanden su balance muy rápido tienden a decepcionar frente a las que crecen con moderación o reducen activos.",
+  "problem": "Busca evitar el riesgo de sobreinversión corporativa y adquisiciones destructivas de valor, identificando empresas conservadoras en el uso de su balance.",
+  "foundation": {
+    "economic": "Existen dos explicaciones complementarias: una conductual/de agencia (ejecutivos que expanden el tamaño de la empresa por prestigio o sobreextrapolan crecimiento pasado) y una de valoración racional (teoría q de inversión: las empresas invierten más cuando su costo de capital implícito es bajo).",
+    "mathematical": "Crecimiento_activos_i(t) = (Activos_totales_i(t) / Activos_totales_i(t−1)) − 1. En el diseño clásico se compra el decil de menor crecimiento y se vende en corto el decil de mayor crecimiento con rebalanceo anual.",
+    "scientific": "Cooper, Gulen y Schill (2008) encontraron que el crecimiento anual de activos predecía negativamente los retornos futuros en EE. UU. Más tarde, Fama y French (2015) incorporaron esta lógica como el factor de inversión (CMA: Conservative Minus Aggressive) en su modelo de cinco factores. Hou, Xue y Zhang (2020) confirman que el efecto es más débil en empresas grandes y en ponderación por capitalización."
+  },
+  "rules": [
+    "Calcular la variación porcentual anual de los activos totales usando balances publicados antes de la fecha de rebalanceo.",
+    "Ordenar el universo de acciones una vez al año (habitualmente tras cierre de reportes anuales).",
+    "Comprar el decil de empresas con menor crecimiento de activos (o contracción) y vender en corto el decil más agresivo."
+  ],
+  "applicability_conditions": [
+    "Bases contables históricas point-in-time con cobertura de empresas deslistadas.",
+    "Evaluación separada por tamaño de empresa y exposición al factor CMA de Fama-French para no duplicar apuestas."
+  ],
+  "failure_modes": [
+    "Gran solapamiento con el factor de inversión (CMA) de Fama y French: puede no ser una anomalía independiente.",
+    "Debilidad en empresas de gran capitalización, especialmente cuando la economía favorece la expansión tecnológica intensiva en inversión.",
+    "Sesgo de anticipación (look-ahead) si no se respetan las fechas reales de reporte (filing dates)."
+  ],
+  "costs_and_risks": "La rotación es anual, pero ejecutar la pata corta sobre empresas en rápida expansión expone a costos de préstamo y volatilidad elevada en mercados alcistas liderados por crecimiento. El uso de datos contables gratuitos sin control de fecha de publicación distorsiona las conclusiones.",
+  "data_required": [
+    "Balances anuales point-in-time con fecha de presentación",
+    "Precios diarios ajustados y lista histórica de compañías"
+  ],
+  "practical_applicability": "Conceptual para el inversionista retail en Chile. Como principio financiero ayuda a ser escéptico ante fusiones y emisiones masivas de acciones, pero no es operable directamente como factor puro en XTB Chile.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Exige balances históricos point-in-time, universo amplio de acciones individuales y ventas en corto."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "VTV (Vanguard Value ETF)"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Requiere fundamentales anuales point-in-time y ventas en corto sobre un universo amplio de acciones. Su principal valor para un alumno es entender el factor de inversión (CMA) de Fama-French.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Introduce el modelo de cinco factores de Fama-French (CMA), la diferencia entre explicaciones conductuales y de riesgo/costo de capital, y cómo verificar si una anomalía 'nueva' es solo un factor conocido con otro nombre.",
+  "learning_activities": [
+    "Pídele a tu agente de IA que explique la diferencia entre 'empresa que crece rápido en ventas' y 'empresa que infla su balance mediante deuda o adquisiciones'.",
+    "Investiga qué representan los cinco factores de Fama y French (MKT, SMB, HML, RMW, CMA)."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Cooper, M. J., Gulen, H. & Schill, M. J. (2008). Asset Growth and the Cross-Section of Stock Returns. Journal of Finance, 63(4).",
+    "Fama, E. F. & French, K. R. (2015). A Five-Factor Asset Pricing Model. Journal of Financial Economics, 116(1).",
+    "Hou, K., Xue, C. & Zhang, L. (2020). Replicating Anomalies. Review of Financial Studies, 33(5)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/asset-growth.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado con el vínculo al factor CMA de Fama-French y advertencias sobre datos point-in-time."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "value-book-to-market",
+    "quality-profitability",
+    "accrual-anomaly"
+  ]
+}

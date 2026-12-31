@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "id": "overnight-vs-intraday",
+  "name": "Retornos nocturnos vs intradiarios",
+  "name_original": "Overnight vs intraday returns",
+  "category": "equities",
+  "level": "intermedio",
+  "summary": "Descompone el movimiento diario de una acción en lo que ocurre con el mercado cerrado (cierre a apertura) y lo que ocurre durante la jornada (apertura a cierre).",
+  "problem": "Funciona como una lupa de investigación para entender en qué momento del día se acumulan históricamente los retornos y por qué intentar capturarlos a diario suele fracasar por costos.",
+  "foundation": {
+    "economic": "Lou, Polk y Skouras (2019) describen un 'tira y afloja' (tug of war) entre distintos tipos de participantes: flujos minoristas suelen concentrarse cerca de la apertura y flujos institucionales cerca del cierre. Además, asumir riesgo mientras el mercado está cerrado podría exigir una compensación adicional.",
+    "mathematical": "r_nocturno(t) = (Open_t / Close_{t−1}) − 1; r_intradia(t) = (Close_t / Open_t) − 1. Por identidad multiplicativa: (1 + r_diario) = (1 + r_nocturno)·(1 + r_intradia).",
+    "scientific": "La descomposición ha sido ampliamente estudiada en índices y acciones de EE. UU. (Cliff, Cooper y Gulen, 2008; Lou, Polk y Skouras, 2019), mostrando que históricamente una gran fracción del retorno acumulado ocurrió fuera del horario regular de bolsa. Sin embargo, el patrón varía entre periodos y países, y convertirlo en una estrategia de compra al cierre y venta en la apertura choca con los costos de dos operaciones diarias."
+  },
+  "rules": [
+    "Calcular cada día el retorno nocturno (apertura de hoy sobre cierre de ayer menos 1).",
+    "Calcular el retorno intradiario (cierre de hoy sobre apertura de hoy menos 1).",
+    "Comparar ambas series acumuladas únicamente con fines de diagnóstico y aprendizaje.",
+    "Si se simula como estrategia operable (solo largo nocturno), incluir obligatoriamente dos spreads/deslizamientos diarios."
+  ],
+  "applicability_conditions": [
+    "Estudio descriptivo de microestructura de mercado y calidad de datos OHLC.",
+    "Verificar cómo se tratan los dividendos en los precios de apertura de la fuente de datos."
+  ],
+  "failure_modes": [
+    "Dos operaciones diarias (compra en cierre y venta en apertura) suman ~500 operaciones al año, destruyendo la ventaja bruta en la mayoría de las cuentas minoristas.",
+    "Distorsión de datos gratuitos: muchas fuentes ajustan el cierre por dividendos pero generan saltos artificiales en la apertura en fechas ex-dividendo.",
+    "Cambios de régimen en la microestructura (subastas de cierre, fondos pasivos, trading extendido) que alteran el patrón histórico."
+  ],
+  "costs_and_risks": "Intentar operar este fenómeno manualmente desde XTB Chile resulta inviable: requiere ejecutar órdenes exactas en cada apertura y cada cierre, pagando spreads diarios en momentos de baja liquidez (apertura), fricción operativa e impuestos por operaciones frecuentes. Es un ejemplo perfecto de patrón real en bruto pero inútil neto de costos para un minorista.",
+  "data_required": [
+    "Precios diarios de apertura y cierre ajustados consistentemente por dividendos y splits"
+  ],
+  "practical_applicability": "No aplicable para operar patrimonio en Chile. Su valor es exclusivamente pedagógico: enseña cómo auditar datos de apertura/cierre y cómo la fricción diaria destruye ventajas estadísticas aparentes.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Implica operar dos veces cada día en apertura y cierre, totalmente incompatible con gestión patrimonial manual y costos minoristas."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)"
+  ],
+  "classification": "contraejemplo",
+  "classification_rationale": "Como estrategia operable es un excelente contraejemplo pedagógico: aunque el fenómeno bruto aparece en papers serios, dos operaciones por día y los errores de ajuste por dividendos en datos gratuitos arruinan cualquier implementación minorista.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña aritmética de retornos compuestos, microestructura de apertura/cierre, calidad de datos financieros (ex-dividendo en OHLC) y por qué 'un efecto estadístico real' no equivale a 'una estrategia rentable tras costos'.",
+  "learning_activities": [
+    "Pídele a tu agente de IA que muestre con un ejemplo numérico cómo un dividendo de $1 mal ajustado entre cierre y apertura inventa un falso retorno nocturno.",
+    "Calcula cuántas transacciones anuales implica comprar al cierre y vender en la apertura todos los días hábiles."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": "code/strategies/overnight_vs_intraday.py"
+  },
+  "references": [
+    "Lou, D., Polk, C. & Skouras, S. (2019). A Tug of War: Overnight Versus Intraday Expected Returns. Journal of Financial Economics, 134(1).",
+    "Cliff, M. T., Cooper, M. J. & Gulen, H. (2008). Return Differences Between Trading and Non-Trading Hours: Like Night and Day. SSRN Working Paper."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/overnight-vs-intraday.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, reclasificado como contraejemplo operativo para minoristas y ampliado con advertencias sobre datos OHLC."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "short-term-reversal",
+    "turn-of-the-month",
+    "earnings-announcement-premium"
+  ]
+}

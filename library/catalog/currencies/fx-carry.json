@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "id": "fx-carry",
+  "name": "Carry trade en divisas",
+  "name_original": "FX carry trade",
+  "category": "currencies",
+  "level": "principiante",
+  "summary": "Pide prestado en monedas con tasas de interés bajas e invierte en monedas con tasas altas para cobrar la diferencia de intereses.",
+  "problem": "Explotar la anomalía histórica según la cual las monedas con tasas altas no se deprecian tanto como predice la teoría de paridad descubierta de tasas de interés.",
+  "foundation": {
+    "economic": "Más que dinero gratis, el carry suele ser una compensación por asumir riesgo de desplome: cuando ocurre una crisis financiera global, los inversionistas cierran posiciones apresuradamente y huyen hacia monedas refugio (como el yen japonés o el franco suizo), hundiendo a las monedas de mayor tasa.",
+    "mathematical": "Para cada moneda i frente al USD, el retorno excedente esperado se aproxima por la tasa de interés diferencial (o descuento forward): carry_i ≈ (i_i - i_USD) ≈ (F_{i,t} - S_{i,t}) / S_{i,t}. Se ordenan las monedas por tasa, se compra el grupo superior (ej. top 3) y se vende en corto el inferior (ej. bottom 3).",
+    "scientific": "Lustig, Roussanov & Verdelhan (2011) y una extensa literatura documentan la prima del carry en divisas G10 y emergentes. Sin embargo, los retornos muestran fuerte asimetría negativa («recoger monedas frente a una aplanadora»): ganancias pequeñas y constantes interrumpidas por caídas abruptas como en 2008 o marzo de 2020."
+  },
+  "rules": [
+    "Reunir un universo de monedas líquidas (habitualmente G10) junto con sus tasas de interés de corto plazo o puntos forward.",
+    "Cada mes, ordenar las monedas según su tasa de interés (o descuento forward).",
+    "Comprar las tres monedas con tasa más alta y vender en corto las tres con tasa más baja.",
+    "Rebalancear mensualmente (en la práctica institucional suele combinarse con filtros de volatilidad o tendencia para reducir caídas)."
+  ],
+  "applicability_conditions": [
+    "Estudio conceptual sobre primas de riesgo macroeconómico, riesgo de cola y tipo de cambio.",
+    "Requiere acceso a forwards de divisas o mercados de futuros cambiarios con márgenes institucionales."
+  ],
+  "failure_modes": [
+    "Crisis de liquidez global: años de ganancias graduales por intereses pueden evaporarse en pocas semanas cuando todos cierran sus posiciones a la vez.",
+    "En cuentas minoristas, los spreads de swap (rollover) cobrados por el bróker suelen absorber gran parte del diferencial teórico de tasas.",
+    "Riesgo cambiario directo si no se controla la exposición respecto a la moneda base (USD/CLP)."
+  ],
+  "costs_and_risks": "Ejecutar carry en divisas requiere forwards, futuros o CFDs con financiamiento diario. En Chile, intentar imitarlo manualmente mediante cuentas corrientes o depósitos en distintas monedas incurre en spreads cambiarios altísimos. Además, el riesgo de cola es asimétrico y se agrava con el apalancamiento.",
+  "data_required": [
+    "Tipos de cambio spot diarios/mensuales para monedas G10.",
+    "Tasas de interés interbancarias o precios de contratos forward de cada divisa."
+  ],
+  "practical_applicability": "No aplicable para gestión patrimonial manual al contado en Chile, aunque entender cómo funciona es fundamental para comprender por qué el peso chileno (CLP) suele caer con fuerza cuando hay pánico global.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Requiere forwards, futuros o posiciones largas/cortas apalancadas en divisas. No es implementable al contado sin apalancamiento en XTB Chile; usar CFDs de forex con margen añade costos de swap y riesgo elevado de liquidación en crisis."
+  },
+  "benchmarks": ["Índice DXY (dólar)", "Retorno de T-bills en USD"],
+  "classification": "conceptual",
+  "classification_rationale": "Exige forwards/futuros de divisas y ventas en corto incompatibles con operación manual al contado sin apalancamiento en XTB Chile. Es un pilar educativo para entender el riesgo de cola y la relación entre tasas de interés y tipo de cambio.",
+  "scientific_status": "replicada_amplia",
+  "educational_value": "Enseña la famosa analogía de «recoger monedas frente a una aplanadora», la paridad de tasas de interés y cómo se comporta el riesgo de liquidez global en monedas como el CLP.",
+  "learning_activities": [
+    "Pedirle a un agente de IA que explique por qué el carry trade falló abruptamente en la crisis de 2008.",
+    "Relacionar el concepto de carry con el diferencial de tasas entre Chile (TPM) y EE. UU. (Fed Funds) y cómo eso influye en el tipo de cambio USD/CLP."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Lustig, H., Roussanov, N., & Verdelhan, A. (2011). Common Risk Factors in Currency Markets. Review of Financial Studies, 24(11), 3731-3777.",
+    "Brunnermeier, M. K., Nagel, S., & Pedersen, L. H. (2009). Carry Trades and Currency Crashes. NBER Macroeconomics Annual, 23, 313-348."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/currencies/fx-carry.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, clasificado como conceptual por requisitos de forwards/cortos y conectado con la dinámica de tasas USD/CLP."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["dollar-carry", "currency-momentum", "currency-value", "commodity-term-structure"]
+}

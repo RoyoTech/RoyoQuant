@@ -19,16 +19,16 @@ pub struct ParamMomentum {
 }
 
 impl Strategy for ParamMomentum {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         self.id_str
     }
-    fn name(&self) -> &'static str {
+    fn name(&self) -> &str {
         self.label
     }
-    fn family(&self) -> &'static str {
+    fn family(&self) -> &str {
         "Discovered · Momentum"
     }
-    fn description(&self) -> &'static str {
+    fn description(&self) -> &str {
         "Autonomously parameterized volatility-scaled momentum candidate."
     }
     fn warmup(&self) -> usize {
@@ -67,16 +67,16 @@ pub struct HybridBlend {
 }
 
 impl Strategy for HybridBlend {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         self.id_str
     }
-    fn name(&self) -> &'static str {
+    fn name(&self) -> &str {
         self.label
     }
-    fn family(&self) -> &'static str {
+    fn family(&self) -> &str {
         "Discovered · Hybrid Ensemble"
     }
-    fn description(&self) -> &'static str {
+    fn description(&self) -> &str {
         "Autonomously generated convex blend of orthogonal strategy families."
     }
     fn warmup(&self) -> usize {
@@ -103,16 +103,16 @@ impl Strategy for HybridBlend {
 pub struct CoverStrategyMeta;
 
 impl Strategy for CoverStrategyMeta {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         "cover_meta_strategies"
     }
-    fn name(&self) -> &'static str {
+    fn name(&self) -> &str {
         "Cover Universal Meta-Portfolio (Strategies)"
     }
-    fn family(&self) -> &'static str {
+    fn family(&self) -> &str {
         "Discovered · Meta-Cover"
     }
-    fn description(&self) -> &'static str {
+    fn description(&self) -> &str {
         "Applies Cover (1991) wealth-weighted online allocation across orthogonal strategies (Risk Parity, Momentum, Mean Reversion) rather than directly on raw assets."
     }
     fn warmup(&self) -> usize {

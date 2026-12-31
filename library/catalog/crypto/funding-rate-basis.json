@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "funding-rate-basis",
+  "name": "Carry de tasa de financiación (cash-and-carry en perpetuos)",
+  "name_original": "Funding-rate carry / cash-and-carry basis",
+  "category": "crypto",
+  "level": "intermedio",
+  "summary": "Comprar criptoactivos al contado y vender la misma cantidad en futuros perpetuos para cobrar la tasa de financiación cuando los alcistas apalancados pagan a los cortos.",
+  "problem": "Busca capturar un ingreso periódico supuestamente neutral a la dirección del precio, aprovechando el desequilibrio entre demanda alcista apalancada y oferta de vendedores en corto.",
+  "foundation": {
+    "economic": "Los futuros perpetuos utilizan una tasa de financiación periódica para mantener su precio anclado al contado. En fases alcistas, los especuladores apalancados suelen pagar una prima a quienes toman el lado contrario.",
+    "mathematical": "Posición delta-neutral teórica: +1 unidad en spot y −1 unidad en futuro perpetuo. El flujo neto por periodo depende de la tasa de financiación f_t menos costos de entrada/salida y la variación de la base b_t = (P_perp − P_spot) / P_spot.",
+    "scientific": "He, Manela, Ross y von Wachter (2022) analizan los fundamentos de los futuros perpetuos y el mecanismo de anclaje por financiación. El fenómeno está bien descrito mecánicamente, pero su captura neta depende fuertemente del riesgo de contraparte, márgenes y reversiones bruscas de la tasa."
+  },
+  "rules": [
+    "Monitorear la tasa de financiación anualizada y la base entre contado y perpetuo en plataformas con suficiente liquidez.",
+    "Cuando la financiación sea claramente positiva, abrir simultáneamente una compra al contado y una venta en corto por el mismo nocional en el perpetuo.",
+    "Mantener amplios colchones de margen en la pata corta para evitar liquidaciones durante subidas rápidas.",
+    "Cerrar ambas patas cuando la financiación se vuelva negativa o la base colapse."
+  ],
+  "applicability_conditions": [
+    "Solo para simulación educativa y comprensión de derivados perpetuos y arbitraje de base.",
+    "En la práctica real requiere cuentas con acceso simultáneo a spot y perpetuos y gestión profesional de colateral."
+  ],
+  "failure_modes": [
+    "Riesgo de contraparte y quiebra de la plataforma de intercambio (caso FTX en 2022), que puede congelar todo el capital aunque la posición sea neutral al precio.",
+    "Reversión rápida de la tasa de financiación a valores negativos, obligando a pagar en lugar de cobrar.",
+    "Liquidación de la pata corta durante un repunte violento si el colateral está en otra plataforma o el margen es insuficiente.",
+    "Deslizamiento al entrar o salir simultáneamente de ambas patas en momentos de estrés."
+  ],
+  "costs_and_risks": "Aunque parezca libre de riesgo direccional, implica costos de doble ejecución (contado y perpetuo), riesgo de contraparte concentrado, riesgo operativo de margen y liquidez asimétrica entre ambas patas. No se incluyen cifras de rendimiento propias.",
+  "data_required": [
+    "Historial de tasas de financiación por plataforma y activo.",
+    "Precios simultáneos de contado (spot) y futuro perpetuo.",
+    "Comisiones maker/taker y reglas de liquidación y margen."
+  ],
+  "practical_applicability": "No es implementable en XTB Chile con contado sin apalancamiento. Sirve para entender por qué una estrategia descrita como 'neutral al mercado' sigue teniendo riesgos graves de contraparte y liquidación.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "XTB Chile no ofrece futuros perpetuos ni mercado spot cripto para ejecutar el arbitraje cash-and-carry."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "Letra del Tesoro EE. UU. / efectivo en USD (costo de oportunidad libre de riesgo de contraparte cripto)"
+  ],
+  "classification": "experimental",
+  "classification_rationale": "Es comprensible y simulable conceptualmente para estudiar arbitraje de base y carry, pero no apta para patrimonio debido al riesgo de contraparte de exchanges, necesidad de futuros perpetuos y peligro de liquidación de la pata corta.",
+  "scientific_status": "estudio_unico",
+  "educational_value": "Enseña qué es un futuro perpetuo, cómo funciona la tasa de financiación como ancla de precios y la lección esencial de que 'delta-neutral' no significa 'sin riesgo' (riesgo de plataforma y de margen).",
+  "learning_activities": [
+    "Pide a un asistente de IA que simule un escenario virtual con $10.000 de capital dividido entre spot y perpetuo 1x, y que muestre qué ocurre si la tasa de financiación pasa de positiva a negativa durante dos semanas.",
+    "Analiza con IA el caso de riesgo de contraparte (por ejemplo, FTX 2022) y responde: ¿por qué una posición perfectamente cubierta puede perder gran parte de su valor si cae la plataforma?",
+    "Calcula con ayuda de IA el punto de equilibrio en días de financiación necesarios para cubrir las comisiones de abrir y cerrar ambas patas."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "He, S., Manela, A., Ross, O. & von Wachter, V. (2022). Fundamentals of Perpetual Futures. Working paper (arXiv)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/crypto/funding-rate-basis.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado y reclasificado para el contexto patrimonial USD/CLP y XTB Chile."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "crypto-trend-following",
+    "crypto-cross-sectional-factors"
+  ]
+}

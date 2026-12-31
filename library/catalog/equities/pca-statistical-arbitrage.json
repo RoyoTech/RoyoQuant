@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "id": "pca-statistical-arbitrage",
+  "name": "Arbitraje estadístico con PCA",
+  "name_original": "Statistical arbitrage with PCA",
+  "category": "equities",
+  "level": "avanzado",
+  "summary": "Generaliza el trading de pares a cientos de acciones: extrae factores ocultos del mercado mediante PCA y opera la reversión a la media de los residuos.",
+  "problem": "Busca aislar movimientos temporales específicos de cada acción eliminando el ruido común del mercado y sus sectores para apostar por su convergencia estadística.",
+  "foundation": {
+    "economic": "Parte de la misma lógica de provisión de liquidez que el trading de pares, pero diversificada en decenas o cientos de apuestas pequeñas neutrales al mercado. Cuando una acción se desvía de lo que explican los factores comunes, se asume presión temporal de flujos.",
+    "mathematical": "Se calcula PCA sobre la matriz de correlación móvil de retornos diarios (ventana de ~252 días) reteniendo ~15 componentes principales. Cada acción se regresa sobre esos factores en ~60 días para obtener el residuo acumulado X_t. Luego se ajusta un proceso AR(1)/Ornstein-Uhlenbeck y se estandariza como s-score; se vende si s > 1.25 y se compra si s < −1.25.",
+    "scientific": "Avellaneda y Lee (2010) formalizaron el marco con factores PCA y ETFs sectoriales en acciones de EE. UU., reportando desempeño sólido en el periodo previo a 2007. Sin embargo, el enfoque exige ejecución profesional, alta rotación, costos de transacción mínimos y sufre eventos extremos de desapalancamiento simultáneo (como el 'quant quake' de agosto de 2007; Khandani y Lo, 2011)."
+  },
+  "rules": [
+    "Calcular PCA sobre la matriz de correlación móvil de retornos diarios de un universo amplio de acciones líquidas (aprox. 1 año).",
+    "Conservar los primeros ~15 factores y regresar cada acción sobre ellos en una ventana de ~60 días.",
+    "Construir el residuo acumulado y ajustar un modelo AR(1) / Ornstein-Uhlenbeck para estimar su velocidad de reversión y su s-score.",
+    "Vender en corto residuos con s > 1.25, comprar aquellos con s < −1.25 y cerrar cerca de cero."
+  ],
+  "applicability_conditions": [
+    "Infraestructura cuantitativa profesional con ejecución automatizada, préstamo de acciones y comisiones institucionales.",
+    "Universo líquido point-in-time de cientos de acciones para evitar sesgo de supervivencia."
+  ],
+  "failure_modes": [
+    "Los costos de ejecución, spreads y préstamo de acciones dominan completamente el resultado.",
+    "Ruptura de la estructura de factores en crisis sistémicas o eventos de congestión cuantitativa (como agosto de 2007).",
+    "Sobreajuste por exceso de parámetros (número de componentes, ventanas, umbrales de s-score)."
+  ],
+  "costs_and_risks": "Estrategia de alta rotación con decenas o cientos de posiciones largas y cortas simultáneas. En cuentas minoristas, los spreads, comisiones, tasas de préstamo y deslizamiento hacen que sea económicamente inviable, además de exigir automatización e infraestructura fuera del alcance de una persona operando manualmente.",
+  "data_required": [
+    "Precios diarios ajustados de cientos de acciones líquidas (sin sesgo de supervivencia)",
+    "Datos realistas de spreads y costos de préstamo de acciones"
+  ],
+  "practical_applicability": "Estrictamente conceptual para el estudiante de RoyoQuant. Enseña cómo funciona un fondo cuantitativo market-neutral moderno, pero no es operable manualmente en XTB Chile ni apta para patrimonio individual.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Estrategia institucional de alta rotación, cientos de posiciones long-short simultáneas y requerimiento de ejecución automatizada."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "SHV / BIL (letras del Tesoro EE. UU.)"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Exige infraestructura profesional, cientos de acciones en largo y corto, alta rotación y costos institucionales. Se incluye para enseñar el puente entre estadística (PCA, Ornstein-Uhlenbeck) y finanzas cuantitativas reales.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Introduce el análisis de componentes principales (PCA), los modelos de reversión a la media (AR(1)/Ornstein-Uhlenbeck) y el concepto de riesgo de congestión entre fondos cuantitativos ('quant quake').",
+  "learning_activities": [
+    "Pídele a tu agente de IA que explique con una analogía sencilla qué hace PCA al analizar el movimiento diario de 500 acciones.",
+    "Investiga qué ocurrió en el llamado 'quant quake' de agosto de 2007 y por qué varias estrategias market-neutral perdieron dinero al mismo tiempo."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Avellaneda, M. & Lee, J.-H. (2010). Statistical Arbitrage in the U.S. Equities Market. Quantitative Finance, 10(7).",
+    "Khandani, A. E. & Lo, A. W. (2011). What Happened to the Quants in August 2007? Evidence from Factors and Transactions Data. Journal of Financial Markets, 14(1)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/pca-statistical-arbitrage.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado con el evento 'quant quake' (2007) y clasificado como estrictamente conceptual."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "pairs-trading",
+    "residual-momentum",
+    "short-term-reversal"
+  ]
+}

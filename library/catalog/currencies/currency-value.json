@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "currency-value",
+  "name": "Valor en divisas (paridad de poder adquisitivo)",
+  "name_original": "Currency value (PPP)",
+  "category": "currencies",
+  "level": "intermedio",
+  "summary": "Compra monedas que están muy baratas frente al costo real de una canasta de bienes (PPP) y vende en corto las que están demasiado caras, esperando una convergencia lenta de varios años.",
+  "problem": "Aprovechar desviaciones prolongadas del tipo de cambio real respecto a su equilibrio de largo plazo.",
+  "foundation": {
+    "economic": "La paridad de poder adquisitivo (PPP) plantea que una misma canasta de bienes debería costar lo mismo en distintos países a largo plazo. El comercio internacional y el arbitraje empujan gradualmente los tipos de cambio reales hacia ese equilibrio, aunque pueden tardar años en converger.",
+    "mathematical": "El tipo de cambio real es RER_i = S_i * (CPI_i / CPI_USD). La señal de valor mide la desviación de RER_i respecto a su promedio de largo plazo (por ejemplo, 5 años) o respecto a una referencia PPP publicada. Se compra el tercio más subvaluado y se vende en corto el tercio más sobrevaluado.",
+    "scientific": "Menkhoff, Sarno, Schmeling & Schrimpf (2017) documentaron una prima de valor en divisas de largo plazo. Sin embargo, las desviaciones del tipo de cambio real pueden durar 5 o 10 años, los índices de inflación (CPI) se publican con rezago y sufren revisiones posteriores, y el efecto ofrece poca protección en el corto plazo."
+  },
+  "rules": [
+    "Calcular el tipo de cambio real de cada moneda usando el spot y la inflación acumulada (CPI) relativa a EE. UU., cuidando usar solo datos ya publicados en esa fecha.",
+    "Medir cuánto se ha desviado cada moneda de su promedio real de 5 años (o de su valor PPP).",
+    "Comprar el tercio de monedas más baratas (subvaluadas) y vender en corto el tercio más caras (sobrevaluadas).",
+    "Rebalancear trimestralmente debido a la lentitud del proceso de convergencia."
+  ],
+  "applicability_conditions": [
+    "Marco conceptual para pensar el tipo de cambio de largo plazo (incluida la valoración histórica del peso chileno CLP).",
+    "No apta para operación minorista al contado ni para horizontes cortos."
+  ],
+  "failure_modes": [
+    "Convergencia lentísima: se puede tener razón en el diagnóstico y perder dinero durante varios años consecutivos.",
+    "Cambios estructurales (productividad, términos de intercambio como el precio del cobre en Chile) pueden mover el verdadero valor de equilibrio.",
+    "Sesgo de mirada al futuro si se usan series de inflación (CPI) revisadas posteriormente en lugar de datos disponibles en tiempo real."
+  ],
+  "costs_and_risks": "Aunque la rotación trimestral es baja, mantener posiciones largas y cortas en forwards de divisas durante años conlleva costos continuos de financiamiento y spreads, además de alto riesgo de paciencia si el tipo de cambio tarda demasiado en revertir.",
+  "data_required": [
+    "Tipos de cambio spot históricos.",
+    "Series de inflación (CPI) por país en versión point-in-time (sin revisiones futuras)."
+  ],
+  "practical_applicability": "Muy útil como lente conceptual para que una persona en Chile entienda cuándo el dólar (USD/CLP) está históricamente caro o barato en términos reales, sin intentar hacer trading de corto plazo con ello.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Requiere forwards de divisas, ventas en corto y datos macroeconómicos point-in-time (CPI). No implementable manualmente al contado en XTB Chile."
+  },
+  "benchmarks": ["Índice DXY (dólar)", "T-bills en USD"],
+  "classification": "conceptual",
+  "classification_rationale": "Requiere series macroeconómicas point-in-time (CPI) y forwards/cortos de divisas no disponibles en operación manual al contado en XTB Chile. Excelente referencia conceptual para comprender el tipo de cambio real USD/CLP.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña la diferencia entre tipo de cambio nominal y real, el concepto de paridad de poder adquisitivo (PPP) y el peligro de las revisiones de datos macroeconómicos en backtests.",
+  "learning_activities": [
+    "Pedirle a un agente de IA que explique la idea del índice Big Mac como versión intuitiva de la paridad de poder adquisitivo (PPP).",
+    "Analizar por qué el precio real del dólar en Chile puede desviarse durante años de su promedio histórico."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Menkhoff, L., Sarno, L., Schmeling, M., & Schrimpf, A. (2017). Currency Value. Review of Financial Studies, 30(2), 416-441."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/currencies/currency-value.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, clasificado como conceptual y ampliado con precauciones sobre datos macro point-in-time y contexto USD/CLP."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["fx-carry", "dollar-carry", "currency-momentum", "value-and-momentum-everywhere"]
+}

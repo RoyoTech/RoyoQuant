@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "prediction-market-mispricing",
+  "name": "Desajuste de precios en mercados de predicción",
+  "name_original": "Prediction-market mispricing",
+  "category": "market-microstructure",
+  "level": "intermedio",
+  "summary": "En mercados donde un contrato paga $1 si ocurre un evento, su precio refleja la probabilidad del grupo; solo hay ventaja esperada si tu estimación calibrada supera el precio más costos.",
+  "problem": "Enseña a pensar en probabilidades calibradas y valor esperado, y a detectar cuándo el optimismo, la lentitud al actualizar noticias o diferencias entre plataformas distorsionan un precio.",
+  "foundation": {
+    "economic": "Los mercados de predicción agregan información dispersa, pero con participación minorista pueden exhibir sesgos conductuales como sobrevalorar eventos muy improbables (sesgo favorito-longshot) o reaccionar lento a nueva evidencia.",
+    "mathematical": "Si un contrato binario paga $1 cuando ocurre el evento y cotiza a q ∈ (0, 1), la ventaja esperada para una probabilidad real estimada p es EV = p − q − costos. El dimensionamiento teórico prudente emplea criterio de Kelly fraccional.",
+    "scientific": "Wolfers y Zitzewitz (2004) documentan que los mercados de predicción suelen ser eficaces para agregar información, aunque existen sesgos conocidos, límites de liquidez y riesgos en las reglas de resolución. La dificultad principal no es la fórmula, sino estar realmente bien calibrado."
+  },
+  "rules": [
+    "Escribir tu propia estimación de probabilidad ANTES de mirar el precio de mercado para evitar el sesgo de anclaje.",
+    "Calcular la ventaja esperada restando el precio de mercado, las comisiones, el spread y un margen de seguridad.",
+    "En simulación, llevar un registro histórico de todas las predicciones para medir tu calibración real (por ejemplo, qué porcentaje de tus eventos del 70% realmente ocurren).",
+    "Leer con extremo cuidado las reglas exactas de resolución de cada plataforma y evento."
+  ],
+  "applicability_conditions": [
+    "Entrenamiento mental en probabilidad bayesiana, valor esperado y calibración de juicios.",
+    "Observación de precios reales en modo solo lectura (sin arriesgar capital) como barómetro de expectativas colectivas."
+  ],
+  "failure_modes": [
+    "Exceso de confianza: creer que tu probabilidad es mejor que la del mercado sin tener historial calibrado que lo respalde.",
+    "Ambigüedad en las reglas de resolución de un evento (fuente oficial, fechas límite o disputas).",
+    "Baja liquidez y spreads amplios que borran pequeñas diferencias de probabilidad.",
+    "Riesgo de plataforma, regulación y custodia de fondos."
+  ],
+  "costs_and_risks": "Los mercados de predicción son contratos binarios todo-o-nada sujetos a riesgo de resolución, comisiones, spreads y liquidez limitada. No constituyen inversión patrimonial. No se incluyen cifras de rendimiento propias.",
+  "data_required": [
+    "Precios de mercado mediante API oficial en modo lectura.",
+    "Tasas base históricas, encuestas y modelos propios independientes para estimar la probabilidad."
+  ],
+  "practical_applicability": "No es operable en XTB Chile. En RoyoQuant se utiliza la lectura read-only de Polymarket como laboratorio educativo para estudiar cómo el mercado traduce incertidumbre en precios.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "XTB Chile no ofrece contratos de mercados de predicción (Polymarket/Kalshi). RoyoQuant integra únicamente lectura read-only de Polymarket para fines de estudio."
+  },
+  "benchmarks": [
+    "Calibración Brier / tasa de acierto de tus propias estimaciones previas",
+    "Precio implícito del mercado (referencia agregada)"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Los mercados de predicción operan en plataformas externas (como Polymarket o Kalshi) con contratos binarios y reglas propias, fuera de XTB Chile. Se estudian conceptualmente mediante la lectura read-only ya disponible en RoyoQuant.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Es una de las mejores herramientas para aprender teorema de Bayes, valor esperado, sesgo de anclaje, criterio de Kelly y humildad epistémica al medir calibración.",
+  "learning_activities": [
+    "Utiliza la integración de lectura read-only de Polymarket existente en RoyoQuant para elegir 3 mercados activos, anotar tu probabilidad estimada antes de mirar la cotización y registrar el contraste en una bitácora sin apostar dinero.",
+    "Pide a un asistente de IA que actúe como entrenador de calibración: propón 5 eventos futuros con tu probabilidad asignada y discute qué evidencia base ignoraste.",
+    "Solicita a la IA un ejemplo numérico sencillo que compare el valor esperado antes y después de descontar comisiones y spread cuando compras un contrato a 0,55."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Wolfers, J. & Zitzewitz, E. (2004). Prediction Markets. Journal of Economic Perspectives, 18(2)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/market-microstructure/prediction-market-mispricing.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado y vinculado a la lectura read-only de Polymarket existente en RoyoQuant."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "market-making",
+    "optimal-execution",
+    "order-book-imbalance"
+  ]
+}

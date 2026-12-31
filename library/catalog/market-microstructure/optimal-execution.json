@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "optimal-execution",
+  "name": "Ejecución óptima (VWAP e implementation shortfall)",
+  "name_original": "Optimal execution (VWAP / implementation shortfall)",
+  "category": "market-microstructure",
+  "level": "intermedio",
+  "summary": "Dividir una orden grande en el tiempo para comprar o vender sin empujar demasiado el precio en contra, equilibrando impacto de mercado y riesgo de deriva.",
+  "problem": "Toda estrategia necesita ejecutar órdenes. Comprar demasiado rápido mueve el precio en contra; comprar demasiado lento expone al riesgo de que el precio suba mientras se espera.",
+  "foundation": {
+    "economic": "El impacto de mercado crece aproximadamente con la raíz cuadrada del tamaño de la orden respecto al volumen diario, por lo que repartir la ejecución suele reducir el costo total frente a una sola orden agresiva.",
+    "mathematical": "Ley empírica de raíz cuadrada del impacto: costo ≈ σ · √(Q / V), donde σ es la volatilidad, Q el tamaño de la orden y V el volumen diario. Implementation shortfall mide la diferencia entre el precio de decisión (arrival price) y el precio medio real de ejecución.",
+    "scientific": "Almgren y Chriss (2001) establecieron el marco clásico de ejecución óptima que equilibra impacto y varianza. La ley de raíz cuadrada del impacto y los algoritmos VWAP son estándares ampliamente replicados en la industria institucional."
+  },
+  "rules": [
+    "Estimar el impacto potencial en función de la volatilidad y del tamaño de la orden frente al volumen diario típico.",
+    "Si se usa VWAP, fraccionar la orden en proporción a la curva histórica de volumen intradía.",
+    "Registrar siempre el precio de llegada (cuando se tomó la decisión) y medir la desviación real de cada ejecución.",
+    "Ajustar la urgencia según el riesgo de que el precio derive en contra."
+  ],
+  "applicability_conditions": [
+    "Marco conceptual útil para cualquier inversor que quiera entender por qué el deslizamiento (slippage) afecta los resultados reales.",
+    "Especialmente relevante en operaciones grandes o activos con liquidez limitada."
+  ],
+  "failure_modes": [
+    "Pruebas históricas que asumen ejecución exacta al precio de cierre con impacto cero, generando expectativas irreales.",
+    "Dividir una orden demasiado en activos volátiles cuando ocurre una noticia relevante y el precio se escapa.",
+    "Perfiles de volumen intradía atípicos en días de vencimiento, feriados o anuncios macroeconómicos."
+  ],
+  "costs_and_risks": "No busca generar ganancia por sí misma, sino reducir la pérdida invisible por impacto de mercado y deslizamiento. Para montos pequeños en ETF líquidos de contado, el impacto suele ser mínimo frente al spread bid-ask y el costo de conversión USD/CLP. No se incluyen cifras propias de rendimiento.",
+  "data_required": [
+    "Perfiles de volumen intradía del instrumento.",
+    "Registro propio de órdenes enviadas y precios reales de ejecución.",
+    "Volatilidad reciente del activo."
+  ],
+  "practical_applicability": "Para una persona en Chile que opera montos patrimoniales modestos en ETF muy líquidos vía XTB, no requiere algoritmos VWAP complejos; sí enseña buenas prácticas como usar órdenes límite y evitar operar en la apertura o cierre con spreads amplios.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "XTB Chile no ofrece algoritmos institucionales de ejecución (VWAP/IS). El concepto se estudia para mejorar la disciplina de ejecución manual."
+  },
+  "benchmarks": [
+    "Precio de llegada (arrival price)",
+    "VWAP del día de ejecución"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Es un marco de ejecución institucional, no una estrategia direccional de cartera ni algo que una persona en XTB Chile pueda automatizar mediante algoritmos VWAP. Se estudia para comprender costos implícitos y deslizamiento.",
+  "scientific_status": "replicada_amplia",
+  "educational_value": "Enseña a ver los costos ocultos de operar: spread, impacto de mercado y deslizamiento, evitando caer en la trampa de backtests perfectos sin fricciones.",
+  "learning_activities": [
+    "Pide a un asistente de IA que simule con un ejemplo numérico cómo se aplica la ley de raíz cuadrada del impacto al comprar el 1% vs el 10% del volumen diario de una acción.",
+    "Diseña con IA una lista de verificación de 5 pasos antes de enviar una orden manual (horario de mercado, tipo de orden límite vs mercado, spread visible, liquidez).",
+    "Calcula en una hoja de cálculo virtual el implementation shortfall de una compra simulada en 3 tramos frente a una compra hipotética inmediata."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Almgren, R. & Chriss, N. (2001). Optimal Execution of Portfolio Transactions. Journal of Risk, 3(2)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/market-microstructure/optimal-execution.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado y reclasificado como conceptual para el contexto patrimonial USD/CLP y XTB Chile."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "market-making",
+    "order-book-imbalance",
+    "prediction-market-mispricing"
+  ]
+}

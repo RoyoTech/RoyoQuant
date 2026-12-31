@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "id": "industry-momentum",
+  "name": "Momentum sectorial / de industrias",
+  "name_original": "Industry / sector momentum",
+  "category": "equities",
+  "level": "principiante",
+  "summary": "En lugar de elegir acciones individuales, ordena sectores completos mediante ETFs líquidos y mantiene los que han liderado recientemente.",
+  "problem": "Busca capturar el momentum de forma más simple, barata y diversificada que operar decenas de acciones individuales, reduciendo el riesgo específico de cada empresa.",
+  "foundation": {
+    "economic": "Las noticias macroeconómicas, regulatorias o de cadena de suministro se difunden gradualmente entre empresas de un mismo sector. Cuando un sector lidera en fundamentos y flujos institucionales, la tendencia relativa suele persistir durante varios meses.",
+    "mathematical": "Para cada ETF sectorial s en el universo S, se calcula r_s(t) = (P_adj,s(t) / P_adj,s(t−L)) − 1 (con ventana L de 6 o 12 meses, opcionalmente omitiendo el último mes). Se seleccionan los k=3 sectores líderes con pesos iguales (1/k) y se rebalancea mensualmente.",
+    "scientific": "Moskowitz y Grinblatt (1999) documentaron que gran parte del momentum observado en acciones individuales se explica por el momentum de sus industrias. Estudios posteriores en ETFs sectoriales encuentran resultados más moderados y sensibles a la elección exacta de sectores, ventana temporal y rotación, especialmente en mercados laterales o dominados por un solo sector (como tecnología en la década reciente)."
+  },
+  "rules": [
+    "Definir un universo fijo de ETFs sectoriales líquidos (por ejemplo, los 9–11 sectores del S&P 500: XLK, XLF, XLE, XLV, XLI, XLP, XLY, XLU, XLB).",
+    "Al cierre de cada mes, calcular el retorno pasado de 6 o 12 meses de cada ETF.",
+    "Mantener en pesos iguales los 3 sectores líderes durante el mes siguiente.",
+    "Opcional (variante defensiva): pasar a efectivo o bonos del Tesoro si los sectores líderes tienen retorno negativo."
+  ],
+  "applicability_conditions": [
+    "ETFs sectoriales líquidos con largos historiales y spreads ajustados.",
+    "Evaluación honesta comparando neto de costos contra mantener SPY sin rotar."
+  ],
+  "failure_modes": [
+    "Pocos activos concentrados en solo 3 sectores generan alta desviación (tracking error) frente al S&P 500.",
+    "Sensibilidad a la lista exacta de sectores y al parámetro de ventana (riesgo de sobreajuste si se prueban muchas combinaciones).",
+    "Látigos (whipsaws) en cambios bruscos de liderazgo sectorial, por ejemplo cuando rotan tasas de interés o ciclos económicos."
+  ],
+  "costs_and_risks": "Al operar solo largo mediante ETFs líquidos con rebalanceo mensual, los costos operativos son mucho menores que en acciones individuales. Sin embargo, cambiar de sector cada mes puede generar entre 10 y 20 operaciones anuales, spreads, posible fricción tributaria por ganancias realizadas en Chile y riesgo de quedarse atrás en el rally de un sector recién castigado.",
+  "data_required": [
+    "Precios diarios ajustados por dividendos de ETFs sectoriales líquidos (disponibles gratis en Yahoo Finance)"
+  ],
+  "practical_applicability": "Implementable manualmente en XTB Chile usando ETFs sectoriales de EE. UU. al contado, sin apalancamiento. Aun así, debe tratarse como hipótesis pendiente hasta verificar en RoyoQuant si realmente aporta valor neto de costos frente a mantener SPY.",
+  "xtb_chile": {
+    "implementable": true,
+    "instruments": [
+      "XLK",
+      "XLF",
+      "XLE",
+      "XLV",
+      "XLI",
+      "XLP",
+      "XLY",
+      "XLU",
+      "XLB"
+    ],
+    "notes": "Operación manual mensual solo largo con ETFs líquidos al contado. Considerar spreads, tamaño mínimo de orden y efecto tributario al realizar ganancias frente a comprar y mantener SPY."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "RSP (Invesco S&P 500 Equal Weight ETF)"
+  ],
+  "classification": "hipotesis_pendiente",
+  "classification_rationale": "Es una adaptación sencilla, sin ventas en corto y ejecutable en XTB Chile con ETFs sectoriales. Queda pendiente de validación rigurosa neta de costos y fuera de muestra en el motor Rust de RoyoQuant frente a SPY.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Muestra cómo simplificar una idea académica compleja (acciones individuales long-short) a una hipótesis práctica con ETFs solo largo, y enseña el concepto de tracking error y costo tributario por rotación.",
+  "learning_activities": [
+    "Compara en Yahoo Finance qué sectores lideraron en 2022 frente a 2023 para visualizar qué tan rápido cambia el liderazgo sectorial.",
+    "Pídele a tu agente de IA que explique la diferencia entre 'elegir los 3 mejores sectores' y 'comprar el S&P 500 completo' en términos de diversificación y riesgo."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": "code/strategies/momentum_cross_sectional.py"
+  },
+  "references": [
+    "Moskowitz, T. J. & Grinblatt, M. (1999). Do Industries Explain Momentum? Journal of Finance, 54(4).",
+    "Jegadeesh, N. & Titman, S. (1993). Returns to Buying Winners and Selling Losers: Implications for Stock Market Efficiency. Journal of Finance, 48(1)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/industry-momentum.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado con consideraciones de tracking error e impuestos en Chile. Nota: el README de la fuente marca código dedicado, pero reutiliza momentum_cross_sectional.py."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "cross-sectional-momentum",
+    "52-week-high",
+    "residual-momentum"
+  ]
+}

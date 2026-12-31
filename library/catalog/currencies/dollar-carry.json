@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "id": "dollar-carry",
+  "name": "Carry del dólar (USD vs cesta global)",
+  "name_original": "Dollar carry",
+  "category": "currencies",
+  "level": "intermedio",
+  "summary": "En vez de comparar monedas extranjeras entre sí, observa el diferencial promedio de tasas frente a EE. UU. para decidir si estar largo en una cesta global contra el dólar o largo en dólares.",
+  "problem": "Decidir tácticamente cuándo mantener exposición al dólar estadounidense frente a una cesta diversificada de otras monedas según el ciclo global de tasas de interés.",
+  "foundation": {
+    "economic": "Cuando la economía global se desacelera y las tasas en EE. UU. caen respecto al resto del mundo, los inversionistas exigen una prima por sostener riesgo cambiario global. A la inversa, cuando las tasas estadounidenses lideran, el dólar suele ofrecer mejor remuneración y protección contracíclica.",
+    "mathematical": "Sea AFD_t el descuento forward promedio de una cesta de monedas extranjeras frente al USD (aproximado por i_extranjero_promedio - i_USD). Si AFD_t > 0, se adopta posición larga en la cesta y corta en USD; si AFD_t <= 0, se adopta posición larga en USD y corta en la cesta.",
+    "scientific": "Lustig, Roussanov & Verdelhan (2014) documentaron que la señal de descuento forward promedio predice los retornos excedentes del dólar a lo largo del ciclo económico. Sin embargo, dado que el signo del diferencial cambia pocas veces por década, el número de decisiones independientes es muy bajo y la confianza estadística exige cautela."
+  },
+  "rules": [
+    "Definir una cesta diversificada de monedas líquidas (p. ej. G10) y sus tasas de interés o forwards a 1 mes frente al USD.",
+    "Calcular cada mes el diferencial promedio entre las tasas extranjeras y la tasa de EE. UU.",
+    "Si el promedio es positivo, comprar la cesta contra el dólar.",
+    "Si el promedio es negativo o cero, comprar dólares contra la cesta.",
+    "Revisar la señal mensualmente."
+  ],
+  "applicability_conditions": [
+    "Estudio conceptual y macroeconómico para comprender ciclos del dólar global.",
+    "No es apta como estrategia minorista de ejecución manual al contado por requerir forwards/cortos."
+  ],
+  "failure_modes": [
+    "Muy pocos cambios de señal independientes a lo largo de décadas, lo que hace difícil descartar que el resultado dependa de unos pocos ciclos macro.",
+    "En episodios de estrés agudo, el dólar suele apreciarse abruptamente como refugio incluso si sus tasas han bajado (efecto 'sonrisa del dólar').",
+    "Costos de transacción y rollover erosionan el diferencial en cuentas minoristas."
+  ],
+  "costs_and_risks": "Al requerir posiciones largas y cortas mediante forwards, futuros o CFDs sobre una cesta completa de divisas, los spreads acumulados y el financiamiento overnight son altos para personas individuales. Para un inversionista en Chile, añade complejidad y riesgo sobre la exposición natural USD/CLP que ya tiene cualquier cartera internacional.",
+  "data_required": [
+    "Tasas de interés de corto plazo o precios forward de una cesta de monedas frente al USD.",
+    "Tipos de cambio spot diarios o mensuales."
+  ],
+  "practical_applicability": "Más útil como brújula macroeconómica para entender el entorno de tasas del dólar que como estrategia operable directamente en XTB Chile contado.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Requiere forwards, futuros o CFDs de una cesta de monedas contra USD; no implementable manualmente al contado sin apalancamiento en XTB Chile."
+  },
+  "benchmarks": ["Índice DXY (dólar)", "T-bills en USD"],
+  "classification": "conceptual",
+  "classification_rationale": "Exige forwards/futuros de divisas y ventas en corto sobre una cesta internacional no disponibles al contado en XTB Chile, y presenta pocos cambios independientes por década.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña cómo los diferenciales de tasas globales impulsan el ciclo del dólar y por qué pocas señales independientes limitan la certeza estadística de una regla macro.",
+  "learning_activities": [
+    "Pedirle a un agente de IA que explique la diferencia entre el carry transversal de divisas (fx-carry) y el carry del dólar.",
+    "Investigar qué es la «sonrisa del dólar» (dollar smile) y cómo desafía las reglas basadas solo en tasas de interés."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Lustig, H., Roussanov, N., & Verdelhan, A. (2014). Countercyclical Currency Risk Premia. Journal of Financial Economics, 111(3), 527-553."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/currencies/dollar-carry.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, clasificado como conceptual y ampliado con el riesgo del número reducido de ciclos independientes y la dinámica del dólar como refugio."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["fx-carry", "currency-momentum", "currency-value"]
+}

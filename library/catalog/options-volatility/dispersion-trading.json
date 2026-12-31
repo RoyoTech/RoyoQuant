@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "id": "dispersion-trading",
+  "name": "Operación de dispersión (prima de correlación)",
+  "name_original": "Dispersion trading",
+  "category": "options-volatility",
+  "level": "avanzado",
+  "summary": "Vender volatilidad de un índice bursátil y comprar volatilidad de las acciones que lo componen para apostar a que las acciones se moverán menos sincronizadas de lo descontado.",
+  "problem": "Explora la diferencia entre el miedo sistémico (correlación esperada entre todas las acciones al caer juntas) y la volatilidad individual de cada empresa.",
+  "foundation": {
+    "economic": "Los inversores institucionales suelen pagar una prima elevada para protegerse contra caídas generalizadas del mercado, momento en el cual las correlaciones entre acciones se disparan simultáneamente.",
+    "mathematical": "La varianza del índice depende de las varianzas individuales y las correlaciones: σ²_índice = Σ w_i² σ_i² + Σ_{i≠j} w_i w_j σ_i σ_j ρ_{ij}. Al vender straddles del índice y comprar straddles ponderados de los mayores componentes (cubriendo delta diariamente), la posición queda expuesta negativamente a la correlación realizada frente a la implícita.",
+    "scientific": "Driessen, Maenhout y Vilkov (2009) documentaron la existencia de una prima de riesgo de correlación en opciones sobre acciones. Sin embargo, los altos costos de operar decenas de patas y las pérdidas severas en crisis la convierten en una estrategia reservada a mesas institucionales."
+  },
+  "rules": [
+    "Vender straddles (combinación de call y put) sobre el índice de referencia.",
+    "Comprar straddles sobre los principales componentes del índice, ponderados por su peso en el índice.",
+    "Cubrir el riesgo direccional (delta-hedge) diariamente.",
+    "Mantener hasta el vencimiento o rotar mensualmente."
+  ],
+  "applicability_conditions": [
+    "Estudio conceptual de opciones, volatilidad implícita y correlación entre activos.",
+    "Operación real exclusiva de escritorios profesionales con acceso a mercados líquidos de opciones y costos institucionales."
+  ],
+  "failure_modes": [
+    "Durante caídas bruscas del mercado, las correlaciones suben abruptamente hacia 1 y generan pérdidas severas.",
+    "Múltiples patas (decenas de contratos de opciones) multiplican spreads, comisiones y errores de ejecución.",
+    "Rebalanceo diario de delta costoso en entornos volátiles."
+  ],
+  "costs_and_risks": "Estrategia de altísima complejidad operativa con costos transaccionales elevados por la cantidad de contratos simultáneos y riesgo de cola cuando la correlación se dispara en crisis. No se incluyen cifras propias de rendimiento.",
+  "data_required": [
+    "Volatilidades implícitas y cadenas de opciones completas del índice y de cada uno de sus componentes.",
+    "Series de precios para cobertura diaria de delta."
+  ],
+  "practical_applicability": "Totalmente fuera del alcance de operación manual de una persona en Chile vía XTB contado. Se estudia exclusivamente para entender por qué la diversificación falla en pánicos y cómo se valoran los riesgos sistémicos.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "XTB Chile no ofrece negociación de opciones listadas sobre índices ni acciones individuales al contado."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "Índice de referencia sin cobertura de volatilidad"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Estrategia de escritorio profesional que requiere opciones sobre índices y decenas de acciones, superficies de volatilidad implícita y cobertura delta diaria.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña de manera concreta cómo la correlación entre acciones determina la volatilidad de una cartera y por qué los seguros contra caídas del mercado son estructuralmente caros.",
+  "learning_activities": [
+    "Pide a un asistente de IA un ejemplo numérico simple con 2 acciones ficticias que suben y bajan alternadamente (baja correlación) frente a caer juntas (correlación = 1) y muestra cómo cambia la volatilidad del índice.",
+    "Simula con IA una conversación donde explicas por qué en una crisis financiera la correlación entre activos distintos suele aumentar justo cuando más necesitas diversificación.",
+    "Pregunta a la IA qué significa 'vender un straddle' y 'cubrir delta' sin fórmulas complicadas, usando un ejemplo en dólares virtuales."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Driessen, J., Maenhout, P. J. & Vilkov, G. (2009). The Price of Correlation Risk: Evidence from Equity Options. Journal of Finance, 64(3)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/options-volatility/dispersion-trading.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado y reclasificado como conceptual para el contexto patrimonial USD/CLP y XTB Chile."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "volatility-risk-premium",
+    "vix-futures-basis"
+  ]
+}

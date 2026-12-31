@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "id": "quality-profitability",
+  "name": "Calidad y rentabilidad bruta (Quality / Gross Profitability)",
+  "name_original": "Quality / gross profitability",
+  "category": "equities",
+  "level": "intermedio",
+  "summary": "Busca empresas que generan mucha ganancia bruta respecto a sus activos, con finanzas sólidas y utilidades estables, evitando negocios frágiles.",
+  "problem": "Complementa al enfoque de valor (comprar barato) identificando compañías cuya eficiencia operativa tiende a persistir en el tiempo.",
+  "foundation": {
+    "economic": "El mercado suele subestimar qué tan persistente es una alta rentabilidad operativa en empresas con ventajas competitivas. Además, en periodos de incertidumbre macroeconómica, los inversionistas tienden a refugiarse en compañías sólidas y poco endeudadas ('flight to quality').",
+    "mathematical": "Rentabilidad_bruta_i = (Ingresos_i − Costo_de_bienes_vendidos_i) / Activos_totales_i. En la versión académica se ordena anualmente, comprando el 30% superior y vendiendo en corto el 30% inferior, o combinando el puntaje con métricas de valor.",
+    "scientific": "Novy-Marx (2013) mostró que la rentabilidad bruta tenía un poder predictivo comparable al valor clásico y una correlación baja o negativa con este. Fama y French (2015) incluyeron la rentabilidad operativa (RMW: Robust Minus Weak) en su modelo de cinco factores, y Asness, Frazzini y Pedersen (2019) replicaron una definición más amplia ('Quality Minus Junk') en múltiples mercados globales."
+  },
+  "rules": [
+    "En la versión académica: calcular rentabilidad bruta sobre activos con datos contables point-in-time.",
+    "Ordenar el universo una vez al año (y opcionalmente combinar el ranking con un indicador de valor).",
+    "En la versión práctica para inversionistas individuales: utilizar un ETF de factor calidad (como QUAL) solo largo y evaluar su desempeño frente a SPY."
+  ],
+  "applicability_conditions": [
+    "Horizonte de inversión de varios años para atravesar ciclos en que las acciones especulativas lideran temporalmente.",
+    "Para operación manual minorista, uso de ETFs diversificados en vez de replicar la selección individual."
+  ],
+  "failure_modes": [
+    "Existen decenas de definiciones distintas de 'calidad' (ROE, márgenes, deuda, estabilidad), lo que abre espacio al sobreajuste si se elige la mejor en retrospectiva.",
+    "Es un factor muy popular entre fondos institucionales (crowding), por lo que las empresas de alta calidad suelen cotizar a múltiplos exigentes.",
+    "La replicación directa sobre acciones individuales requiere fundamentales point-in-time y ventas en corto."
+  ],
+  "costs_and_risks": "Mediante un ETF de factor calidad de bajo costo (p. ej. QUAL), la rotación interna ocurre dentro del fondo con costos operativos muy bajos para el usuario. Aun así, un ETF de calidad puede quedarse atrás del S&P 500 durante recuperaciones agresivas lideradas por empresas muy endeudadas o de alto riesgo.",
+  "data_required": [
+    "Para la versión académica: estados financieros point-in-time con fechas de reporte",
+    "Para la versión con ETFs: precios diarios ajustados de QUAL y SPY"
+  ],
+  "practical_applicability": "Implementable en XTB Chile de forma simple mediante ETFs factoriales de calidad al contado sin apalancamiento (como QUAL), aunque no como estrategia long-short de acciones individuales. Pendiente de evaluar en RoyoQuant si mejora el perfil patrimonial frente a SPY.",
+  "xtb_chile": {
+    "implementable": true,
+    "instruments": [
+      "QUAL",
+      "SPHQ"
+    ],
+    "notes": "Accesible solo largo mediante ETFs de calidad al contado. La construcción académica pura long-short con fundamentales point-in-time no es operable manualmente."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "VTV (Vanguard Value ETF)"
+  ],
+  "classification": "hipotesis_pendiente",
+  "classification_rationale": "Es uno de los factores con mayor respaldo académico moderno (Novy-Marx, 2013; Fama-French, 2015; Asness et al., 2019) y es accesible vía ETFs en XTB Chile. Queda como hipótesis pendiente para validar su aporte real frente a SPY neto de costos en RoyoQuant.",
+  "scientific_status": "replicada_amplia",
+  "educational_value": "Enseña el concepto de rentabilidad bruta frente a utilidad neta, el factor RMW de Fama-French, la combinación 'calidad + valor' y el riesgo de multiplicar definiciones ('factor zoo').",
+  "learning_activities": [
+    "Pídele a tu agente de IA que explique por qué Novy-Marx (2013) prefirió la utilidad bruta (antes de gastos de investigación y venta) sobre la utilidad neta.",
+    "Compara las 10 principales posiciones de un ETF de calidad (QUAL) con las del S&P 500 (SPY)."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Novy-Marx, R. (2013). The Other Side of Value: The Gross Profitability Premium. Journal of Financial Economics, 108(1).",
+    "Fama, E. F. & French, K. R. (2015). A Five-Factor Asset Pricing Model. Journal of Financial Economics, 116(1).",
+    "Asness, C. S., Frazzini, A. & Pedersen, L. H. (2019). Quality Minus Junk. Review of Accounting Studies, 24(1)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/quality-profitability.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado con el factor RMW y diferenciado entre la construcción académica y el uso de ETFs en XTB Chile."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "value-book-to-market",
+    "piotroski-f-score",
+    "accrual-anomaly",
+    "low-volatility"
+  ]
+}

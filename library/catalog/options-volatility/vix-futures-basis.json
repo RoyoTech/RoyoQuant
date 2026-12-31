@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "id": "vix-futures-basis",
+  "name": "Base de futuros del VIX (contango y backwardation)",
+  "name_original": "VIX futures basis",
+  "category": "options-volatility",
+  "level": "avanzado",
+  "summary": "Operar la diferencia entre el precio de los futuros del índice de volatilidad VIX y el VIX al contado, aprovechando la pendiente de la curva.",
+  "problem": "Explora la misma lógica de seguro contra pánico que la prima de volatilidad, pero expresada a través de la curva temporal de futuros sobre volatilidad.",
+  "foundation": {
+    "economic": "En condiciones normales los inversores pagan más por protección futura que por volatilidad actual, generando contango (futuro > contado). Al acercarse el vencimiento, el futuro tiende a converger hacia el nivel del contado.",
+    "mathematical": "Roll diario estimado: roll = (F_1 − VIX_spot) / días_al_vencimiento, donde F_1 es el futuro frontal. La regla de referencia corta futuros cuando roll > +0,10 puntos por día y compra cuando roll < −0,10, cubriendo la beta de renta variable con futuros sobre índice.",
+    "scientific": "Simon y Campasano (2014) estudiaron la base de los futuros del VIX y sus estrategias asociadas. Aunque el mecanismo de contango es bien conocido, los picos violentos de volatilidad (como febrero de 2018) destruyeron varios productos estructurados de volatilidad corta."
+  },
+  "rules": [
+    "Calcular diariamente el roll entre el futuro frontal del VIX y el VIX spot dividido por los días restantes hasta liquidación.",
+    "En simulación, tomar posición corta en futuros del VIX cuando el roll sea muy positivo (contango pronunciado) y larga cuando sea muy negativo (backwardation).",
+    "Cubrir la exposición direccional al mercado accionario usando futuros sobre índice.",
+    "Mantener tamaños minúsculos y límites estrictos de pérdida debido al riesgo de saltos extremos."
+  ],
+  "applicability_conditions": [
+    "Estudio conceptual de curvas de futuros (contango y backwardation) y riesgo de cola.",
+    "No apta para inversores minoristas sin acceso institucional ni comprensión profunda de productos de volatilidad."
+  ],
+  "failure_modes": [
+    "La volatilidad puede multiplicarse en un solo día, generando pérdidas catastróficas e instantáneas para posiciones cortas.",
+    "Riesgo de colapso estructural en productos inversos o apalancados de VIX (episodio Volmageddon de febrero de 2018).",
+    "Desalineación de la cobertura con futuros sobre índice durante choques rápidos."
+  ],
+  "costs_and_risks": "Implica riesgo de ruina extremo en eventos de pánico repentino, costos de rotación de contratos (roll) y exigencias de margen variables. No se incluyen cifras propias de rendimiento.",
+  "data_required": [
+    "Precios de liquidación de futuros del VIX por vencimiento.",
+    "Valor diario del índice VIX al contado.",
+    "Futuros sobre índice accionario para cobertura de beta."
+  ],
+  "practical_applicability": "No es implementable en XTB Chile con contado sin apalancamiento. Es fundamental como caso de estudio histórico para comprender por qué 'vender volatilidad' puede acumular pequeñas ganancias seguidas de una pérdida devastadora.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "XTB Chile no ofrece futuros del VIX al contado ni cobertura mediante futuros listados sin apalancamiento."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "Índice VIX al contado (referencia de régimen de volatilidad)"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Requiere futuros del VIX, cobertura con futuros de índice y gestión de riesgo de cola extremo; no existe versión de contado sin apalancamiento en XTB Chile.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña qué significan contango y backwardation en una curva de futuros y por qué los riesgos asimétricos ('ganar poco muchas veces, perder mucho una vez') engañan en métricas promedio.",
+  "learning_activities": [
+    "Pide a un asistente de IA que te explique el episodio de febrero de 2018 ('Volmageddon') y cómo la caída repentina de productos cortos de volatilidad ilustra el riesgo de cola.",
+    "Simula con IA una curva de futuros en contango (futuros más caros que hoy) y en backwardation (futuros más baratos que hoy) con números simples y calcula el roll diario.",
+    "Discute con IA por qué un gráfico de ganancias muy suave y constante antes de un crash puede ser una señal de alerta en lugar de una señal de seguridad."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Simon, D. P. & Campasano, J. (2014). The VIX Futures Basis: Evidence and Trading Strategies. Journal of Derivatives, 21(3)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/options-volatility/vix-futures-basis.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado y reclasificado como conceptual para el contexto patrimonial USD/CLP y XTB Chile."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "volatility-risk-premium",
+    "dispersion-trading"
+  ]
+}

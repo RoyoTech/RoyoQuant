@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "id": "regime-adaptive-ensemble",
+  "name": "Ensamblaje adaptativo por régimen de mercado",
+  "name_original": "Adaptive Regime-Switching Ensemble",
+  "category": "royoquant-core",
+  "level": "avanzado",
+  "summary": "Combina cuatro estrategias (momentum, paridad de riesgo, reversión a la media y portafolio universal) cambiando cuánto pesa cada una según si el mercado está en estrés, en tendencia alcista o lateral.",
+  "problem": "Intentar evitar que una sola estrategia falle mal en un entorno adverso mezclando enfoques distintos según la volatilidad y tendencia reciente.",
+  "foundation": {
+    "economic": "Los mercados atraviesan distintos regímenes (calma alcista, rangos laterales y pánico de alta volatilidad). Inspirado en Guidolin & Timmermann (2007), un ensamblaje busca dar más protagonismo a estrategias defensivas en crisis y a seguimiento de tendencia cuando hay alzas sostenidas.",
+    "mathematical": "Sobre el retorno equiponderado del universo, se calcula volatilidad larga (126d), corta (21d) y tendencia (63d). Según reglas de umbral fijas: en estrés (vol_corta > 1.25 * vol_larga y vol_corta > 20%) mezcla [0.10 Momentum, 0.55 RiskParity, 0.15 MeanRev, 0.20 Cover]; en tendencia alcista (trend_63 > 4%) mezcla [0.45, 0.20, 0.05, 0.30]; en rango lateral usa [0.15, 0.30, 0.25, 0.30]. Se proyecta al simplex.",
+    "scientific": "Los modelos de cambio de régimen tienen respaldo conceptual en econometría financiera (Guidolin & Timmermann, 2007), pero en la práctica sufren riesgo severo de sobreajuste por acumular múltiples parámetros (umbrales de volatilidad, ventanas y pesos de mezcla). En la ventana real de 2 años publicada en el README de RoyoQuant, el ensamblaje quedó por debajo del S&P 500 neto de costos y arrastra además el componente débil de reversión a la media."
+  },
+  "rules": [
+    "Esperar 63 días hábiles de historial.",
+    "Cada 15 días hábiles (~3 semanas), clasificar el régimen actual usando volatilidad corta (21d), larga (126d) y tendencia acumulada (63d) del promedio del universo.",
+    "Seleccionar el vector de pesos de mezcla correspondiente al régimen detectado (estrés, alcista o lateral).",
+    "Calcular los pesos objetivo de las cuatro sub-estrategias, combinarlos linealmente y proyectar al simplex (solo largos, suma 100%)."
+  ],
+  "applicability_conditions": [
+    "Investigación y aprendizaje sobre meta-estrategias, detección de regímenes y riesgo de complejidad.",
+    "Laboratorio de simulación en RoyoQuant para medir si la complejidad adicional supera a sus componentes simples."
+  ],
+  "failure_modes": [
+    "Exceso de grados de libertad: múltiples umbrales y ponderaciones arbitrarias facilitan el sobreajuste si se ajustan mirando el pasado.",
+    "Rezago en la detección de régimen: al entrar o salir rápido de un pánico, la mezcla puede cambiar tarde.",
+    "Contaminación de componentes débiles: incluye a `mean_reversion` (que fue rechazada individualmente), restando solidez en regímenes laterales o bajistas."
+  ],
+  "costs_and_risks": "Al rebalancear cada 15 días hábiles y combinar cuatro sub-estrategias con dinámicas distintas, la rotación y la dificultad para auditar cada operación son mayores que en estrategias individuales. No usa apalancamiento ni ventas en corto.",
+  "data_required": [
+    "Precios diarios ajustados de SPY, QQQ, TLT, GLD y VT."
+  ],
+  "practical_applicability": "No recomendable para operación manual patrimonial en Chile por su complejidad algorítmica y cadencia de tres semanas. Su valor es demostrar con datos honestos que 'más complejo' no significa 'mejor'.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "notes": "Aunque opera ETFs disponibles al contado en XTB Chile, su estructura de meta-estrategia con cuatro motores y rebalanceo cada 15 días hábiles es adecuada solo para investigación y simulación."
+  },
+  "benchmarks": ["SPY (S&P 500 TR)", "60/40 SPY/IEF", "Risk Parity (volatilidad inversa)", "CRP equiponderada"],
+  "classification": "experimental",
+  "classification_rationale": "Meta-estrategia útil para investigar regímenes en RoyoQuant, pero con demasiados parámetros fijos y rotación frecuente para recomendarla en gestión patrimonial manual sin evidencia robusta fuera de muestra.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña el concepto de cambio de régimen (regime switching), el riesgo de sobre-ingeniería y por qué siempre hay que comparar un ensamblaje complejo contra sus piezas más simples.",
+  "learning_activities": [
+    "Comparar en RoyoQuant el ensamblaje adaptativo frente a sus cuatro componentes por separado y frente a Buy & Hold.",
+    "Pedirle a un agente de IA que enumere todos los hiperparámetros escondidos en `RegimeSwitchingAdaptive` y explique cómo influyen en el riesgo de sobreajuste."
+  ],
+  "implementation": {
+    "rust_strategy_id": "regime_adaptive",
+    "params": {},
+    "universe": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "python_reference": null
+  },
+  "references": [
+    "Guidolin, M., & Timmermann, A. (2007). Asset Allocation under Multivariate Regime Switching. Journal of Economic Dynamics and Control, 31(11), 3503-3544."
+  ],
+  "provenance": {
+    "source": "royoquant",
+    "source_url": "https://github.com/RoyoTech/RoyoQuant/blob/main/crates/royoquant-core/src/strategies.rs",
+    "source_commit": null,
+    "license": "MIT",
+    "original_author": "RoyoTech",
+    "adapted_by": "RoyoQuant",
+    "changes": "Ficha inicial creada directamente a partir de la implementación Rust `RegimeSwitchingAdaptive` en `royoquant-core`."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["momentum-trend-126d", "risk-parity-inverse-vol", "mean-reversion-20d", "cover-universal-portfolio"]
+}

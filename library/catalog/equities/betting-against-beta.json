@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "betting-against-beta",
+  "name": "Apuesta contra beta (Betting Against Beta, BAB)",
+  "name_original": "Betting against beta",
+  "category": "equities",
+  "level": "avanzado",
+  "summary": "Propone comprar activos de baja sensibilidad al mercado con apalancamiento y vender en corto los de alta sensibilidad para obtener exposición neutral al índice.",
+  "problem": "Explota el aplanamiento de la línea de mercado de valores frente a lo que predice el modelo CAPM clásico cuando muchos inversionistas no pueden usar apalancamiento.",
+  "foundation": {
+    "economic": "Los inversionistas institucionales y minoristas con restricciones de apalancamiento buscan mayor potencial de ganancia sobrepagando por acciones de alta beta (efecto lotería y sustitución de apalancamiento). Esto reduce el retorno esperado por unidad de riesgo en activos agresivos frente a los defensivos.",
+    "mathematical": "β_i = Cov(r_i, r_m) / Var(r_m), contraído (shrinkage) hacia 1: β_shrunk = w·β_est + (1−w)·1. El portafolio BAB escala la pata larga por 1/β_L y la pata corta por 1/β_H para lograr beta neta cero: r_BAB = (1/β_L)·(r_L − r_f) − (1/β_H)·(r_H − r_f).",
+    "scientific": "Frazzini y Pedersen (2014) documentaron resultados notables en acciones, bonos y mercados internacionales. Sin embargo, críticas posteriores como Novy-Marx y Velikov (2022) muestran que una parte sustancial de la prima reportada provenía de microcaps poco líquidas, ponderación equitativa y la forma específica de estimar y truncar betas; al corregir por liquidez y costos realistas, el efecto se debilita fuertemente."
+  },
+  "rules": [
+    "Estimar la beta de cada acción frente al índice de mercado usando aproximadamente un año de retornos diarios (aplicando shrinkage hacia 1 para reducir ruido).",
+    "Clasificar el universo y seleccionar el tercio de menor beta (pata larga) y el tercio de mayor beta (pata corta).",
+    "Escalar la pata larga (con apalancamiento) y la pata corta para que cada lado tenga beta igual a 1, buscando beta neta cero.",
+    "Rebalancear mensualmente y descontar tanto costos de transacción como costos de financiamiento y préstamo."
+  ],
+  "applicability_conditions": [
+    "Acceso institucional a financiamiento barato, margen y préstamo de acciones líquido.",
+    "Control estricto del riesgo de financiamiento y liquidez durante crisis sistémicas."
+  ],
+  "failure_modes": [
+    "Requiere apalancamiento en la pata larga y ventas en corto, exponiendo a llamadas de margen (margin calls) en crisis.",
+    "Los costos de financiamiento y de préstamo de acciones (especialmente en acciones de alta beta) pueden consumir la ventaja teórica.",
+    "Las estimaciones de beta son ruidosas y cambian abruptamente en episodios de estrés de mercado.",
+    "Sensibilidad metodológica: gran parte de la prima histórica depende de la inclusión de acciones muy pequeñas e ilíquidas (Novy-Marx y Velikov, 2022)."
+  ],
+  "costs_and_risks": "Al ser una estrategia apalancada y long-short con rebalanceo mensual, los costos reales incluyen spreads, comisiones, intereses de financiamiento sobre la pata larga, tarifas de préstamo de valores sobre la pata corta y riesgo de liquidación forzada en escenarios de estrés. No apta para capital patrimonial minorista.",
+  "data_required": [
+    "Precios diarios ajustados de un universo amplio de acciones y de un índice de mercado",
+    "Tasa libre de riesgo histórica y tasas de financiamiento/préstamo realistas"
+  ],
+  "practical_applicability": "Conceptual para personas en Chile: no es viable en XTB Chile en contado sin apalancamiento. La forma práctica y mucho más simple de estudiar el fenómeno defensivo es la anomalía de baja volatilidad (sin apalancamiento ni cortos).",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Requiere apalancamiento en la pata larga, ventas en corto y financiamiento en margen. Incompatible con el enfoque patrimonial de contado sin apalancamiento."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "USMV (iShares MSCI USA Min Vol Factor ETF)"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Aunque la fórmula es elegante, su ejecución real exige apalancamiento, ventas en corto, financiamiento institucional y gestión de llamadas de margen. La literatura reciente cuestiona además su solidez tras costos y exclusión de microcaps.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña el modelo CAPM, qué es beta, el concepto de shrinkage estadístico para estimaciones ruidosas y por qué el apalancamiento oculto y los microcaps pueden inflar estudios académicos.",
+  "learning_activities": [
+    "Pídele a tu agente de IA que compare cómo cambia el perfil de riesgo entre un portafolio de baja beta sin apalancamiento y uno apalancado para llegar a beta 1.",
+    "Revisa la crítica de Novy-Marx y Velikov (2022) al factor BAB para aprender a leer papers financieros con escepticismo sano."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": "code/strategies/betting_against_beta.py"
+  },
+  "references": [
+    "Frazzini, A. & Pedersen, L. H. (2014). Betting Against Beta. Journal of Financial Economics, 111(1).",
+    "Novy-Marx, R. & Velikov, M. (2022). Betting Against Betting Against Beta. Journal of Financial Economics, 143(1)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/betting-against-beta.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado con la crítica de Novy-Marx y Velikov (2022) y aclaraciones de costos de financiamiento."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "low-volatility",
+    "residual-momentum",
+    "quality-profitability"
+  ]
+}

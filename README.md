@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Core-Rust_1.97-f97316.svg)](crates/royoquant-core)
 [![Frontend](https://img.shields.io/badge/UI-React_18_+_TypeScript-3b82f6.svg)](web)
-[![Tests](https://img.shields.io/badge/Tests-6%2F6_PASS-10b981.svg)](crates/royoquant-core)
+[![Tests](https://img.shields.io/badge/Tests-14%2F14_PASS-10b981.svg)](crates/royoquant-core)
 [![Safety](https://img.shields.io/badge/Live_Trading-LOCKED_OFF-6366f1.svg)](crates/royoquant-core/src/risk.rs)
 
 </div>
@@ -35,7 +35,7 @@ RoyoQuant es un **laboratorio abierto de investigación financiera cuantitativa*
 
 | Capacidad | Implementación | Estado |
 | :--- | :--- | :---: |
-| **Motor cuantitativo determinista** | [`royoquant-core`](crates/royoquant-core): 9 estrategias estrictamente causales (`BuyAndHold`, `ConstantRebalanced`, **Thomas Cover Universal Portfolios**, `ExponentiatedGradient`, `MarkowitzMinVar` con shrinkage, `RiskParity`, `MomentumTrend`, `MeanReversion`, `RegimeSwitchingAdaptive`). | ✅ Activo |
+| **Motor cuantitativo determinista** | [`royoquant-core`](crates/royoquant-core): **16 estrategias estrictamente causales** (9 base + 7 patrimoniales/pedagógicas: `fixed_mix`, `sma_trend_filter`, `dual_momentum`, `volatility_target`, `tsmom_vol_scaled`, `seasonal_halloween`, `turn_of_month`) con soporte explícito de `execution_lag=1`, efectivo (`allows_cash()`) y factoría ACA `build_strategy`. | ✅ Activo |
 | **Rigor anti-sobreajuste** | **Deflated Sharpe Ratio (DSR)** (asimetría, curtosis, longitud $T$, $N$ ensayos) + **Probability of Backtest Overfitting (PBO)** vía **CSCV** (Bailey, Borwein, López de Prado & Zhu). | ✅ Activo |
 | **Evaluación contrafactual paralela** | Compara simultáneamente S&P 500 TR, cartera original, CRP, Cover Universal, estrategias individuales y ensamblaje adaptativo bajo capital, fechas, divisas y comisiones idénticas. | ✅ Activo |
 | **Doble moneda (USD y CLP)** | Separa matemáticamente el retorno del activo en USD del efecto cambiario (`CLP=X`): $(1+R_{\text{CLP}}) = (1+R_{\text{USD}})(1+R_{\text{FX}})$. | ✅ Activo |
@@ -44,7 +44,11 @@ RoyoQuant es un **laboratorio abierto de investigación financiera cuantitativa*
 | **Ledger de auditoría inmutable** | Registro *append-only* encadenado con **SHA-256** (inspirado en `tradememory-protocol`) con verificación de integridad `verify_chain()`. Registra experimentos exitosos **y fallidos**. | ✅ Activo |
 | **Datos públicos en vivo (read-only)** | **Yahoo Finance** (OHLCV + cierre ajustado + `CLP=X`) y **Polymarket Gamma API** (probabilidades implícitas, solo lectura). | ✅ Activo |
 | **Laboratorios especializados** | Stress-test de **Crypto 15m Breakout** (`SOL`/`SUI`/`HYPE`, 1x–25x apalancamiento) y simulador **Avellaneda-Stoikov (2008)** de Market Making. | ✅ Activo |
-| **Interfaz web profesional** | 6 módulos: *Overview*, *Counterfactuals*, *Research Lab*, *XTB Manual Desk*, *Markets & Labs*, *Risk & Ledger* con selector instantáneo USD/CLP. | ✅ Activo |
+| **Biblioteca abierta de estrategias** | [`library/`](library/SCHEMA.md): **54 fichas JSON** (44 adaptadas de `awesome-claude-trading` bajo CC BY 4.0 + 10 de `royoquant-core`), con validación anti-autocertificación, linaje (`lineage.parent`) y atribución explícita ([ATTRIBUTION.md](library/ATTRIBUTION.md)). | ✅ Activo |
+| **Máquina del Tiempo anti-leakage** | `crates/royoquant-core/src/replay.rs` + pestaña **Máquina del Tiempo**: truncamiento físico del lado del servidor para decidir solo con información pasada y compararse contra el S&P 500. | ✅ Activo |
+| **CLI para principiantes** | `cargo run --bin royoquant-cli -- library list \| validate \| show <id> \| eval <id> [--lag 1]`. | ✅ Activo |
+| **Prompts socráticos para IA** | [docs/prompts-agentes-ia.md](docs/prompts-agentes-ia.md): `/learn`, `/quiz`, `/critique`, `/explain` y `/experiment` adaptados (MIT) para Pi, OpenCode y agentes compatibles con ACA. | ✅ Activo |
+| **Interfaz web profesional** | 8 módulos: *Overview*, *Biblioteca (54)*, *Máquina del Tiempo*, *Counterfactuals*, *Research Lab*, *XTB Manual Desk*, *Markets & Labs*, *Risk & Ledger* con selector instantáneo USD/CLP. | ✅ Activo |
 
 ---
 
@@ -186,10 +190,13 @@ Revisión completa en [docs/literature-and-repos.md](docs/literature-and-repos.m
 
 Todo el material formativo está versionado dentro de este repositorio:
 
-- **[Filosofía educativa y modelo de negocio](docs/filosofia-educativa-y-modelo.md)** — Pilar fundacional: software gratuito (MIT) + formación comercial para adquirir conocimiento financiero, capacidad de construcción con IA y patrimonio tecnológico propio.
-- **[Programa comercial, malla y mensaje de invitación](docs/curso-6-meses.md)** — Los 6 meses paso a paso, entregables verificables, gancho de credibilidad real (`v0.1.0`) y aviso educativo/regulatorio.
-- **[Roadmap técnico alineado al curso](docs/roadmap-curso.md)** — Qué ya está listo hoy (`v0.1.0`) y qué se incorpora por fase (`v0.2` onboarding cero fricción, `v0.3` FRED/SEC EDGAR/LLM opt-in, `v0.4` Alpaca *paper trading*).
-- **[Landing page del curso](docs/landing/index.html)** — Página autocontenida en HTML/CSS lista para publicar directamente con **GitHub Pages**.
+- [Filosofía educativa y modelo de negocio](docs/filosofia-educativa-y-modelo.md) — Pilar fundacional: software gratuito (MIT) + formación comercial para adquirir conocimiento financiero, capacidad de construcción con IA y patrimonio tecnológico propio.
+- [Programa comercial, malla y mensaje de invitación](docs/curso-6-meses.md) — Los 6 meses paso a paso, los 3 activos propios, Biblioteca (54 fichas) y Máquina del Tiempo.
+- [Roadmap técnico alineado al curso](docs/roadmap-curso.md) — Qué ya está listo hoy y qué sigue (`v0.2` onboarding/CI/`lightweight-charts`, `v0.3` FRED/SEC EDGAR, `v0.4` Alpaca *paper trading*).
+- [Prompts socráticos para agentes IA](docs/prompts-agentes-ia.md) — `/learn`, `/quiz`, `/critique`, `/explain` y `/experiment` listos para Pi u OpenCode.
+- [Auditoría independiente de `awesome-claude-trading`](validation/ritonchain-audit/REPORT.md) — Verificación reproducible de `qtlib.py` (H1 temporalidad **confirmado**, H2 rotación **>11× subestimada**) y los 13 scripts Python (`0/13` con fuga futura en permutación), con `qtlib_fixed.py`.
+- [Atribución y licencias](library/ATTRIBUTION.md) — CC BY 4.0 / MIT para adaptaciones de `@RitOnchain`; `hft.md` solo enlazado (sin licencia abierta explícita).
+- [Landing page del curso](docs/landing/index.html) — Página autocontenida en HTML/CSS lista para publicar directamente con **GitHub Pages**.
 
 ---
 

@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "id": "market-making",
+  "name": "Creación de mercado (Avellaneda-Stoikov)",
+  "name_original": "Market making (Avellaneda–Stoikov)",
+  "category": "market-microstructure",
+  "level": "avanzado",
+  "summary": "Publicar continuamente precios de compra y venta para cobrar la horquilla (spread), ajustando las cotizaciones según el inventario acumulado y la volatilidad.",
+  "problem": "Explica cómo un creador de mercado provee liquidez continua sin quedarse atrapado con demasiado inventario justo antes de un movimiento adverso del precio.",
+  "foundation": {
+    "economic": "Los creadores de mercado reciben una compensación por ofrecer inmediatez a quienes necesitan comprar o vender de inmediato, asumiendo a cambio el riesgo de inventario y de selección adversa.",
+    "mathematical": "Precio de reserva: r(s, q, t) = s − q · γ · σ² · (T − t), donde s es el precio medio, q el inventario, γ la aversión al riesgo y σ la volatilidad. Horquilla óptima total: δ_a + δ_b = γ · σ² · (T − t) + (2 / γ) · ln(1 + γ / k), donde k describe la intensidad de llegada de órdenes.",
+    "scientific": "El modelo de Avellaneda y Stoikov (2008) es una referencia fundacional de control estocástico en microestructura y ha sido ampliamente replicado y extendido en la literatura académica. Su rentabilidad práctica para un particular está severamente limitada por la latencia y las comisiones."
+  },
+  "rules": [
+    "Calcular el precio de reserva desplazando el precio medio en contra del inventario actual.",
+    "Ajustar el ancho total de la horquilla según la volatilidad estimada, el tiempo restante y la intensidad de llegada de órdenes.",
+    "Publicar órdenes límite de compra y venta alrededor del precio de reserva.",
+    "Limitar el inventario máximo permitido y cancelar cotizaciones en mercados excesivamente rápidos."
+  ],
+  "applicability_conditions": [
+    "Estudio conceptual y simulación pedagógica en libros de órdenes simulados.",
+    "En la práctica real solo es viable en escritorios profesionales con datos nivel 2 y conectividad de baja latencia."
+  ],
+  "failure_modes": [
+    "Selección adversa: operadores mejor informados o más rápidos ejecutan solo el lado equivocado de tus órdenes antes de que el precio se mueva.",
+    "Desventaja de latencia frente a firmas de alta frecuencia (HFT) con servidores coubicados.",
+    "Acumulación de inventario en tendencias unilaterales fuertes.",
+    "Comisiones que superan ampliamente el spread capturado."
+  ],
+  "costs_and_risks": "La microestructura hace que las comisiones maker/taker, la prioridad de cola y la latencia decidan si el resultado es positivo o destructivo. Un inversor minorista sin infraestructura compite en clara desventaja. No se reportan cifras propias de rendimiento.",
+  "data_required": [
+    "Datos de libro de órdenes nivel 2 (profundidad y actualizaciones en tiempo real).",
+    "Historial de transacciones ejecutadas (tick-level).",
+    "Conectividad de muy baja latencia y estructura de comisiones maker/taker."
+  ],
+  "practical_applicability": "No es operable manualmente por una persona en Chile vía XTB. Su valor real para el alumno es entender de dónde sale el spread que paga cada vez que compra o vende un ETF o acción.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "XTB Chile es un bróker minorista sin acceso directo a libro de órdenes L2 ni API de baja latencia para creación de mercado."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR) como referencia de costo de oportunidad patrimonial",
+    "Modelo de horquilla fija sin gestión de inventario (para comparar en simulación)"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Requiere libro de órdenes nivel 2, infraestructura de baja latencia y defensa contra selección adversa. En RoyoQuant se estudia mediante simulación conceptual, no para operar patrimonio real.",
+  "scientific_status": "replicada_amplia",
+  "educational_value": "Permite comprender de forma intuitiva qué es la liquidez, por qué existe el bid-ask spread, cómo el inventario empuja los precios y qué es la selección adversa.",
+  "learning_activities": [
+    "Abre el simulador Avellaneda-Stoikov ya existente en RoyoQuant (pestaña Markets & Labs) y experimenta con dinero virtual variando la aversión al riesgo (γ) y la volatilidad (σ) para observar cómo se desplazan las cotizaciones.",
+    "Pide a un asistente de IA que te explique con una metáfora cotidiana (por ejemplo, una casa de cambio en un aeropuerto) qué significa selección adversa y riesgo de inventario.",
+    "Compara en el simulador qué ocurre cuando un evento inesperado genera 5 ventas consecutivas en contra de tu inventario y discute con IA cómo limitar el daño."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Avellaneda, M. & Stoikov, S. (2008). High-Frequency Trading in a Limit Order Book. Quantitative Finance, 8(3)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/market-microstructure/market-making.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado y enlazado pedagógicamente al simulador Avellaneda-Stoikov de RoyoQuant (Markets & Labs)."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "order-book-imbalance",
+    "optimal-execution",
+    "prediction-market-mispricing"
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "id": "post-earnings-drift",
+  "name": "Deriva post-anuncio de resultados (PEAD)",
+  "name_original": "Post-earnings announcement drift (PEAD)",
+  "category": "equities",
+  "level": "intermedio",
+  "summary": "Plantea que, tras una gran sorpresa de ganancias trimestrales, el precio salta ese día pero continúa moviéndose en la misma dirección durante semanas.",
+  "problem": "Explora si el mercado subreacciona inicialmente ante noticias trimestrales importantes y ajusta el precio de manera tardía.",
+  "foundation": {
+    "economic": "Los inversionistas tienden a subreaccionar ante sorpresas de ganancias, especialmente cuando hay poca atención (días congestionados de reportes) o menor cobertura de analistas en empresas pequeñas.",
+    "mathematical": "Sorpresa_i = (EPS_real_i − EPS_esperado_i) / P_i (o retorno anormal en la ventana del anuncio). Al día hábil siguiente de conocerse el resultado, se compra el decil de sorpresas más positivas y se vende en corto el decil más negativo, manteniendo ~60 días hábiles.",
+    "scientific": "Documentada originalmente por Ball y Brown (1968) y sistematizada por Bernard y Thomas (1989). Es una de las anomalías clásicas más famosas, pero estudios modernos (Martineau, 2022; McLean y Pontiff, 2016) muestran que en acciones grandes y líquidas de EE. UU. la deriva prácticamente ha desaparecido en las últimas dos décadas gracias a la negociación algorítmica y procesamiento inmediato de reportes."
+  },
+  "rules": [
+    "Calcular la sorpresa de resultados respecto al consenso de analistas previo al anuncio (o el retorno anormal el día del anuncio).",
+    "Verificar estrictamente si el anuncio ocurrió antes de la apertura o después del cierre para definir el primer día ejecutable.",
+    "Entrar el día posterior: largo en el decil de mayores sorpresas positivas y corto en el de mayores sorpresas negativas.",
+    "Mantener la posición aproximadamente 60 días hábiles."
+  ],
+  "applicability_conditions": [
+    "Base histórica point-in-time de estimaciones de consenso, fechas y horas exactas de reporte.",
+    "Evaluación realista separando empresas grandes (donde casi no existe hoy) de pequeñas (donde los costos son elevados)."
+  ],
+  "failure_modes": [
+    "La deriva es mucho más débil o inexistente hoy en empresas de gran capitalización que en los datos de los años ochenta.",
+    "Look-ahead bias si se desconoce la hora exacta del anuncio (pre-mercado vs post-mercado).",
+    "Los consensos de analistas gratuitos suelen estar incompletos o actualizados retrospectivamente."
+  ],
+  "costs_and_risks": "Al ser una estrategia basada en eventos trimestrales con cientos de operaciones al año en acciones individuales (incluyendo ventas en corto), los costos de spread, préstamo y deslizamiento dominan. En empresas pequeñas, donde la evidencia histórica era más fuerte, el costo de transacción y préstamo suele superar el efecto.",
+  "data_required": [
+    "Fechas y horas exactas de publicación de resultados",
+    "Estimaciones históricas point-in-time de EPS (consenso)",
+    "Precios diarios ajustados"
+  ],
+  "practical_applicability": "Conceptual para personas en Chile: no existen los datos point-in-time gratuitos necesarios ni es viable operar manualmente carteras long-short tras cientos de reportes trimestrales en XTB Chile.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Requiere consensos históricos point-in-time, marcas de tiempo exactas de anuncios y operativa long-short frecuente."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Exige datos históricos de estimaciones de consenso y horarios de publicación, ventas en corto y muestra fuerte debilitamiento moderno en empresas líquidas.",
+  "scientific_status": "debilitada_post_publicacion",
+  "educational_value": "Enseña cómo se define un estudio de eventos (event study), la diferencia entre subreacción y eficiencia de mercado, y cómo la tecnología algorítmica elimina anomalías lentas en empresas grandes.",
+  "learning_activities": [
+    "Pídele a tu agente de IA que explique por qué conocer la hora exacta de un reporte (antes de abrir vs tras cerrar) cambia completamente el precio de entrada de un backtest.",
+    "Compara la hipótesis de PEAD con el momentum clásico 12-1."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Bernard, V. L. & Thomas, J. K. (1989). Post-Earnings-Announcement Drift: Delayed Price Response or Risk Premium? Journal of Accounting Research, 27.",
+    "Martineau, C. (2022). Rest in Peace Post-Earnings Announcement Drift. Critical Finance Review, 11(3–4).",
+    "McLean, R. D. & Pontiff, J. (2016). Does Academic Research Destroy Stock Return Predictability? Journal of Finance, 71(1)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/post-earnings-drift.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, actualizado con evidencia moderna (Martineau, 2022) y clasificado como conceptual."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "earnings-announcement-premium",
+    "cross-sectional-momentum"
+  ]
+}

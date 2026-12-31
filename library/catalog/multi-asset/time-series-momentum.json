@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "id": "time-series-momentum",
+  "name": "Momentum de series de tiempo (seguimiento de tendencia)",
+  "name_original": "Time-series momentum (trend following)",
+  "category": "multi-asset",
+  "level": "principiante",
+  "summary": "Analiza cada activo por separado: si subió en el último año lo mantiene escalado por su riesgo; en la versión institucional también vende en corto los que caen, pero en contado solo se opera largo o liquidez.",
+  "problem": "Capturar tendencias persistentes en múltiples clases de activos y suavizar pérdidas durante crisis prolongadas donde las acciones caen juntas.",
+  "foundation": {
+    "economic": "Los inversionistas, bancos centrales y corporaciones reaccionan lentamente a nueva información y ejecutan coberturas a lo largo de meses. Esa inercia crea tendencias sostenidas que el seguimiento de tendencia intenta acompañar.",
+    "mathematical": "Para cada activo i, se define la señal s_{i,t} = sign(P_{i,t} / P_{i,t-L} - 1) con L = 252 días (en versión solo larga, s_{i,t} = max(0, sign(...))). El peso bruto escalado por volatilidad es w_{i,t} ∝ s_{i,t} * (sigma_target / sigma_{i,t}), donde sigma_{i,t} es la volatilidad reciente (ventana de 63 días en el motor Rust o EWMA de span 60 en Python). En el motor Rust se normaliza para respetar max_gross = 1.0.",
+    "scientific": "Moskowitz, Ooi & Pedersen (2012) y Hurst, Ooi & Pedersen (2017) documentaron la persistencia del efecto en más de un siglo de datos y múltiples clases de activos. Es uno de los efectos más replicados en finanzas cuantitativas; no obstante, las versiones solo largas pierden la capacidad de ganar en tendencias bajistas (solo se protegen en liquidez) y el efecto puede pasar años estancado en mercados sin tendencia."
+  },
+  "rules": [
+    "Reunir un universo diversificado de ETFs líquidos (en el mapeo Rust: SPY, EFA, EEM, IEF, TLT, GLD, DBC y VNQ).",
+    "Calcular para cada activo su retorno acumulado de los últimos 252 días hábiles (~12 meses).",
+    "Determinar la dirección: en versión solo larga (patrimonial), mantener si el retorno es positivo y pasar a liquidez si es negativo; en la versión institucional original, ir en corto cuando es negativo.",
+    "Escalar el tamaño de cada posición inversamente a su volatilidad reciente (objetivo de 10% anual por activo en los parámetros base) para que ningún activo volátil domine la cartera.",
+    "En la implementación Rust de RoyoQuant, acotar la exposición bruta total a max_gross = 1.0 (sin apalancamiento) y rebalancear mensualmente."
+  ],
+  "applicability_conditions": [
+    "Carteras diversificadas en múltiples clases de activos poco correlacionadas (acciones, bonos, oro, materias primas, bienes raíces).",
+    "Evaluación con horizonte largo que tolere varios años seguidos de estancamiento cuando los mercados son laterales.",
+    "Para XTB Chile contado, exclusivamente en su variante solo larga (--long-only / max_gross = 1.0)."
+  ],
+  "failure_modes": [
+    "Años laterales o serruchos rápidos generan pérdidas graduales y frustración prolongada.",
+    "La versión original en futuros permite posiciones cortas y apalancamiento; quitar las ventas en corto cambia sustancialmente el comportamiento en crisis.",
+    "Detalle técnico en la fuente original (code/strategies/time_series_momentum.py): el código divide cada peso por N (número de activos) después de escalar a 10% de volatilidad objetivo por activo, lo cual deja la volatilidad real de la cartera bastante por debajo del 10% cuando los activos no están perfectamente correlacionados.",
+    "Usar ETFs de materias primas en lugar de futuros ajustados introduce costos de renovación (roll yield) ocultos."
+  ],
+  "costs_and_risks": "Al operar 8 ETFs con rebalanceo mensual, la rotación es moderada pero superior a una cartera estática 60/40. En la versión original con futuros y cortos se suman costos de financiamiento, margen y roll de contratos. En versión contado sin apalancamiento en XTB Chile, los principales costos son spreads en ETFs menos líquidos (como DBC o EEM) y la fricción USD/CLP si se mueve capital desde Chile.",
+  "data_required": [
+    "Precios diarios ajustados de SPY, EFA, EEM, IEF, TLT, GLD, DBC y VNQ."
+  ],
+  "practical_applicability": "La variante solo larga con tope 1.0x es implementable manualmente una vez al mes para un usuario disciplinado, aunque requiere seguir 8 ETFs. La variante institucional original (largo/corto con futuros) no es adecuada para operación patrimonial minorista sin apalancamiento.",
+  "xtb_chile": {
+    "implementable": true,
+    "instruments": ["SPY", "EFA", "EEM", "IEF", "TLT", "GLD", "DBC", "VNQ"],
+    "notes": "Implementable solo en su versión larga sin apalancamiento (max_gross = 1.0) operando ETFs de contado en XTB Chile; no usar CFDs para replicar la pata corta ni el apalancamiento. Verificar disponibilidad y liquidez de cada ETF en la plataforma."
+  },
+  "benchmarks": ["SPY (S&P 500 TR)", "60/40 SPY/IEF", "Cartera equiponderada del mismo universo sin señal"],
+  "classification": "patrimonial_xtb",
+  "classification_rationale": "Es uno de los efectos más replicados de la literatura. En la versión adaptada de RoyoQuant (solo larga, max_gross = 1.0, rebalanceo mensual) es operable manualmente al contado en XTB Chile; la versión original con cortos queda fuera del alcance patrimonial.",
+  "scientific_status": "replicada_amplia",
+  "educational_value": "Enseña el núcleo de los fondos de seguimiento de tendencia (CTA), la diferencia entre momentum de serie temporal (cada activo contra sí mismo) y transversal (unos activos contra otros), y la importancia del dimensionamiento por volatilidad.",
+  "learning_activities": [
+    "Comparar el seguimiento de tendencia con el filtro de media móvil de 10 meses (trend-filter-asset-allocation) para entender en qué se parecen y en qué difieren.",
+    "Pedirle a un agente de IA que explique cómo afecta quitar las ventas en corto a la protección en un mercado bajista.",
+    "Inspeccionar code/strategies/time_series_momentum.py y verificar el efecto de dividir por el número de activos sobre la volatilidad resultante."
+  ],
+  "implementation": {
+    "rust_strategy_id": "tsmom_vol_scaled",
+    "params": {
+      "lookback_days": 252,
+      "vol_lookback_days": 63,
+      "target_vol_per_asset": 0.10,
+      "max_gross": 1.0
+    },
+    "universe": ["SPY", "EFA", "EEM", "IEF", "TLT", "GLD", "DBC", "VNQ"],
+    "python_reference": "code/strategies/time_series_momentum.py"
+  },
+  "references": [
+    "Moskowitz, T. J., Ooi, Y. H., & Pedersen, L. H. (2012). Time Series Momentum. Journal of Financial Economics, 104(2), 228-250.",
+    "Hurst, B., Ooi, Y. H., & Pedersen, L. H. (2017). A Century of Evidence on Trend-Following Investing. Journal of Portfolio Management, 44(1), 15-29."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/multi-asset/time-series-momentum.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, adaptada la especificación a solo largo (max_gross = 1.0) para XTB Chile contado, documentado el detalle de normalización por N en el script Python y ampliada la evidencia científica."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["trend-filter-asset-allocation", "dual-momentum", "momentum-trend-126d", "risk-parity"]
+}

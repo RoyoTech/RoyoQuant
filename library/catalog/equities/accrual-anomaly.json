@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "id": "accrual-anomaly",
+  "name": "Anomalía de devengos contables (Accruals)",
+  "name_original": "Accrual anomaly",
+  "category": "equities",
+  "level": "intermedio",
+  "summary": "Prefiere empresas cuyas utilidades se respaldan con efectivo real frente a aquellas cuyas ganancias dependen de ajustes contables.",
+  "problem": "Intenta distinguir entre calidad real de ganancias (flujo de caja operativo) y ganancias contables menos persistentes que pueden revertirse en trimestres futuros.",
+  "foundation": {
+    "economic": "Las utilidades reportadas suman flujo de caja operativo y devengos contables (cuentas por cobrar, inventarios, depreciación). La hipótesis de fijación en utilidades sugiere que muchos inversionistas miran la cifra final sin separar ambos componentes, sobrevalorando temporalmente a empresas con altos devengos.",
+    "mathematical": "Devengos_i ≈ (Utilidad_neta_i − Flujo_caja_operativo_i) / Activos_totales_promedio_i. En la versión académica se compra el 10%–20% con menores devengos y se vende en corto el 10%–20% con mayores devengos, rebalanceando anualmente tras la publicación de estados financieros.",
+    "scientific": "Sloan (1996) documentó un fuerte diferencial entre empresas de bajos y altos devengos en EE. UU. Sin embargo, evidencia posterior (Green, Hand y Soliman, 2011; McLean y Pontiff, 2016) muestra un debilitamiento marcado tras la publicación del paper, atribuido al arbitraje institucional y mayor uso de datos de flujo de caja. Hou, Xue y Zhang (2020) también reportan menor solidez en pruebas ponderadas por capitalización."
+  },
+  "rules": [
+    "Obtener utilidad neta, flujo de caja operativo y activos totales promedio usando la fecha exacta en que el estado financiero estuvo disponible públicamente.",
+    "Calcular la razón de devengos sobre activos totales promedio para cada empresa del universo.",
+    "Ordenar anualmente tras el periodo de publicación de reportes (aplicando un rezago conservador para evitar look-ahead).",
+    "Comprar el decil o quintil de menores devengos y vender en corto el de mayores devengos."
+  ],
+  "applicability_conditions": [
+    "Acceso a bases contables point-in-time sin reexpresiones retrospectivas.",
+    "Universo diversificado con controles por sector (los negocios en expansión suelen tener devengos distintos por naturaleza).",
+    "Horizonte anual alineado con el ciclo contable."
+  ],
+  "failure_modes": [
+    "Look-ahead bias severo si se usan fechas de cierre fiscal en lugar de fechas reales de publicación (filing date).",
+    "El efecto se ha debilitado significativamente tras su publicación y difusión en fondos cuantitativos.",
+    "Concentración sectorial involuntaria: compañías de rápido crecimiento o cíclicas tienden a presentar mayores devengos.",
+    "Fuentes gratuitas como Yahoo Finance reescriben datos históricos ante correcciones contables (restatements)."
+  ],
+  "costs_and_risks": "Aunque la rotación anual es baja comparada con estrategias intradiarias o semanales, la versión long-short exige costos de préstamo de acciones y gestión de margen en la pata corta. El mayor riesgo en investigación minorista es obtener resultados ilusorios por sesgo de anticipación (look-ahead) y supervivencia en los datos contables.",
+  "data_required": [
+    "Estados de resultados, balances y flujos de caja point-in-time con fecha de presentación (filing date)",
+    "Precios diarios ajustados y universo histórico incluyendo empresas deslistadas"
+  ],
+  "practical_applicability": "Conceptual para inversionistas individuales en Chile. Replicar la señal de forma rigurosa exige bases institucionales de fundamentales point-in-time (como Compustat o equivalentes pagos), por lo que no se opera directamente en XTB Chile.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "No implementable en su forma académica en contado manual: requiere datos contables point-in-time, un universo amplio de acciones individuales y ventas en corto."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)",
+    "QUAL (iShares MSCI USA Quality Factor ETF)"
+  ],
+  "classification": "conceptual",
+  "classification_rationale": "Requiere estados financieros point-in-time con fecha real de publicación y ventas en corto sobre cientos de acciones. Además, la literatura documenta debilitamiento tras su publicación.",
+  "scientific_status": "debilitada_post_publicacion",
+  "educational_value": "Enseña contabilidad financiera aplicada (diferencia entre utilidad contable y caja), el problema del decaimiento post-publicación (McLean y Pontiff, 2016) y por qué los datos gratuitos introducen look-ahead en backtests fundamentales.",
+  "learning_activities": [
+    "Elige dos empresas públicas y pídele a tu agente de IA que explique la diferencia entre su utilidad neta y su flujo de caja operativo del último año.",
+    "Investiga qué es un restatement contable y por qué destruye la validez de un backtest histórico no point-in-time."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Sloan, R. G. (1996). Do Stock Prices Fully Reflect Information in Accruals and Cash Flows about Future Earnings? The Accounting Review, 71(3).",
+    "Green, J., Hand, J. R. M. & Soliman, M. T. (2011). Going, Going, Gone? The Apparent Demise of the Accruals Anomaly. Management Science, 57(5).",
+    "McLean, R. D. & Pontiff, J. (2016). Does Academic Research Destroy Stock Return Predictability? Journal of Finance, 71(1).",
+    "Hou, K., Xue, C. & Zhang, L. (2020). Replicating Anomalies. Review of Financial Studies, 33(5)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/accrual-anomaly.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado con evidencia de decaimiento post-publicación y advertencias sobre look-ahead en datos gratuitos."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "quality-profitability",
+    "piotroski-f-score",
+    "asset-growth"
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "id": "value-book-to-market",
+  "name": "Valor (relación libro a mercado / Book-to-Market)",
+  "name_original": "Value (book-to-market)",
+  "category": "equities",
+  "level": "principiante",
+  "summary": "Compara el patrimonio contable de una empresa con su precio en bolsa y favorece las acciones 'baratas' frente a las 'caras' en el largo plazo.",
+  "problem": "Busca evitar sobrepagar por expectativas excesivamente optimistas e invertir en empresas valoradas con descuento respecto a sus activos netos.",
+  "foundation": {
+    "economic": "Existen dos explicaciones clásicas: una de riesgo (las empresas baratas suelen estar en dificultades financieras y requieren mayor retorno esperado como compensación) y una conductual (los inversionistas sobreextrapolan malas noticias pasadas en empresas baratas y buenas noticias en empresas 'de moda').",
+    "mathematical": "B/M_i = Patrimonio_contable_i / Capitalización_bursátil_i, aplicando un rezago conservador (~6 meses) para asegurar que el dato contable ya era público. El factor clásico HML (High Minus Low) compra el 30% superior y vende en corto el 30% inferior.",
+    "scientific": "Popularizado académicamente por Fama y French (1992) y replicado globalmente (Asness, Moskowitz y Pedersen, 2013). Sin embargo, el valor vivió una prolongada sequía entre 2007 y 2020, y existe debate sobre si la razón libro-a-mercado clásica perdió eficacia en una economía dominada por activos intangibles como software, marcas y patentes (Lev y Srivastava, 2022)."
+  },
+  "rules": [
+    "En la versión académica: calcular la razón valor libro a mercado usando datos contables publicados (con rezago conservador para evitar look-ahead).",
+    "Ordenar el universo una vez al año (o mensualmente) y comprar el 30% más barato (y en versión long-short, vender en corto el 30% más caro).",
+    "Las variantes modernas combinan varias métricas de valoración: utilidades/precio, flujo de caja/precio, ventas/precio o intangibles ajustados.",
+    "En la versión práctica para principiantes: usar ETFs diversificados de valor solo largo (como VTV, VLUE o IWD)."
+  ],
+  "applicability_conditions": [
+    "Horizonte de inversión muy largo (una década o más) para soportar ciclos prolongados de bajo desempeño relativo.",
+    "Para operación manual minorista, uso de ETFs diversificados de valor en vez de elegir acciones individuales."
+  ],
+  "failure_modes": [
+    "Puede quedarse por debajo del índice general durante más de una década (como ocurrió aproximadamente entre 2007 y 2020).",
+    "El valor libro contable no captura adecuadamente activos intangibles (software, datos, marcas), penalizando a empresas tecnológicas modernas.",
+    "Look-ahead bias grave si se replican backtests con datos contables reexpresados o sin rezago de publicación."
+  ],
+  "costs_and_risks": "Mediante ETFs de valor de bajo costo (como VTV, VLUE o IWD) la fricción operativa es baja. El mayor riesgo real para una persona es el riesgo de comportamiento: abandonar la estrategia tras varios años rezagada respecto al S&P 500 justo antes de un ciclo de recuperación del valor.",
+  "data_required": [
+    "Para la versión académica: estados financieros point-in-time con fecha real de publicación y precios históricos",
+    "Para evaluación práctica: precios diarios ajustados de VTV, VLUE o IWD junto con SPY"
+  ],
+  "practical_applicability": "Implementable de forma simple en XTB Chile mediante ETFs de factor valor al contado sin apalancamiento. La versión pura long-short con acciones individuales y fundamentales point-in-time no es viable manualmente.",
+  "xtb_chile": {
+    "implementable": true,
+    "instruments": [
+      "VTV",
+      "VLUE",
+      "IWD"
+    ],
+    "notes": "Accesible solo largo mediante ETFs de valor al contado. Comparar siempre neto de costos contra SPY."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)"
+  ],
+  "classification": "hipotesis_pendiente",
+  "classification_rationale": "Pilar clásico de las finanzas empíricas y fácilmente accesible vía ETFs en XTB Chile, aunque la evidencia reciente (2007–2020 y la economía intangible) es mixta. Queda como hipótesis pendiente de evaluar frente a SPY en RoyoQuant.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña el concepto de valor intrínseco vs precio, el modelo de tres factores de Fama-French (HML), la diferencia entre riesgo racional y sesgo conductual, y cómo los cambios estructurales de la economía afectan las métricas contables.",
+  "learning_activities": [
+    "Pídele a tu agente de IA que explique por qué dos empresas con el mismo precio pueden tener un valor libro muy distinto si una posee fábricas y la otra posee software.",
+    "Compara la ponderación tecnológica actual de un ETF de valor (VTV) con la de SPY."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Fama, E. F. & French, K. R. (1992). The Cross-Section of Expected Stock Returns. Journal of Finance, 47(2).",
+    "Asness, C. S., Moskowitz, T. J. & Pedersen, L. H. (2013). Value and Momentum Everywhere. Journal of Finance, 68(3).",
+    "Lev, B. & Srivastava, A. (2022). Explaining the Recent Failure of Value Investing. Critical Finance Review, 11(2)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/value-book-to-market.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado con el debate sobre intangibles (Lev y Srivastava, 2022) y adaptado a ETFs disponibles para estudio en Chile."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "piotroski-f-score",
+    "quality-profitability",
+    "size-small-caps",
+    "asset-growth"
+  ]
+}

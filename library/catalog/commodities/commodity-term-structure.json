@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "commodity-term-structure",
+  "name": "Carry en materias primas (estructura a término)",
+  "name_original": "Commodity carry (term structure)",
+  "category": "commodities",
+  "level": "intermedio",
+  "summary": "Compra materias primas donde los contratos futuros lejanos son más baratos que los cercanos (backwardation) y vende en corto aquellas donde son más caros (contango).",
+  "problem": "Capturar la prima de escasez física y evitar la pérdida silenciosa por renovar contratos caros en mercados con exceso de oferta.",
+  "foundation": {
+    "economic": "Cuando el inventario físico de una materia prima es escaso, los compradores pagan más por entrega inmediata que a futuro (backwardation). Los productores usan futuros para cubrirse y pagan una prima a quien asume el riesgo de precio.",
+    "mathematical": "Para cada materia prima i, se estima la pendiente anualizada de la curva de futuros: Carry_i ≈ ((F_{1,t} - F_{2,t}) / F_{2,t}) * (12 / Delta_m), donde F_1 es el contrato más cercano, F_2 el siguiente y Delta_m los meses entre vencimientos. Se toma largo el tercio superior y corto el tercio inferior.",
+    "scientific": "Erb & Harvey (2006) y Koijen, Moskowitz, Pedersen & Vrugt (2018) mostraron que el carry es una de las señales más estudiadas en futuros de materias primas. Aun así, su medición requiere manejar adecuadamente la estacionalidad (gas natural, granos) y evitar errores de empalme entre vencimientos en los datos históricos."
+  },
+  "rules": [
+    "Obtener cada mes los precios del primer y segundo contrato de futuros líquidos para cada materia prima.",
+    "Calcular la pendiente anualizada (carry / roll yield) de la curva de vencimientos.",
+    "Ordenar el universo de mayor backwardation (más escasez) a mayor contango (más exceso de oferta).",
+    "Comprar el tercio superior y vender en corto el tercio inferior, rebalanceando mensualmente."
+  ],
+  "applicability_conditions": [
+    "Estudio conceptual y cuantitativo de mercados de futuros y curvas a término.",
+    "Requiere acceso institucional a datos históricos de múltiples vencimientos y ejecución en futuros."
+  ],
+  "failure_modes": [
+    "Estacionalidad engañosa: gas natural o granos muestran curvas inclinadas por el clima y las cosechas, no necesariamente por escasez extraordinaria.",
+    "Errores de datos en el cambio de contrato (roll) pueden fabricar ganancias falsas en simulaciones.",
+    "Choques geopolíticos o climáticos pueden revertir súbitamente la forma de la curva y causar pérdidas fuertes."
+  ],
+  "costs_and_risks": "Mantener posiciones largas y cortas en distintos vencimientos genera costos de renovación frecuentes, spreads más anchos en contratos diferidos y exposición al riesgo de margen. No es reproducible de forma económica con instrumentos al contado minoristas.",
+  "data_required": [
+    "Precios diarios o mensuales de al menos los dos primeros contratos de futuros de cada materia prima con sus fechas de vencimiento exactas."
+  ],
+  "practical_applicability": "No aplicable para operación manual al contado en Chile, pero muy valiosa como conocimiento financiero: explica por qué un ETF de petróleo puede perder dinero incluso cuando el precio del barril sube.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "Requiere futuros con múltiples vencimientos y posiciones cortas. No implementable manualmente al contado en XTB Chile."
+  },
+  "benchmarks": ["DBC (índice amplio de materias primas)", "BCOM Roll Select"],
+  "classification": "conceptual",
+  "classification_rationale": "Requiere datos históricos de la curva completa de futuros (múltiples vencimientos) y operación en futuros largos/cortos con margen, infraestructura fuera del alcance patrimonial al contado en XTB Chile.",
+  "scientific_status": "replicada_amplia",
+  "educational_value": "Enseña los conceptos esenciales de contango, backwardation y roll yield, ayudando a principiantes a entender por qué muchos ETFs de materias primas no replican el precio spot.",
+  "learning_activities": [
+    "Pedirle a un agente de IA un ejemplo numérico simple de contango y backwardation con barriles de petróleo.",
+    "Explicar por qué comparar el carry de gas natural en invierno con el de oro puede generar señales equivocadas."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Koijen, R. S. J., Moskowitz, T. J., Pedersen, L. H., & Vrugt, E. B. (2018). Carry. Journal of Financial Economics, 127(2), 197-225.",
+    "Erb, C. B., & Harvey, C. R. (2006). The Strategic and Tactical Value of Commodity Futures. Financial Analysts Journal, 62(2), 69-97."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/commodities/commodity-term-structure.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, clasificado como conceptual por requisitos de curvas de futuros y ampliado con el impacto educativo sobre ETFs de materias primas."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["commodity-momentum", "commodity-skewness", "fx-carry"]
+}

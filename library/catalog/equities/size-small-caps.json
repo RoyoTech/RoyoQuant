@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "id": "size-small-caps",
+  "name": "Tamaño (prima de empresas pequeñas / Small Caps)",
+  "name_original": "Size (small-cap premium)",
+  "category": "equities",
+  "level": "principiante",
+  "summary": "Plantea que las empresas pequeñas históricamente han rendido más que las grandes, aunque la evidencia reciente es débil y depende mucho de filtrar calidad.",
+  "problem": "Busca capturar una compensación adicional por invertir en compañías de menor capitalización bursátil, mayor riesgo operativo y menor liquidez.",
+  "foundation": {
+    "economic": "Las empresas pequeñas suelen tener mayor vulnerabilidad financiera, menos diversificación de ingresos, menor cobertura de analistas y mayores costos de transacción. En teoría, los inversionistas exigen un retorno esperado mayor para tolerar esos riesgos.",
+    "mathematical": "Se ordenan las acciones anualmente según su capitalización de mercado (Cap_i = P_i × Acciones_i). El factor SMB (Small Minus Big) de Fama-French compara una cesta de empresas pequeñas contra una de empresas grandes.",
+    "scientific": "Banz (1981) documentó originalmente el efecto en EE. UU., pero el fenómeno es el ejemplo clásico de efecto debilitado post-publicación: desde mediados de los años ochenta la prima pura de tamaño ha sido débil e intermitente (van Dijk, 2011; Hou, Xue y Zhang, 2020). Investigaciones recientes (Asness et al., 2018) muestran que el tamaño solo parece resurgir con claridad cuando se excluye a las empresas pequeñas de baja calidad ('junk')."
+  },
+  "rules": [
+    "En la versión académica: ordenar acciones anualmente por capitalización de mercado.",
+    "Excluir microcaps ilíquidas que no podrían operarse en la realidad.",
+    "Combinar con un filtro de calidad/rentabilidad para evitar empresas pequeñas crónicamente deficitarias.",
+    "En la versión práctica individual: evaluar ETFs amplios de small caps (como IWM, IJR o AVUV) frente a SPY."
+  ],
+  "applicability_conditions": [
+    "Horizonte de inversión largo capaz de atravesar décadas completas en que las mega-caps superan a las small caps.",
+    "Implementación mediante ETFs diversificados para evitar riesgo idiosincrático y altos spreads."
+  ],
+  "failure_modes": [
+    "Gran parte de la prima histórica se concentró en empresas diminutas muy ilíquidas y en el mes de enero ('efecto enero').",
+    "Sin un filtro de calidad o rentabilidad, una cartera de small caps absorbe un alto porcentaje de empresas no rentables.",
+    "Décadas de desempeño rezagado frente a las grandes empresas tecnológicas del S&P 500."
+  ],
+  "costs_and_risks": "Operar acciones pequeñas individuales conlleva spreads más amplios y mayor riesgo de pérdida permanente por quiebra. Mediante ETFs como IWM, IJR o AVUV se reducen los costos de ejecución y el riesgo específico, aunque se mantiene una mayor volatilidad y comisiones de administración (TER) algo superiores a las de SPY.",
+  "data_required": [
+    "Para la versión académica: historial de capitalización de mercado y liquidez sin sesgo de supervivencia",
+    "Para evaluación práctica: precios diarios ajustados de IWM, IJR o AVUV junto con SPY"
+  ],
+  "practical_applicability": "Implementable en XTB Chile solo largo mediante ETFs de small caps al contado (sin apalancamiento), pero no como selección individual de microcaps. Se mantiene como hipótesis pendiente para comparar honestamente contra SPY.",
+  "xtb_chile": {
+    "implementable": true,
+    "instruments": [
+      "IWM",
+      "IJR",
+      "AVUV"
+    ],
+    "notes": "Accesible mediante ETFs diversificados de small caps al contado. Evitar comprar acciones individuales muy pequeñas por spreads y riesgo de quiebra."
+  },
+  "benchmarks": [
+    "SPY (S&P 500 TR)"
+  ],
+  "classification": "hipotesis_pendiente",
+  "classification_rationale": "Fácilmente accesible vía ETFs en XTB Chile, pero su evidencia académica pura se debilitó notablemente tras publicarse (Banz, 1981). Queda pendiente de evaluar en RoyoQuant en versión ETF (y comparando small cap puro vs small cap con calidad/valor).",
+  "scientific_status": "debilitada_post_publicacion",
+  "educational_value": "Es uno de los mejores casos de estudio para entender cómo una anomalía famosa puede desvanecerse tras publicarse, la importancia del tamaño/liquidez en un backtest y la diferencia entre 'small cap' y 'small cap rentable'.",
+  "learning_activities": [
+    "Pídele a tu agente de IA que explique por qué IJR (S&P SmallCap 600, que exige rentabilidad reciente) y IWM (Russell 2000) tienen comportamientos distintos.",
+    "Investiga qué fue el 'efecto enero' y por qué muchos investigadores sospechan que explicaba gran parte de la antigua prima de tamaño."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Banz, R. W. (1981). The Relationship Between Return and Market Value of Common Stocks. Journal of Financial Economics, 9(1).",
+    "van Dijk, M. A. (2011). Is Size Dead? A Review of the Size Effect in Equity Returns. Journal of Banking & Finance, 35(12).",
+    "Asness, C., Frazzini, A., Israel, R., Moskowitz, T. & Pedersen, L. (2018). Size Matters, If You Control Your Junk. Journal of Financial Economics, 129(3)."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/equities/size-small-caps.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido, ampliado con evidencia de debilitamiento y adaptado a ETFs de small caps disponibles para estudio en Chile."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": [
+      "RoyoQuant"
+    ],
+    "created": "2026-12-30",
+    "changelog": [
+      "1.0.0 — ficha inicial"
+    ]
+  },
+  "related": [
+    "value-book-to-market",
+    "quality-profitability",
+    "piotroski-f-score"
+  ]
+}

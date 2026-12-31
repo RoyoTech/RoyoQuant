@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "momentum-trend-126d",
+  "name": "Momentum y tendencia (126 días)",
+  "name_original": "Momentum & Trend (126d)",
+  "category": "royoquant-core",
+  "level": "intermedio",
+  "summary": "Cada mes asigna dinero únicamente a los activos que vienen subiendo en los últimos seis meses, ponderando más a los que suben con menos turbulencia; si ninguno sube, se refugia en volatilidad inversa.",
+  "problem": "Concentrar el capital solo en las tendencias positivas recientes ajustadas por riesgo, intentando evitar activos en caída sostenida.",
+  "foundation": {
+    "economic": "Los inversionistas tienden a sub-reaccionar inicialmente a cambios macroeconómicos o fundamentales y luego a reforzar las tendencias existentes con flujos de capital. Escalar por volatilidad evita que el activo más errático se lleve todo el presupuesto.",
+    "mathematical": "Para cada activo j en los últimos 126 días hábiles (~6 meses), se calcula el puntaje score_j = max(0, R_{j,126} / sigma_{j,126}), donde R_{j,126} es el retorno acumulado y sigma_{j,126} la desviación estándar diaria. Se normaliza score_j / sum(score); si todos los puntajes son cero, se recurre como respaldo defensivo a `RiskParity`.",
+    "scientific": "Inspirada en Asness, Moskowitz & Pedersen (2013) y Moskowitz, Ooi & Pedersen (2012), cuya evidencia de momentum a largo plazo es una de las más replicadas. Sin embargo, al usar una ventana de 6 meses y solo 5 activos sin ventas en corto, es más sensible a giros bruscos y mercados laterales. En la ventana real de 2 años publicada en el README de RoyoQuant, no superó al S&P 500 neto de costos."
+  },
+  "rules": [
+    "Esperar al menos 63 días hábiles de historial.",
+    "Cada 21 días hábiles (~1 mes), medir el retorno acumulado y la volatilidad diaria de los últimos 126 días de cada ETF.",
+    "Calcular un puntaje proporcional a retorno / volatilidad y descartar (poner en 0) a los activos con retorno negativo.",
+    "Repartir el 100% proporcionalmente a los puntajes positivos; si ninguno es positivo, aplicar la regla defensiva de volatilidad inversa."
+  ],
+  "applicability_conditions": [
+    "Investigación y operación táctica solo larga sobre ETFs líquidos de distintas clases.",
+    "Útil en ciclos con tendencias claras de varios meses."
+  ],
+  "failure_modes": [
+    "Mercados laterales o serruchos: una ventana de 6 meses puede rotar hacia un activo justo cuando empieza a corregir.",
+    "Concentración excesiva si solo uno o dos activos del universo tienen puntaje positivo.",
+    "Cuando todos los activos caen simultáneamente (como en inflación alta de 2022), el respaldo a `RiskParity` sigue totalmente invertido en lugar de pasar a efectivo."
+  ],
+  "costs_and_risks": "La rotación mensual es moderada-alta cuando el liderazgo entre activos cambia con frecuencia, elevando el impacto de spreads y eventuales impuestos por realización de ganancias. No usa apalancamiento ni ventas en corto.",
+  "data_required": [
+    "Precios diarios ajustados de SPY, QQQ, TLT, GLD y VT."
+  ],
+  "practical_applicability": "Implementable manualmente una vez al mes para un usuario disciplinado usando los pesos calculados por RoyoQuant, aunque exige aceptar que puede concentrarse fuertemente en un par de ETFs.",
+  "xtb_chile": {
+    "implementable": true,
+    "instruments": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "notes": "Operable manualmente al contado sin apalancamiento en XTB Chile con revisión mensual. Revisar bien el respaldo defensivo: si todos caen, el motor sigue invertido vía `RiskParity` (no se pasa a liquidez)."
+  },
+  "benchmarks": ["SPY (S&P 500 TR)", "60/40 SPY/IEF", "Time-Series Momentum (252d)"],
+  "classification": "experimental",
+  "classification_rationale": "Aunque es operable al contado en XTB Chile, su ventana más corta (126d), posible concentración en pocos activos y falta de salida a efectivo en caídas generalizadas justifican mantenerla como experimental frente a alternativas pasivas.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña cómo ajustar una señal de tendencia por volatilidad (puntaje tipo Sharpe) y la importancia de diseñar cuidadosamente qué hace una estrategia cuando ningún activo cumple la condición de entrada.",
+  "learning_activities": [
+    "Comparar en RoyoQuant `momentum-trend-126d` frente a `time-series-momentum` (252d) y `dual-momentum` para observar el efecto del horizonte de observación.",
+    "Discutir qué cambiaría si el respaldo cuando todos los puntajes son cero fuera efectivo/bono corto en vez de `RiskParity`."
+  ],
+  "implementation": {
+    "rust_strategy_id": "momentum_trend",
+    "params": {},
+    "universe": ["SPY", "QQQ", "TLT", "GLD", "VT"],
+    "python_reference": null
+  },
+  "references": [
+    "Asness, C. S., Moskowitz, T. J., & Pedersen, L. H. (2013). Value and Momentum Everywhere. Journal of Finance, 68(3), 929-985.",
+    "Moskowitz, T. J., Ooi, Y. H., & Pedersen, L. H. (2012). Time Series Momentum. Journal of Financial Economics, 104(2), 228-250."
+  ],
+  "provenance": {
+    "source": "royoquant",
+    "source_url": "https://github.com/RoyoTech/RoyoQuant/blob/main/crates/royoquant-core/src/strategies.rs",
+    "source_commit": null,
+    "license": "MIT",
+    "original_author": "RoyoTech",
+    "adapted_by": "RoyoQuant",
+    "changes": "Ficha inicial creada directamente a partir de la implementación Rust `MomentumTrend` en `royoquant-core`."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["time-series-momentum", "dual-momentum", "regime-adaptive-ensemble", "risk-parity-inverse-vol"]
+}

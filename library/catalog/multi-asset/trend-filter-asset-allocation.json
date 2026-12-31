@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "id": "trend-filter-asset-allocation",
+  "name": "Filtro de tendencia de 10 meses (Faber GTAA)",
+  "name_original": "Trend-filter asset allocation (10-month SMA)",
+  "category": "multi-asset",
+  "level": "principiante",
+  "summary": "Invierte en cinco clases de activos y solo mantiene cada una mientras su precio esté sobre su promedio de los últimos 10 meses; si cae debajo, pasa esa parte a efectivo o renta fija corta.",
+  "problem": "Reducir las caídas profundas de una cartera diversificada sin tener que predecir el mercado ni operar con frecuencia.",
+  "foundation": {
+    "economic": "Las grandes crisis financieras suelen desarrollarse a lo largo de meses por deterioro económico progresivo y venta forzada. Una regla lenta de tendencia busca salirse cuando la caída ya se instaló y volver cuando el mercado se estabiliza, priorizando dormir tranquilo sobre capturar el piso exacto.",
+    "mathematical": "Para cada activo i en el cierre de fin de mes t, se calcula la media móvil simple SMA_k(i, t) = (1/k) * sum_{j=0}^{k-1} P_{i, t-j} con k ≈ 210 días hábiles (~10 meses). El peso objetivo es w_{i,t} = (1/N) * I(P_{i,t} > SMA_k(i, t)), y el resto queda en liquidez o activo defensivo.",
+    "scientific": "Faber (2007) documentó que el filtro redujo históricamente las caídas extremas frente a mantener los mismos activos sin filtro. Replicaciones posteriores (p. ej., Zakamulin, 2014; Hurst, Ooi & Pedersen, 2017) encuentran evidencia favorable en reducción de riesgo de cola, aunque señalan que en mercados alcistas prolongados o laterales el filtro suele quedar por detrás de comprar y mantener y su ventaja es sensible al periodo evaluado."
+  },
+  "rules": [
+    "Dividir el capital en partes iguales (20% cada una) entre cinco clases de activos líquidas: SPY, EFA, IEF, VNQ y DBC.",
+    "Al cierre de cada mes, comparar el precio ajustado de cada activo con su media móvil simple de 210 días hábiles (~10 meses).",
+    "Si el precio está sobre la media móvil, mantener ese 20% invertido en el activo.",
+    "Si el precio está por debajo de la media móvil, mover ese 20% a liquidez (efectivo en USD o bono corto) hasta la revisión del próximo mes.",
+    "No operar entre medio del mes; revisar y ejecutar una sola vez al mes para evitar sobre-operar."
+  ],
+  "applicability_conditions": [
+    "Horizonte patrimonial de mediano a largo plazo (5+ años) con tolerancia baja a caídas profundas.",
+    "Ejecución disciplinada una vez al mes usando únicamente ETFs de contado sin apalancamiento.",
+    "Carteras en USD/CLP donde se busca suavizar la trayectoria de pérdidas."
+  ],
+  "failure_modes": [
+    "Mercados laterales (whipsaws): el precio cruza la media móvil repetidamente, generando ventas cerca de mínimos y recompras más caras.",
+    "Caídas súbitas en V (como marzo de 2020): una regla mensual reacciona tarde a la baja y puede volver a entrar tarde en el rebote.",
+    "Subrendimiento relativo frente a un S&P 500 alcista sostenido, porque diversifica en activos más lentos y mantiene liquidez en correcciones breves.",
+    "Riesgo de cambio USD/CLP: incluso si el filtro protege en USD, una apreciación fuerte del peso chileno afecta el valor en CLP."
+  ],
+  "costs_and_risks": "Al revisar solo una vez al mes sobre cinco ETFs, la rotación es baja y los costos de transacción suelen ser moderados en XTB Chile. El mayor costo oculto es la conversión de divisa USD/CLP si se mueve capital desde Chile, el deslizamiento en el ETF de materias primas (DBC) y el costo de oportunidad de estar fuera del mercado durante rebotes rápidos. En la versión de referencia en Python, el efectivo no genera intereses; en la práctica real conviene considerar si la cuenta remunera saldos o si se usa un ETF de bonos cortos.",
+  "data_required": [
+    "Precios diarios ajustados por dividendos y splits de SPY, EFA, IEF, VNQ y DBC.",
+    "Tipo de cambio USD/CLP (CLP=X) para medir el resultado en pesos chilenos."
+  ],
+  "practical_applicability": "Muy alta para una persona común en Chile: requiere solo cinco órdenes como máximo una vez al mes, sin fórmulas complejas ni monitoreo diario. Es fácil de entender, explicar y auditar manualmente.",
+  "xtb_chile": {
+    "implementable": true,
+    "instruments": ["SPY", "EFA", "IEF", "VNQ", "DBC"],
+    "notes": "Operable manualmente al contado (ETFs sin apalancamiento) en XTB Chile; verificar disponibilidad exacta de cada ticker o su equivalente UCITS/EE. UU. en la plataforma. Revisión mensual de baja rotación. Recordar que convertir CLP a USD implica recargo FX (0,5% en el modelo de costos de RoyoQuant) y que compras sobre €100k/mes pagan comisión adicional."
+  },
+  "benchmarks": ["SPY (S&P 500 TR)", "60/40 SPY/IEF", "Cartera equiponderada sin filtro (Buy & Hold)"],
+  "classification": "patrimonial_xtb",
+  "classification_rationale": "Regla transparente, de baja frecuencia (mensual), sin apalancamiento ni ventas en corto, ejecutable con ETFs líquidos en XTB Chile. No promete superar al S&P 500 en retorno bruto, sino ofrecer una alternativa táctica simple para gestionar caídas.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña el concepto de media móvil como filtro de riesgo, la diferencia entre reducir caídas y maximizar retorno, y por qué un mercado lateral castiga a las reglas de tendencia.",
+  "learning_activities": [
+    "Comparar en RoyoQuant la versión con filtro de 210 días frente a la misma cartera equiponderada sin filtro y frente a SPY.",
+    "Pedirle a un agente de IA que explique qué pasa si se cambia el filtro de 210 días a 50 o 300 días y por qué elegir el mejor número mirando el pasado es sobreajuste.",
+    "Simular un año lateral y contar cuántas señales falsas (whipsaws) produce la regla mensual."
+  ],
+  "implementation": {
+    "rust_strategy_id": "sma_trend_filter",
+    "params": {
+      "sma_days": 210
+    },
+    "universe": ["SPY", "EFA", "IEF", "VNQ", "DBC"],
+    "python_reference": "code/strategies/gtaa_trend_filter.py"
+  },
+  "references": [
+    "Faber, M. T. (2007). A Quantitative Approach to Tactical Asset Allocation. Journal of Wealth Management, 9(4), 69-79.",
+    "Zakamulin, V. (2014). The Real-Life Performance of Market Timing with Moving Average and Time-Series Momentum Rules. Journal of Asset Management, 15(4), 261-278.",
+    "Hurst, B., Ooi, Y. H., & Pedersen, L. H. (2017). A Century of Evidence on Trend-Following Investing. Journal of Portfolio Management, 44(1), 15-29."
+  ],
+  "provenance": {
+    "source": "awesome-claude-trading",
+    "source_url": "https://github.com/RitOnchain/awesome-claude-trading/blob/main/strategies/multi-asset/trend-filter-asset-allocation.md",
+    "source_commit": "4c1ddb2f9cc33f467e179cd5efd3461968863919",
+    "license": "CC BY 4.0 (texto) / MIT (código)",
+    "original_author": "RitOnchain",
+    "adapted_by": "RoyoQuant",
+    "changes": "Traducido al español claro, ampliado con crítica de replicación, riesgos USD/CLP, detalles de ejecución en XTB Chile y mapeo al motor Rust."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-30",
+    "changelog": ["1.0.0 — ficha inicial"]
+  },
+  "related": ["dual-momentum", "time-series-momentum", "volatility-targeting", "fixed-mix-60-40"]
+}
