@@ -1,15 +1,17 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Clock, Lock, FastForward, RotateCcw } from 'lucide-react';
 import {
-  CartesianGrid,
-  Legend,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+  ColorType,
+  CrosshairMode,
+  LineSeries,
+  LineStyle,
+  createChart,
+  type ISeriesApi,
+  type LineData,
+  type MouseEventParams,
+  type Time,
+} from 'lightweight-charts';
+import ChartAttribution from './ChartAttribution';
 
 interface ReplaySnapshot {
   session_id: string;
@@ -37,6 +39,127 @@ const fmtClp = (v: number) =>
   new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(v);
 
 const COLORS = ['#0b6b55', '#c99a3f', '#1f5a7a', '#8c3b2b', '#5b4b8a', '#4f6d4a'];
+
+function ClosesChart({ snap }: { snap: ReplaySnapshot }) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const seriesRef = useRef<{ sym: string; series: ISeriesApi<'Line'> }[]>([]);
+  const [hoverDate, setHoverDate] = useState<string | null>(null);
+  const [hoverValues, setHoverValues] = useState<Record<string, number> | null>(null);
+
+  // Cierres visibles, sin muestreo ni imputación: base 100 en el primer cierre visible.
+  const normalized = useMemo(() => {
+    const base = snap.visible_prices[0] ?? [];
+    return snap.symbols.map((sym, j) => ({
+      sym,
+      points: snap.visible_dates.map((date, idx) => ({
+        time: date as Time,
+        value: Number(
+          ((snap.visible_prices[idx][j] / Math.max(base[j] ?? 1, 1e-9)) * 100).toFixed(2),
+        ),
+      })),
+    }));
+  }, [snap.symbols, snap.visible_dates, snap.visible_prices]);
+
+  const seriesKey = snap.symbols.join('|');
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const chart = createChart(host, {
+      autoSize: true,
+      layout: {
+        background: { type: ColorType.Solid, color: '#fffdf9' },
+        textColor: '#33443d',
+        fontFamily: 'var(--sans)',
+        attributionLogo: true,
+      },
+      grid: {
+        vertLines: { color: 'rgba(22, 35, 30, 0.06)' },
+        horzLines: { color: 'rgba(22, 35, 30, 0.08)' },
+      },
+      rightPriceScale: { borderColor: '#e3ddd1', scaleMargins: { top: 0.12, bottom: 0.12 } },
+      timeScale: { borderColor: '#e3ddd1', fixLeftEdge: true, fixRightEdge: true },
+      crosshair: { mode: CrosshairMode.Normal },
+      localization: { locale: 'es-CL' },
+    });
+
+    const refs = snap.symbols.map((sym, j) => {
+      const series = chart.addSeries(LineSeries, {
+        color: COLORS[j % COLORS.length],
+        lineWidth: sym === snap.benchmark_symbol ? 3 : 2,
+        title: sym,
+        priceLineVisible: sym === snap.benchmark_symbol,
+        lastValueVisible: sym === snap.benchmark_symbol,
+      });
+      if (j === 0) {
+        series.createPriceLine({
+          price: 100,
+          color: 'rgba(22, 35, 30, 0.35)',
+          lineWidth: 1,
+          lineStyle: LineStyle.Dotted,
+          axisLabelVisible: false,
+          title: 'Base 100',
+        });
+      }
+      return { sym, series };
+    });
+    seriesRef.current = refs;
+
+    const onCrosshairMove = (param: MouseEventParams<Time>) => {
+      if (!param.time || !param.point) {
+        setHoverDate(null);
+        setHoverValues(null);
+        return;
+      }
+      const values: Record<string, number> = {};
+      for (const { sym, series } of refs) {
+        const point = param.seriesData.get(series) as LineData<Time> | undefined;
+        if (point && 'value' in point) values[sym] = point.value;
+      }
+      setHoverDate(typeof param.time === 'string' ? param.time : null);
+      setHoverValues(values);
+    };
+    chart.subscribeCrosshairMove(onCrosshairMove);
+
+    return () => {
+      seriesRef.current = [];
+      chart.remove();
+    };
+  }, [seriesKey, snap.benchmark_symbol]);
+
+  useEffect(() => {
+    if (!hostRef.current) return;
+    for (const { sym, series } of seriesRef.current) {
+      const entry = normalized.find((n) => n.sym === sym);
+      if (entry) series.setData(entry.points);
+    }
+  }, [normalized]);
+
+  return (
+    <div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'baseline', fontSize: 12, marginBottom: 6 }}>
+        {snap.symbols.map((sym, j) => {
+          const points = normalized.find((n) => n.sym === sym)?.points ?? [];
+          const value = hoverValues?.[sym] ?? points[points.length - 1]?.value;
+          return (
+            <span key={sym} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <span style={{ width: 9, height: 9, borderRadius: 2, background: COLORS[j % COLORS.length] }} />
+              {sym} <strong className="tabular">{value == null ? '—' : value.toFixed(2)}</strong>
+            </span>
+          );
+        })}
+        <span className="muted">{hoverDate ?? 'Pasa el cursor sobre el gráfico'}</span>
+      </div>
+      <div
+        ref={hostRef}
+        role="img"
+        aria-label="Cierres históricos visibles normalizados a base 100 por símbolo"
+        style={{ width: '100%', height: 320 }}
+      />
+      <ChartAttribution note="Cierres visibles · base 100 · sin datos futuros" />
+    </div>
+  );
+}
 
 export default function ReplayTab({ currency }: { currency: 'USD' | 'CLP' }) {
   const [snap, setSnap] = useState<ReplaySnapshot | null>(null);
@@ -119,21 +242,6 @@ export default function ReplayTab({ currency }: { currency: 'USD' | 'CLP' }) {
     }
   };
 
-  const chartData = useMemo(() => {
-    if (!snap || snap.visible_dates.length === 0) return [];
-    const base = snap.visible_prices[0];
-    const step = Math.max(1, Math.floor(snap.visible_dates.length / 150));
-    return snap.visible_dates
-      .map((date, idx) => {
-        const row: Record<string, string | number> = { date };
-        snap.symbols.forEach((sym, j) => {
-          row[sym] = Number(((snap.visible_prices[idx][j] / Math.max(base[j], 1e-9)) * 100).toFixed(2));
-        });
-        return row;
-      })
-      .filter((_, idx, arr) => idx % step === 0 || idx === arr.length - 1);
-  }, [snap]);
-
   const fx = snap?.visible_usd_clp[snap.visible_usd_clp.length - 1] || 950;
   const fmtMoney = (usd: number) => (currency === 'CLP' ? fmtClp(usd * fx) : fmtUsd(usd));
   const totalPct = weights.reduce((a, b) => a + b, 0);
@@ -186,27 +294,7 @@ export default function ReplayTab({ currency }: { currency: 'USD' | 'CLP' }) {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.45fr) minmax(0, 1fr)', gap: 16 }}>
           <div className="panel">
             <h3 style={{ marginTop: 0 }}>Precios históricos visibles (Base 100 al inicio)</h3>
-            <div style={{ width: '100%', height: 320 }}>
-              <ResponsiveContainer>
-                <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.08)" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11 }} minTickGap={30} />
-                  <YAxis tick={{ fontSize: 11 }} domain={['auto', 'auto']} />
-                  <Tooltip />
-                  <Legend />
-                  {snap.symbols.map((sym, j) => (
-                    <Line
-                      key={sym}
-                      type="monotone"
-                      dataKey={sym}
-                      stroke={COLORS[j % COLORS.length]}
-                      dot={false}
-                      strokeWidth={sym === snap.benchmark_symbol ? 2.5 : 1.5}
-                    />
-                  ))}
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
+            <ClosesChart key={snap.session_id} snap={snap} />
 
             <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap', alignItems: 'center' }}>
               <button className="btn primary" disabled={busy || snap.finished} onClick={() => stepForward(21)} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

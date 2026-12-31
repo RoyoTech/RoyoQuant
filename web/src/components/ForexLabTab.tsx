@@ -1,5 +1,18 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Activity, AlertTriangle, CandlestickChart, Play } from 'lucide-react';
+import {
+  CandlestickSeries,
+  ColorType,
+  CrosshairMode,
+  LineStyle,
+  createChart,
+  createSeriesMarkers,
+  type CandlestickData,
+  type SeriesMarker,
+  type Time,
+  type UTCTimestamp,
+} from 'lightweight-charts';
+import ChartAttribution from './ChartAttribution';
 
 interface ForexCandle {
   index: number;
@@ -58,7 +71,7 @@ const SCENARIOS = [
   { id: 'quiet_chop', label: 'Noticia descontada (lateral)' },
 ];
 
-function CandleChartSvg({
+function CandleChart({
   candles,
   entryMid,
   slPct,
@@ -71,79 +84,133 @@ function CandleChartSvg({
   tpPct: number;
   pair: string;
 }) {
-  const W = 720;
-  const H = 290;
-  const padL = 62;
-  const padR = 16;
-  const padT = 18;
-  const padB = 34;
-
-  const slLong = entryMid * (1 - slPct / 100);
-  const slShort = entryMid * (1 + slPct / 100);
-  const tpLong = entryMid * (1 + tpPct / 100);
-  const tpShort = entryMid * (1 - tpPct / 100);
-
-  const vals = candles.flatMap((c) => [c.high, c.low]).concat([slLong, slShort, tpLong, tpShort]);
-  const minP = Math.min(...vals);
-  const maxP = Math.max(...vals);
-  const span = Math.max(maxP - minP, entryMid * 0.002);
-  const y = (p: number) => padT + ((maxP - p) / span) * (H - padT - padB);
-  const stepX = (W - padL - padR) / Math.max(candles.length, 1);
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const [hover, setHover] = useState<ForexCandle | null>(null);
   const decimals = pair.includes('EUR') ? 4 : 2;
+  const shown = hover ?? candles[candles.length - 1];
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host || candles.length === 0) return;
+
+    // El backend entrega etiquetas relativas ("-5m"…"Fed+6"); se mapean a tiempos
+    // sintéticos solo para el eje, sin alterar precios ni el orden de la serie.
+    const baseTime = Date.UTC(2026, 0, 5) / 1000;
+    const stride = 86_400;
+    const labelByTime = new Map<number, string>();
+    const data: CandlestickData<Time>[] = candles.map((c, i) => {
+      const t = baseTime + i * stride;
+      labelByTime.set(t, c.label);
+      return { time: t as UTCTimestamp, open: c.open, high: c.high, low: c.low, close: c.close };
+    });
+
+    const formatTime = (time: Time) => {
+      if (typeof time !== 'number') return String(time);
+      const label = labelByTime.get(time);
+      if (label) return label;
+      const d = new Date(time * 1000);
+      return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+    };
+
+    const chart = createChart(host, {
+      autoSize: true,
+      layout: {
+        background: { type: ColorType.Solid, color: '#fffdf9' },
+        textColor: '#33443d',
+        fontFamily: 'var(--sans)',
+        attributionLogo: true,
+      },
+      grid: {
+        vertLines: { color: 'rgba(22, 35, 30, 0.06)' },
+        horzLines: { color: 'rgba(22, 35, 30, 0.08)' },
+      },
+      rightPriceScale: { borderColor: '#e3ddd1', scaleMargins: { top: 0.16, bottom: 0.12 } },
+      timeScale: {
+        borderColor: '#e3ddd1',
+        fixLeftEdge: true,
+        fixRightEdge: true,
+        tickMarkFormatter: (time: Time) => formatTime(time),
+      },
+      localization: { locale: 'es-CL', timeFormatter: (time: Time) => formatTime(time) },
+      crosshair: { mode: CrosshairMode.Normal },
+    });
+
+    const series = chart.addSeries(CandlestickSeries, {
+      upColor: '#0b6b55',
+      downColor: '#b23a2f',
+      wickUpColor: '#0b6b55',
+      wickDownColor: '#b23a2f',
+      borderVisible: false,
+      priceFormat: {
+        type: 'price',
+        precision: decimals,
+        minMove: decimals === 4 ? 0.0001 : 0.01,
+      },
+    });
+    series.setData(data);
+
+    // Niveles de la simulación: entrada, stops y objetivos de ambas puntas.
+    const levels: { price: number; color: string; title: string }[] = [
+      { price: entryMid, color: '#5d6c65', title: 'Entrada' },
+      { price: entryMid * (1 - slPct / 100), color: '#b23a2f', title: 'SL Toro' },
+      { price: entryMid * (1 + slPct / 100), color: '#b23a2f', title: 'SL Oso' },
+      { price: entryMid * (1 + tpPct / 100), color: '#0b6b55', title: 'TP Toro' },
+      { price: entryMid * (1 - tpPct / 100), color: '#0b6b55', title: 'TP Oso' },
+    ];
+    for (const level of levels) {
+      series.createPriceLine({
+        price: level.price,
+        color: level.color,
+        title: level.title,
+        lineWidth: 1,
+        lineStyle: LineStyle.Dashed,
+        axisLabelVisible: true,
+      });
+    }
+
+    const eventMarkers: SeriesMarker<Time>[] = [];
+    candles.forEach((c, i) => {
+      if (c.is_event) {
+        eventMarkers.push({
+          time: (baseTime + i * stride) as UTCTimestamp,
+          position: 'aboveBar',
+          color: '#c99a3f',
+          shape: 'square',
+          text: 'Fed',
+        });
+      }
+    });
+    if (eventMarkers.length > 0) createSeriesMarkers(series, eventMarkers);
+
+    chart.subscribeCrosshairMove((param) => {
+      if (typeof param.time !== 'number') {
+        setHover(null);
+        return;
+      }
+      setHover(candles[Math.round((param.time - baseTime) / stride)] ?? null);
+    });
+
+    return () => chart.remove();
+  }, [candles, entryMid, slPct, tpPct, decimals]);
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
-      <rect x={0} y={0} width={W} height={H} rx={10} fill="#faf8f3" stroke="#e3ddd1" />
-      {/* Event highlight band */}
-      {candles
-        .filter((c) => c.is_event)
-        .map((c) => (
-          <rect
-            key={`ev-${c.index}`}
-            x={padL + c.index * stepX}
-            y={padT}
-            width={stepX}
-            height={H - padT - padB}
-            fill="rgba(201, 154, 63, 0.14)"
-          />
-        ))}
-      {/* Horizontal reference lines: Entry, SL, TP */}
-      <line x1={padL} x2={W - padR} y1={y(entryMid)} y2={y(entryMid)} stroke="#5d6c65" strokeDasharray="4 4" />
-      <text x={padL - 6} y={y(entryMid) + 4} textAnchor="end" fontSize={10} fill="#33443d">
-        {entryMid.toFixed(decimals)}
-      </text>
-
-      <line x1={padL} x2={W - padR} y1={y(slLong)} y2={y(slLong)} stroke="#b23a2f" strokeDasharray="3 3" />
-      <line x1={padL} x2={W - padR} y1={y(slShort)} y2={y(slShort)} stroke="#b23a2f" strokeDasharray="3 3" />
-      <text x={W - padR - 4} y={y(slShort) - 4} textAnchor="end" fontSize={9.5} fill="#8f2e25">
-        SL Oso {slShort.toFixed(decimals)}
-      </text>
-      <text x={W - padR - 4} y={y(slLong) + 11} textAnchor="end" fontSize={9.5} fill="#8f2e25">
-        SL Toro {slLong.toFixed(decimals)}
-      </text>
-
-      <line x1={padL} x2={W - padR} y1={y(tpLong)} y2={y(tpLong)} stroke="#0b6b55" strokeDasharray="5 3" />
-      <line x1={padL} x2={W - padR} y1={y(tpShort)} y2={y(tpShort)} stroke="#0b6b55" strokeDasharray="5 3" />
-
-      {/* Candlesticks */}
-      {candles.map((c) => {
-        const cx = padL + c.index * stepX + stepX / 2;
-        const bull = c.close >= c.open;
-        const color = bull ? '#0b6b55' : '#b23a2f';
-        const bodyTop = y(Math.max(c.open, c.close));
-        const bodyH = Math.max(Math.abs(y(c.open) - y(c.close)), 2);
-        const bw = Math.max(stepX * 0.56, 8);
-        return (
-          <g key={c.index}>
-            <line x1={cx} x2={cx} y1={y(c.high)} y2={y(c.low)} stroke={color} strokeWidth={1.6} />
-            <rect x={cx - bw / 2} y={bodyTop} width={bw} height={bodyH} fill={color} rx={1.5} />
-            <text x={cx} y={H - 12} textAnchor="middle" fontSize={9.5} fill="#5d6c65">
-              {c.label}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
+    <div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'baseline', fontSize: 12, marginBottom: 6 }} className="tabular">
+        <strong>{shown ? shown.label : '—'}</strong>
+        <span>O <strong>{shown ? shown.open.toFixed(decimals) : '—'}</strong></span>
+        <span>H <strong>{shown ? shown.high.toFixed(decimals) : '—'}</strong></span>
+        <span>L <strong>{shown ? shown.low.toFixed(decimals) : '—'}</strong></span>
+        <span>C <strong>{shown ? shown.close.toFixed(decimals) : '—'}</strong></span>
+        <span className="muted">Entrada {entryMid.toFixed(decimals)}</span>
+      </div>
+      <div
+        ref={hostRef}
+        role="img"
+        aria-label={`Velas japonesas de ${pair} con entrada, stop-loss y take-profit`}
+        style={{ width: '100%', height: 290 }}
+      />
+      <ChartAttribution note="Velas de simulación · niveles SL/TP · sin datos reales" />
+    </div>
   );
 }
 
@@ -243,10 +310,10 @@ export default function ForexLabTab() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
               <h3 style={{ margin: 0 }}>Velas japonesas alrededor del anuncio Fed ({report.config.pair})</h3>
               <span className="muted" style={{ fontSize: 12 }}>
-                Franja dorada = momento de la noticia (spread ensanchado 4× + slippage)
+                Marcadores dorados = momento de la noticia (spread ensanchado 4× + slippage)
               </span>
             </div>
-            <CandleChartSvg
+            <CandleChart
               candles={report.candles}
               entryMid={report.entry_mid}
               slPct={slPct}

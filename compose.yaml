@@ -1,0 +1,31 @@
+name: royoquant
+services:
+  lab:
+    image: royoquant:${BUILD_SHA:?missing revision}
+    build:
+      context: .
+      args:
+        BUILD_SHA: ${BUILD_SHA}
+    network_mode: none
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 2
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - state:/srv/data
+  landing:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports: ["127.0.0.1:18761:8080"]
+    mem_limit: 96m
+    cpus: 0.5
+    volumes:
+      - ./docs/landing/index.html:/site/index.html:ro
+      - ./docs/assets:/site/assets:ro
+      - ./docs/curso-6-meses.md:/site/curso-6-meses.md:ro
+      - ./docs/roadmap-curso.md:/site/roadmap-curso.md:ro
+      - ./landing.conf:/etc/nginx/conf.d/default.conf:ro
+volumes:
+  state:
