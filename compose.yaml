@@ -26,6 +26,7 @@ services:
       - ./docs/assets:/site/assets:ro
       - ./docs/curso-6-meses.md:/site/curso-6-meses.md:ro
       - ./docs/roadmap-curso.md:/site/roadmap-curso.md:ro
+      - /etc/royoquant/hooks:/etc/royoquant/hooks:ro
       - ./landing.conf:/etc/nginx/conf.d/default.conf:ro
 networks:
   default:

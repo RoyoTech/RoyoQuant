@@ -481,7 +481,7 @@
           <strong>RoyoQuant (software)</strong> es código abierto y gratuito (MIT). <strong>Formación RoyoQuant (curso de 6 meses)</strong>
           es el programa comercial de acompañamiento práctico. Deja tus datos aquí sin crear Issues públicos ni cuentas técnicas.
         </p>
-        <form id="interestForm" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items:end;">
+        <form id="interestForm" method="post" action="/inscripcion" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items:end;">
           <label style="display:flex; flex-direction:column; gap:5px; font-size:12px; font-weight:600; color:var(--muted);">
             Nombre
             <input name="name" required placeholder="Tu nombre" style="padding:10px 12px; border-radius:9px; border:1px solid var(--line-strong); background:var(--surface-2); color:var(--ink); font-size:14px;" />
@@ -498,9 +498,10 @@
               <option value="Con experiencia en automatización o IA">Experiencia en IA / automatización</option>
             </select>
           </label>
-          <button type="submit" class="pill-btn primary" style="cursor:pointer; height:40px; justify-content:center;">Generar solicitud privada</button>
+          <label><input type="checkbox" required /> Autorizo el envío de mis datos al equipo de RoyoQuant para recibir información sobre el curso.</label>
+          <button type="submit" class="pill-btn primary" style="cursor:pointer; height:40px; justify-content:center;">Enviar solicitud</button>
         </form>
-        <div id="interestResult" style="display:none; margin-top:16px; padding:14px 16px; border-radius:10px; background:var(--teal-soft); color:var(--teal-dark); font-size:13px;"></div>
+        <div role="status" id="interestResult" style="display:none; margin-top:16px; padding:14px 16px; border-radius:10px; background:var(--teal-soft); color:var(--teal-dark); font-size:13px;"></div>
         <p style="margin:12px 0 0; font-size:12px; color:var(--muted);">
           Privacidad: esta página estática no usa rastreadores de terceros ni envía datos a un repositorio público.
         </p>
@@ -520,20 +521,29 @@
   </footer>
 
   <script>
-    document.getElementById('interestForm').addEventListener('submit', function (e) {
+    document.getElementById('interestForm').addEventListener('submit', async function (e) {
       e.preventDefault();
-      const fd = new FormData(e.target);
-      const summary = [
-        'INTERESADO - Cohorte Piloto Formación RoyoQuant',
-        'Nombre: ' + fd.get('name'),
-        'Correo: ' + fd.get('email'),
-        'Nivel: ' + fd.get('level'),
-      ].join('\n');
+      const button = this.querySelector('button');
       const box = document.getElementById('interestResult');
+      if (button.disabled) return;
+      button.disabled = true;
       box.style.display = 'block';
-      box.innerHTML = '<strong>Solicitud preparada en privado (no publicada en GitHub).</strong> ' +
-        'Puedes copiarla y enviarla directamente al organizador:<br><pre style="white-space:pre-wrap;margin:8px 0 0;font-family:var(--mono);font-size:12px;">' +
-        summary.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])) + '</pre>';
+      box.textContent = 'Enviando…';
+      try {
+        const response = await fetch('/inscripcion', {
+          method: 'POST', redirect: 'error', credentials: 'omit',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({...Object.fromEntries(new FormData(this)), consent: true, source: 'royoquant'}),
+          signal: AbortSignal.timeout(15000)
+        });
+        if (!response.ok) throw new Error();
+        box.textContent = 'Solicitud enviada. Esto no confirma una plaza.';
+        this.reset();
+      } catch {
+        box.textContent = 'No pudimos confirmar el envío. Conservamos los campos para que puedas reintentarlo.';
+      } finally {
+        button.disabled = false;
+      }
     });
   </script>
 </body>
