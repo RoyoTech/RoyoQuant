@@ -44,11 +44,12 @@ RoyoQuant es un **laboratorio abierto de investigación financiera cuantitativa*
 | **Ledger de auditoría inmutable** | Registro *append-only* encadenado con **SHA-256** (inspirado en `tradememory-protocol`) con verificación de integridad `verify_chain()`. Registra experimentos exitosos **y fallidos**. | ✅ Activo |
 | **Datos públicos en vivo (read-only)** | **Yahoo Finance** (OHLCV + cierre ajustado + `CLP=X`) y **Polymarket Gamma API** (probabilidades implícitas, solo lectura). | ✅ Activo |
 | **Laboratorios especializados** | Stress-test de **Crypto 15m Breakout** (`SOL`/`SUI`/`HYPE`, 1x–25x apalancamiento) y simulador **Avellaneda-Stoikov (2008)** de Market Making. | ✅ Activo |
-| **Biblioteca abierta de estrategias** | [`library/`](library/SCHEMA.md): **54 fichas JSON** (44 adaptadas de `awesome-claude-trading` bajo CC BY 4.0 + 10 de `royoquant-core`), con validación anti-autocertificación, linaje (`lineage.parent`) y atribución explícita ([ATTRIBUTION.md](library/ATTRIBUTION.md)). | ✅ Activo |
+| **Biblioteca abierta de estrategias** | [`library/`](library/SCHEMA.md): **55 fichas JSON** (44 adaptadas de `awesome-claude-trading` bajo CC BY 4.0 + 11 propias de `royoquant-core`/labs, incl. `fed-event-straddle-forex`), con validación anti-autocertificación, linaje (`lineage.parent`) y atribución explícita ([ATTRIBUTION.md](library/ATTRIBUTION.md)). | ✅ Activo |
+| **Forex & Fed Straddle Lab** | `crates/royoquant-core/src/labs.rs` + pestaña **Forex & Fed Lab**: velas japonesas, *stop-loss*, *take-profit*, apalancamiento y escenarios Fed comparando *mundo ideal vs mundo real* (*whipsaw*, *gap*, spread 4× y *slippage*). | ✅ Activo |
 | **Máquina del Tiempo anti-leakage** | `crates/royoquant-core/src/replay.rs` + pestaña **Máquina del Tiempo**: truncamiento físico del lado del servidor para decidir solo con información pasada y compararse contra el S&P 500. | ✅ Activo |
 | **CLI para principiantes** | `cargo run --bin royoquant-cli -- library list \| validate \| show <id> \| eval <id> [--lag 1]`. | ✅ Activo |
 | **Prompts socráticos para IA** | [docs/prompts-agentes-ia.md](docs/prompts-agentes-ia.md): `/learn`, `/quiz`, `/critique`, `/explain` y `/experiment` adaptados (MIT) para Pi, OpenCode y agentes compatibles con ACA. | ✅ Activo |
-| **Interfaz web profesional** | 8 módulos: *Overview*, *Biblioteca (54)*, *Máquina del Tiempo*, *Counterfactuals*, *Research Lab*, *XTB Manual Desk*, *Markets & Labs*, *Risk & Ledger* con selector instantáneo USD/CLP. | ✅ Activo |
+| **Interfaz web profesional** | 9 módulos: *Overview*, *Biblioteca (55)*, *Máquina del Tiempo*, *Forex & Fed Lab*, *Counterfactuals*, *Research Lab*, *XTB Manual Desk*, *Markets & Labs*, *Risk & Ledger* con selector instantáneo USD/CLP. | ✅ Activo |
 
 ---
 

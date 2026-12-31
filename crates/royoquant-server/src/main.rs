@@ -12,9 +12,10 @@ use chrono::Utc;
 use data::{fetch_polymarket_markets, load_live_or_reference_dataset};
 use royoquant_core::{
     build_strategy, costs::fee_model_by_id, load_library, run_autonomous_discovery, run_backtest,
-    run_counterfactual_suite, run_crypto_breakout_lab, run_market_making_sim, run_research_cycle,
-    BacktestConfig, CryptoLabConfig, LedgerEventType, ManualFill, MmSimConfig,
-    RecommendationStatus, ReplaySession, RiskLimits,
+    run_counterfactual_suite, run_crypto_breakout_lab, run_forex_straddle_lab,
+    run_market_making_sim, run_research_cycle, BacktestConfig, CryptoLabConfig,
+    ForexStraddleConfig, LedgerEventType, ManualFill, MmSimConfig, RecommendationStatus,
+    ReplaySession, RiskLimits,
 };
 use serde::Deserialize;
 use serde_json::json;
@@ -479,6 +480,18 @@ async fn get_mm_sim() -> impl IntoResponse {
     Json(report)
 }
 
+async fn get_forex_straddle_lab() -> impl IntoResponse {
+    let report = run_forex_straddle_lab(&ForexStraddleConfig::default());
+    Json(report)
+}
+
+async fn post_forex_straddle_lab(
+    Json(cfg): Json<ForexStraddleConfig>,
+) -> impl IntoResponse {
+    let report = run_forex_straddle_lab(&cfg);
+    Json(report)
+}
+
 async fn get_library(State(st): State<SharedState>) -> impl IntoResponse {
     let lib = load_library(&st.repo_root, Some(&st.data_dir));
     Json(lib)
@@ -716,6 +729,7 @@ async fn main() {
         .route("/api/polymarket", get(get_polymarket))
         .route("/api/labs/crypto-breakout", get(get_crypto_lab))
         .route("/api/labs/market-making", get(get_mm_sim))
+        .route("/api/labs/forex-straddle", get(get_forex_straddle_lab).post(post_forex_straddle_lab))
         .route("/api/library", get(get_library))
         .route("/api/library/:id", get(get_library_card))
         .route("/api/library/:id/evaluate", post(evaluate_library_card))

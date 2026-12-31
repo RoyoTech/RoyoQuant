@@ -13,7 +13,10 @@ pub mod types;
 pub use backtest::{run_backtest, run_counterfactual_suite, run_research_cycle, BacktestConfig};
 pub use costs::{CryptoPerpFeeModel, FeeModel, XtbChileFeeModel, ZeroFeeBenchmark};
 pub use discovery::{run_autonomous_discovery, DiscoveredHypothesis, DiscoveryReport};
-pub use labs::{run_crypto_breakout_lab, run_market_making_sim, CryptoLabConfig, MmSimConfig};
+pub use labs::{
+    run_crypto_breakout_lab, run_forex_straddle_lab, run_market_making_sim, CryptoLabConfig,
+    ForexStraddleConfig, ForexStraddleReport, MmSimConfig,
+};
 pub use ledger::{AuditLedger, LedgerEntry, LedgerEventType, LedgerVerification};
 pub use library::{
     load_library, parse_and_validate_card, CardValidationIssue, LibraryValidationReport,

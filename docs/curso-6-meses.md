@@ -44,16 +44,18 @@ Al finalizar los seis meses, cada participante se lleva **tres activos propios e
 
 ---
 
-## Programa de 6 meses (actualizado con Biblioteca y Máquina del Tiempo)
+## Programa de 6 meses (100% práctico: aprender haciendo, no solo PPT)
 
-| Mes | Módulo | Qué aprenderá el participante | Experiencia práctica / Entregable verificable |
+Condensamos la teoría densa para abrir espacio real a **Forex, velas japonesas (*candlesticks*), órdenes (`Stop-Loss` / `Take-Profit`), apalancamiento y noticias macro (reuniones de la Fed)** — siempre con **dinero virtual** y experimentos verificables dentro de RoyoQuant.
+
+| Mes | Módulo | Qué aprenderá haciendo el participante | Laboratorio / Entregable verificable |
 | :---: | :--- | :--- | :--- |
-| **1** | **IA, agentes y tu laboratorio propio** | Uso guiado de **Pi**, **OpenCode** y GitHub sin experiencia previa en programación. Comandos socráticos adaptados (`/learn`, `/quiz`, `/explain`, `/critique`). | RoyoQuant instalado localmente + `royoquant-cli library validate` en verde + repositorio propio. |
-| **2** | **Fundamentos para invertir y Máquina del Tiempo** | Acciones, ETFs, S&P 500 TR, *drawdown*, recuperación de pérdidas (material complementario opcional en [`hft.md`](https://hft.md)), USD/CLP y costos XTB Chile. | Sesión completa en la pestaña **Máquina del Tiempo** (datos truncados en servidor, sin futuro visible) comparada contra S&P 500 y cartera 60/40. |
-| **3** | **Investigadores financieros y Biblioteca Abierta** | Recorrido por las **54 fichas** de la Biblioteca (44 adaptadas de `awesome-claude-trading` bajo CC BY 4.0 + 10 propias de `royoquant-core`). Distinguir `patrimonial_xtb`, `experimental`, `conceptual` y `contraejemplo`. | Ficha de investigación propia en `data/strategies/<mi-estrategia>.json` con fundamento, modos de fallo y referencias trazables. |
-| **4** | **Estrategias, código y rigor científico** | Modificar una estrategia existente con IA, ejecutar pruebas de causalidad (cero *look-ahead*), contrastar con Python corregido, medir **DSR**, **PBO** y estrés de comisiones 2×. | Experimento evaluado con `execution_lag = 1`, guardado en `data/evidence/` y encadenado al ledger SHA-256 (aceptado o rechazado). |
-| **5** | **Simulación prospectiva (*Paper Trading*)** | Seguimiento en tiempo real con dinero virtual, registro de decisiones aceptadas y rechazadas, comparación contrafactual vs alternativas pasivas y estudio de contraejemplos (reversión de corto plazo, apalancamiento cripto 10×/25×). | Bitácora verificable de al menos 4 semanas de decisiones simuladas con atribución USD/CLP y costos. |
-| **6** | **Autonomía y patrimonio tecnológico** | Integración, automatización periódica, controles de riesgo independientes (`RiskFirewall`, *kill-switch*), copia de seguridad y migración de tu laboratorio a otra máquina o nube propia. | Laboratorio personal funcionando de forma independiente + presentación pública/privada de tu investigación auditable. |
+| **1** | **IA, agentes y tu laboratorio** *(compacto)* | Puesta en marcha guiada de **Pi**, **OpenCode**, GitHub y comandos socráticos (`/learn`, `/quiz`, `/explain`, `/critique`). Cero diapositivas eternas: directo al laboratorio. | RoyoQuant corriendo en tu equipo + `royoquant-cli library validate` en verde + repositorio propio. |
+| **2** | **Acciones, ETFs, velas y Máquina del Tiempo** | Fundamentos prácticos: acciones, ETFs, S&P 500 TR, lectura de **velas japonesas (*candlesticks*)**, *drawdown*, USD/CLP y costos XTB Chile (apoyo opcional en [`hft.md`](https://hft.md)). | Sesión completa en **Máquina del Tiempo** (sin ver el futuro) comparada contra S&P 500 y 60/40. |
+| **3** | **Forex, órdenes stop y fundamentales (Fed)** *(nuevo)* | Cómo funcionan las divisas (`USD/CLP`, `EUR/USD`), *spread*, apalancamiento, **Stop-Loss**, **Take-Profit** y el impacto real de **fundamentales macro** (reuniones de la Fed, tasas, IPC). Experimento *toro + oso* con guardarraíles. | Práctica en **Forex & Fed Lab** comparando *mundo ideal vs mundo real* (*whipsaw*, *gap* y *slippage* sobre el stop). |
+| **4** | **Biblioteca Abierta e investigación con IA** *(condensado)* | Recorrido aplicado por las **55 fichas** de la Biblioteca (incluyendo `fed-event-straddle-forex`, 44 adaptadas de `awesome-claude-trading` y 10 de `royoquant-core`). Distinguir `patrimonial_xtb`, `experimental`, `conceptual` y `contraejemplo`. | Ficha de hipótesis propia en `data/strategies/<mi-estrategia>.json` con fundamento, fallos y referencias. |
+| **5** | **Estrategias, rigor y *Paper Trading*** | Modificar una estrategia con IA, probar causalidad (`execution_lag = 1`), medir **DSR / PBO / estrés 2× comisiones** y llevar bitácora prospectiva en dinero virtual (con demo manual de bróker y conexión **Alpaca *paper*** planificada en `v0.4.0`). | Experimento registrado en `data/evidence/` + ledger SHA-256 + bitácora semanal de decisiones simuladas. |
+| **6** | **Tu patrimonio tecnológico autónomo** | Automatización periódica, controles de riesgo independientes (`RiskFirewall`, *kill-switch*), respaldo y migración de tu laboratorio para seguir evolucionándolo solo. | Laboratorio personal funcionando sin suscripción obligatoria + presentación auditable de aprendizajes. |
 
 ---
 

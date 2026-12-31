@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "fed-event-straddle-forex",
+  "name": "Straddle en anuncios de la Fed (Forex con stops)",
+  "name_original": "Fed News Straddle / Bracket Order (Bull & Bear)",
+  "category": "currencies",
+  "level": "principiante",
+  "summary": "Abrir simultáneamente compra (toro) y venta (oso) con Stop-Loss en ambos lados antes de una reunión de la Fed para intentar capturar un gran movimiento.",
+  "problem": "Intentar aprovechar la volatilidad de anuncios macroeconómicos (tasa de la Fed, IPC, empleo) sin adivinar la dirección previa del tipo de cambio (USD/CLP o EUR/USD).",
+  "foundation": {
+    "economic": "Los anuncios de bancos centrales generan nueva información macroeconómica que suele provocar movimientos rápidos en las divisas. La intuición dice que si una punta pierde solo hasta el stop y la otra corre mucho más, la ganancia supera a la pérdida.",
+    "mathematical": "Pago ideal asimétrico max(TP - SL, -2*SL) si el movimiento supera el take-profit sin tocar el otro stop; sin embargo, en presencia de saltos y reversión, la pérdida real incluye spread ensanchado s_evento y deslizamiento d sobre el stop: pérdida = notional * (SL + s_evento + d).",
+    "scientific": "La literatura de microestructura de divisas ante noticias macroeconómicas (por ejemplo, Andersen et al. 2003) documenta saltos instantáneos de precio, fuerte ensanchamiento temporal de spreads y frecuentes reversiones intraminuto ('whipsaws'). Un stop-loss garantiza disparo, NO precio exacto de ejecución."
+  },
+  "rules": [
+    "Minutos antes del anuncio (p.ej. decisión de tasa de la Fed), abrir una posición larga (toro) y una corta (oso) del mismo tamaño nocional.",
+    "Colocar un Stop-Loss (SL) y un Take-Profit (TP) simétricos en ambas puntas.",
+    "Esperar la reacción del mercado y cerrar al tocar TP/SL o al finalizar la ventana del evento."
+  ],
+  "applicability_conditions": [
+    "Exclusivamente en simulación con dinero virtual (Forex & Fed Lab de RoyoQuant) para aprender cómo funcionan velas, spreads, slippage y órdenes stop."
+  ],
+  "failure_modes": [
+    "Doble golpe (whipsaw): el precio sube, dispara el stop de la venta, se da la vuelta rápido y dispara también el stop de la compra, perdiendo en ambas puntas.",
+    "Salto (gap) sobre el stop: la orden se ejecuta al primer precio disponible tras el salto, no al precio planeado del stop.",
+    "Ensanchamiento brusco del spread durante el anuncio macroeconómico y pago de costos dobles (toro + oso).",
+    "Noticia ya descontada (mercado lateral): ninguna punta alcanza el objetivo y el spread consume capital.",
+    "Apalancamiento excesivo que puede liquidar la cuenta demo o real en segundos."
+  ],
+  "costs_and_risks": "Doble exposición a spread, comisiones y slippage justo en el momento de menor liquidez del libro de órdenes. No existe garantía de pérdida acotada cuando el mercado salta.",
+  "data_required": [
+    "Velas japonesas intradía (OHLC) y spreads bid/ask alrededor de anuncios macroeconómicos (el laboratorio de RoyoQuant usa escenarios sintéticos estilizados para práctica segura)."
+  ],
+  "practical_applicability": "Contraejemplo pedagógico obligatorio antes de operar Forex o derivados con dinero real. Permite comprender por qué los guardarraíles ingenuos fallan en eventos extremos.",
+  "xtb_chile": {
+    "implementable": false,
+    "instruments": [],
+    "notes": "En XTB Chile los pares FX solo existen como CFD apalancados, fuera del mandato patrimonial de contado del curso. Úsese únicamente en el simulador educativo con dinero virtual."
+  },
+  "benchmarks": [
+    "No operar el evento (mantener efectivo / retorno 0%)",
+    "USD/CLP Buy & Hold"
+  ],
+  "classification": "contraejemplo",
+  "classification_rationale": "Sirve para demostrar con simulación interactiva (ideal vs real) por qué apostar a ambos lados con stops antes de la Fed NO garantiza ganancia neta: el whipsaw, el spread ensanchado y el slippage rompen la asimetría prometida.",
+  "scientific_status": "evidencia_mixta",
+  "educational_value": "Enseña en la práctica qué son las velas japonesas (candlesticks), stop-loss, take-profit, spread, slippage, apalancamiento y el impacto real de las reuniones de la Fed en USD/CLP y EUR/USD.",
+  "learning_activities": [
+    "Abre la pestaña 'Forex & Fed Lab' en RoyoQuant y ejecuta el escenario 'Doble golpe (Whipsaw)' comparando el resultado ideal vs real.",
+    "Cambia al escenario 'Salto / Gap de noticia' y sube el apalancamiento de 5x a 15x para observar cómo crece el riesgo de liquidación.",
+    "Usa /critique fed-event-straddle-forex con Pi u OpenCode para listar qué supuestos del simulador siguen siendo incluso más benignos que la realidad."
+  ],
+  "implementation": {
+    "rust_strategy_id": null,
+    "params": {},
+    "universe": [],
+    "python_reference": null
+  },
+  "references": [
+    "Andersen, T. G., Bollerslev, T., Diebold, F. X., & Vega, C. (2003). Micro effects of macro announcements: Real-time price discovery in foreign exchange. American Economic Review, 93(1), 38-62."
+  ],
+  "provenance": {
+    "source": "royoquant",
+    "source_url": "https://github.com/RoyoTech/RoyoQuant/blob/main/crates/royoquant-core/src/labs.rs",
+    "source_commit": null,
+    "license": "MIT",
+    "original_author": "RoyoTech",
+    "adapted_by": "RoyoQuant",
+    "changes": "Ficha pedagógica original creada para el laboratorio interactivo Forex & Fed Straddle."
+  },
+  "lineage": {
+    "version": "1.0.0",
+    "parent": null,
+    "authors": ["RoyoQuant"],
+    "created": "2026-12-31",
+    "changelog": ["1.0.0 — ficha inicial vinculada al simulador interactivo Forex & Fed Lab"]
+  },
+  "related": ["fx-carry", "currency-momentum"]
+}

@@ -8,11 +8,12 @@ Este roadmap ordena las versiones de **RoyoQuant** para que cada módulo del [cu
 
 - Motor determinista en Rust (`royoquant-core`) con **16 estrategias causales** (9 originales + 7 patrimoniales/pedagógicas: `fixed_mix`, `sma_trend_filter`, `dual_momentum`, `volatility_target`, `tsmom_vol_scaled`, `seasonal_halloween`, `turn_of_month`).
 - Factoría ACA `build_strategy(id, params)` y soporte explícito de **`execution_lag = 1`** (cierre siguiente) y efectivo (`allows_cash()`).
-- **Biblioteca Abierta y Evolutiva (`library/`)**: **54 fichas JSON** (44 adaptadas de `awesome-claude-trading` + 10 propias de `royoquant-core`) con validación estricta anti-autocertificación y linaje (`lineage.parent`).
+- **Biblioteca Abierta y Evolutiva (`library/`)**: **55 fichas JSON** (44 adaptadas de `awesome-claude-trading` + 11 propias de `royoquant-core`/labs, incluyendo `fed-event-straddle-forex`) con validación estricta anti-autocertificación y linaje (`lineage.parent`).
+- **Forex & Fed Straddle Lab (`labs.rs` + `ForexLabTab.tsx`)**: simulador interactivo de **velas japonesas**, **Stop-Loss**, **Take-Profit**, apalancamiento y escenarios Fed (*whipsaw*, *gap*, tendencia limpia, lateral) comparando *mundo ideal vs mundo real* (spread 4× + slippage).
 - **Máquina del Tiempo Anti-Leakage (`replay.rs`)**: truncamiento físico del lado del servidor para que ningún dato futuro llegue al navegador durante el ejercicio.
 - **CLI para principiantes (`royoquant-cli`)**: `library list`, `library validate`, `library show <id>`, `library eval <id> [--lag N]`.
 - **Auditoría independiente Python**: verificación de `qtlib.py` y los 13 scripts en `validation/ritonchain-audit/`.
-- Dashboard web actualizado con pestañas **Biblioteca (54)** y **Máquina del Tiempo** (además de *Overview*, *Counterfactuals*, *Research Lab*, *XTB Manual Desk*, *Markets & Labs*, *Risk & Ledger*).
+- Dashboard web actualizado con pestañas **Biblioteca (55)**, **Máquina del Tiempo** y **Forex & Fed Lab** (además de *Overview*, *Counterfactuals*, *Research Lab*, *XTB Manual Desk*, *Markets & Labs*, *Risk & Ledger*).
 - Validación anti-sobreajuste (**DSR** + **CSCV PBO**), doble moneda **USD/CLP**, costos **XTB Chile**, `RiskFirewall` (trading real bloqueado en `false`) y ledger **SHA-256**.
 
 ---
